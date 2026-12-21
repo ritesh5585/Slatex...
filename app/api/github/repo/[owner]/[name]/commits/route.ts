@@ -7,7 +7,9 @@ export const GET = withGithubErrors(
     const { owner, name } = await params;
 
     const { searchParams } = new URL(req.url);
-    const first = parseInt(searchParams.get("first") ?? "30", 10);
+
+    const raw = Number(searchParams.get("first") ?? 30);
+    const first = Number.isInteger(raw) ? Math.min(Math.max(raw, 1), 100) : 30;
 
     const commits = await getCommitHistory(
       owner,

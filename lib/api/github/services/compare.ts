@@ -299,9 +299,7 @@ export const compareGitHubUsers = (
     throw new GitHubAPIError("Both usernames are required to perform a comparison", 400);
   }
 
-  // Sort keys so compare(a,b) and compare(b,a) share the same cache entry
-  const [ka, kb] = [u1, u2].sort();
-  const cacheKey = `gh:v1:compare:${ka}:${kb}`;
+  const cacheKey = `gh:v1:compare:v2:${u1.toLowerCase()}:${u2.toLowerCase()}`;
 
   return cached(cacheKey, 900, async () => {
     await enforceLimit("gh/compare");

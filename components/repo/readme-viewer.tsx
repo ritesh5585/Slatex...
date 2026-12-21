@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
 import { BookOpen, List, ExternalLink, Copy, Check, Code2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 
@@ -264,7 +265,7 @@ export function ReadmeViewer({ content, owner, repoName, branch = "HEAD" }: Prop
             <article className="prose prose-invert prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-white prose-p:text-zinc-300 prose-p:leading-relaxed prose-p:my-4 prose-a:text-blue-400 prose-a:no-underline hover:prose-a:underline prose-strong:text-white prose-strong:font-semibold prose-em:text-zinc-300 prose-code:text-blue-300 prose-code:bg-zinc-800/80 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-[0.85em] prose-code:before:content-none prose-code:after:content-none prose-pre:p-0 prose-pre:bg-transparent prose-pre:border-0 prose-blockquote:border-l-indigo-500 prose-blockquote:bg-indigo-500/5 prose-blockquote:py-2 prose-blockquote:px-4 prose-blockquote:rounded-r-lg prose-blockquote:not-italic prose-blockquote:text-zinc-400 prose-blockquote:border-l-4 prose-ul:text-zinc-300 prose-ol:text-zinc-300 prose-li:my-1 prose-table:text-sm prose-table:border prose-table:border-zinc-800 prose-table:rounded-lg prose-table:overflow-hidden prose-thead:bg-zinc-900 prose-thead:border-b prose-thead:border-zinc-800 prose-th:text-zinc-200 prose-th:px-4 prose-th:py-2.5 prose-th:text-left prose-th:font-semibold prose-td:text-zinc-400 prose-td:px-4 prose-td:py-2.5 prose-td:border-t prose-td:border-zinc-800 prose-hr:border-zinc-800 prose-hr:my-6 prose-img:rounded-xl prose-img:border prose-img:border-zinc-800 prose-img:my-5 max-w-none [&_details]:my-3 [&_details]:rounded-xl [&_details]:border [&_details]:border-zinc-800 [&_details]:bg-zinc-900/50 [&_details]:p-4 [&_img]:h-auto [&_img]:max-w-full [&_input[type=checkbox]]:mr-2 [&_input[type=checkbox]]:accent-indigo-500 [&_summary]:cursor-pointer [&_summary]:font-medium [&_summary]:text-zinc-200 [&_summary]:select-none [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto sm:[&_table]:table">
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
-                rehypePlugins={[rehypeRaw as any]}
+                rehypePlugins={[rehypeRaw, rehypeSanitize]}
                 components={{
                   a: ({ href, children, ...props }) => (
                     <a
