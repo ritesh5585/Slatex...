@@ -13,13 +13,14 @@ import ErrorShell from "@/components/shared/Error";
 import {
   getCommitHistory,
   getRepoBundle,
+  getRepoCommitActivity,
+  getRepoContributors,
   NotFoundError,
   RateLimitError,
   ClientRateLimitError,
 } from "@/lib/api/github";
 import { RateLimited } from "@/components/shared/rate-limited";
 import { ownerSchema, repoSchema } from "@/lib/validation";
-import type { GitHubCommitActivityWeek, GitHubContributor } from "@/lib/api/github/types";
 
 interface Props {
   searchParams: Promise<{ owner?: string; repo?: string; url?: string }>;
@@ -54,39 +55,15 @@ export default async function RepoPage({ searchParams }: Props) {
     );
   }
 
-  const headers = {
-    Accept: "application/vnd.github+json",
-    "User-Agent": "DevLens-Dashboard",
-    ...(process.env.GITHUB_TOKEN && {
-      Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
-    }),
-  };
-
   try {
-    const [bundle, commits, contributorsResponse, activityResponse] = await Promise.all([
+    const [bundle, commits, contributors, activity] = await Promise.all([
       getRepoBundle(owner, name),
       getCommitHistory(owner, name, 30),
-      fetch(`https://api.github.com/repos/${owner}/${name}/contributors?per_page=10`, {
-        headers,
-        next: { revalidate: 3600 },
-      }),
-      fetch(`https://api.github.com/repos/${owner}/${name}/stats/commit_activity`, {
-        headers,
-        next: { revalidate: 1800 },
-      }),
+      getRepoContributors(owner, name),
+      getRepoCommitActivity(owner, name),
     ]);
 
     const { repo, languageEdges, readme } = bundle;
-
-    const [contributorData, activityData] = await Promise.all([
-      contributorsResponse.ok ? contributorsResponse.json() : [],
-      activityResponse.ok ? activityResponse.json() : [],
-    ]);
-
-    const contributors: GitHubContributor[] = Array.isArray(contributorData) ? contributorData : [];
-    const activity: GitHubCommitActivityWeek[] = Array.isArray(activityData)
-      ? activityData.slice(-13)
-      : [];
     const languages = Object.fromEntries(languageEdges.map(({ node, size }) => [node.name, size]));
 
     return (
@@ -181,7 +158,7 @@ export default async function RepoPage({ searchParams }: Props) {
 
           {/* Footer */}
           <footer className="pb-6 text-center text-xs text-zinc-700">
-            Repository dashboard generated from public GitHub data · DevLens
+            Repository dashboard generated from public GitHub data · Slatex
           </footer>
         </div>
       </RepoPageClient>

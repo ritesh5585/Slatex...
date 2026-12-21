@@ -8,3 +8,4 @@ export * from "./services/contributions";
 export * from "./services/compare";
 export * from "./services/profile-bundle";
 export * from "./services/repo-bundle";
+export * from "./services/repo-insights";
