@@ -52,17 +52,6 @@ export async function scoreProject(
     );
   }
 
-  // +2 beginner-friendly (≥3 good-first-issues)
-  // open_issues_count includes all open issues; we use it as a proxy
-  // We'll refine after fetching actual starter issues
-  const begFriendly = item.open_issues_count >= 3;
-  if (begFriendly) {
-    score += 2;
-    reasons.push(
-      `${item.open_issues_count.toLocaleString()} open issues labeled good first issue.`,
-    );
-  }
-
   // +1 pushed within 14d
   const pushedDaysAgo = daysSince(item.pushed_at);
   if (pushedDaysAgo <= 14) {
@@ -73,7 +62,7 @@ export async function scoreProject(
   // Mention matching user repos if any
   const matchingUserRepos = userSignals.repoNames.filter(
     (n) =>
-      n.toLowerCase().includes(itemLang) ||
+      (itemLang !== "" && n.toLowerCase().includes(itemLang)) ||
       (item.topics ?? []).some((t) => n.toLowerCase().includes(t)),
   );
   if (matchingUserRepos.length > 0 && reasons.length < 3) {
@@ -87,25 +76,16 @@ export async function scoreProject(
 
   // Fetch real starter issues
   const starterIssues = await getStarterIssues(item.full_name);
-
-  // If we got real starter issues update reason
-  if (starterIssues.length > 0 && begFriendly) {
-    // replace the beginner reason with more precise info
-    const idx = reasons.findIndex((r) => r.includes("open issues labeled"));
-    if (idx !== -1) {
-      reasons[idx] = `${starterIssues.length} open issues labeled good first issue.`;
-    }
-    // +1 bonus for ≥3 real starter issues
-    if (starterIssues.length >= 3) score += 1;
+  if (starterIssues.length >= 3) {
+    score += 2;
+    reasons.unshift(`${starterIssues.length} good first issues found.`);
   }
 
   // Difficulty
   const difficulty: ScoredProject["difficulty"] =
     userSignals.level === "beginner" ? "Beginner" : "Intermediate";
 
-  // prReviewSpeed – not accessible without PRs API; use a heuristic
-  const prReviewSpeed: string | null =
-    item.forks_count > 200 ? "~1–2 days" : item.forks_count > 50 ? "~3–5 days" : null;
+  const prReviewSpeed = null;
 
   // Clamp reasons to 3
   const finalReasons = reasons.slice(0, 3);
@@ -136,6 +116,10 @@ export async function scoreAllProjects(
   items: SearchItem[],
   userSignals: UserSignals,
 ): Promise<ScoredProject[]> {
-  const results = await Promise.all(items.map((item) => scoreProject(item, userSignals)));
+  const results: ScoredProject[] = [];
+  for (let i = 0; i < items.length; i += 5) {
+    const batch = items.slice(i, i + 5);
+    results.push(...(await Promise.all(batch.map((item) => scoreProject(item, userSignals)))));
+  }
   return results.sort((a, b) => b.score - a.score);
 }
