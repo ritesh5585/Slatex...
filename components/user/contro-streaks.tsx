@@ -149,10 +149,7 @@ function fmtMonthYear(d: Date | null) {
   });
 }
 
-export function ContributionStreaks({
-  contributions,
-  totalContributions,
-}: Props) {
+export function ContributionStreaks({ contributions, totalContributions }: Props) {
   const stats = useMemo(() => computeStreaks(contributions), [contributions]);
   const total = totalContributions ?? stats.total;
 
@@ -178,27 +175,13 @@ export function ContributionStreaks({
       <Card className="overflow-hidden border-zinc-800/80 bg-zinc-900/50 backdrop-blur-md">
         <div className="grid grid-cols-1 divide-y divide-zinc-800/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {/* ── Total Contributions ── */}
-          <Stat
-            value={total}
-            label="Total Contributions"
-            sub={totalRange}
-            delay={0.05}
-          />
+          <Stat value={total} label="Total Contributions" sub={totalRange} delay={0.05} />
 
           {/* ── Current Streak (featured) ── */}
-          <CurrentStreakStat
-            value={stats.current}
-            range={currentRange}
-            delay={0.15}
-          />
+          <CurrentStreakStat value={stats.current} range={currentRange} delay={0.15} />
 
           {/* ── Longest Streak ── */}
-          <Stat
-            value={stats.longest}
-            label="Longest Streak"
-            sub={longestRange}
-            delay={0.25}
-          />
+          <Stat value={stats.longest} label="Longest Streak" sub={longestRange} delay={0.25} />
         </div>
       </Card>
     </motion.div>
@@ -224,15 +207,11 @@ function Stat({
       transition={{ duration: 0.4, delay, ease: [0.16, 1, 0.3, 1] }}
       className="flex flex-col items-center justify-center gap-1.5 px-6 py-6 sm:py-8"
     >
-      <div className="text-3xl sm:text-4xl font-bold text-white tabular-nums leading-none">
+      <div className="text-3xl leading-none font-bold text-white tabular-nums sm:text-4xl">
         {value.toLocaleString()}
       </div>
-      <div className="text-[13px] sm:text-sm font-medium text-zinc-400">
-        {label}
-      </div>
-      <div className="text-[11px] sm:text-xs text-zinc-600 tabular-nums">
-        {sub}
-      </div>
+      <div className="text-[13px] font-medium text-zinc-400 sm:text-sm">{label}</div>
+      <div className="text-[11px] text-zinc-600 tabular-nums sm:text-xs">{sub}</div>
     </motion.div>
   );
 }
@@ -267,7 +246,7 @@ function CurrentStreakStat({
         style={{ width: RING_SIZE, height: RING_SIZE }}
       >
         {/* Flame badge */}
-        <div className="absolute -top-1 left-1/2 -translate-x-1/2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-zinc-900 ring-1 ring-emerald-500/40 shadow-[0_0_12px_rgba(16,185,129,0.4)]">
+        <div className="absolute -top-1 left-1/2 z-10 flex h-7 w-7 -translate-x-1/2 items-center justify-center rounded-full bg-zinc-900 shadow-[0_0_12px_rgba(16,185,129,0.4)] ring-1 ring-emerald-500/40">
           <Flame className="h-3.5 w-3.5 text-emerald-400" fill="currentColor" />
         </div>
 
@@ -312,21 +291,17 @@ function CurrentStreakStat({
 
         {/* Number inside ring */}
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-2xl sm:text-3xl font-bold text-white tabular-nums">
-            {value}
-          </span>
+          <span className="text-2xl font-bold text-white tabular-nums sm:text-3xl">{value}</span>
         </div>
       </div>
 
       {/* Label */}
-      <div className="mt-1 text-[13px] sm:text-sm font-semibold text-emerald-400">
+      <div className="mt-1 text-[13px] font-semibold text-emerald-400 sm:text-sm">
         Current Streak
       </div>
 
       {/* Date range */}
-      <div className="text-[11px] sm:text-xs text-zinc-500 tabular-nums">
-        {range}
-      </div>
+      <div className="text-[11px] text-zinc-500 tabular-nums sm:text-xs">{range}</div>
     </motion.div>
   );
 }

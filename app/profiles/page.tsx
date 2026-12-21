@@ -58,10 +58,8 @@ export default async function ResultPage({ searchParams }: Props) {
           description={
             <>
               Could not find GitHub user{" "}
-              <span className="font-semibold text-zinc-200">
-                @{cleanUsername}
-              </span>
-              . Please check the spelling and try again.
+              <span className="font-semibold text-zinc-200">@{cleanUsername}</span>. Please check
+              the spelling and try again.
             </>
           }
         />
@@ -106,8 +104,7 @@ export default async function ResultPage({ searchParams }: Props) {
 
   const languageCount: Record<string, number> = {};
   repos.forEach((repo) => {
-    if (repo.language)
-      languageCount[repo.language] = (languageCount[repo.language] || 0) + 1;
+    if (repo.language) languageCount[repo.language] = (languageCount[repo.language] || 0) + 1;
   });
   const topLanguages: [string, number][] = Object.entries(languageCount)
     .sort((a, b) => b[1] - a[1])
@@ -121,21 +118,16 @@ export default async function ResultPage({ searchParams }: Props) {
   const totalContributions = contributionData.totalContributions;
 
   // Top 4 repos by stars for the sidebar
-  const topRepos = [...repos]
-    .sort((a, b) => b.stargazers_count - a.stargazers_count)
-    .slice(0, 4);
+  const topRepos = [...repos].sort((a, b) => b.stargazers_count - a.stargazers_count).slice(0, 4);
   const recentRepos = [...repos]
-    .sort(
-      (a, b) =>
-        new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
-    )
+    .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
     .slice(0, 4);
 
   const formattedJoinDate = user.createdAt
     ? new Date(user.createdAt).toLocaleDateString("en-US", {
-      month: "short",
-      year: "numeric",
-    })
+        month: "short",
+        year: "numeric",
+      })
     : null;
 
   const recentlyViewed = [
@@ -145,9 +137,9 @@ export default async function ResultPage({ searchParams }: Props) {
   ];
 
   return (
-    <main className="h-screen bg-[#08090f] text-zinc-100 antialiased flex overflow-hidden">
+    <main className="flex h-screen overflow-hidden bg-[#08090f] text-zinc-100 antialiased">
       {/* ── Left Sidebar ─────────────────────────────────────────────────── */}
-      <div className="hidden md:flex w-52 shrink-0 flex-col h-full">
+      <div className="hidden h-full w-52 shrink-0 flex-col md:flex">
         <DashboardSidebar
           username={cleanUsername}
           activeTab="overview"
@@ -156,9 +148,9 @@ export default async function ResultPage({ searchParams }: Props) {
       </div>
 
       {/* ── Main Content Area ─────────────────────────────────────────────── */}
-      <div className="relative flex-1 flex flex-col min-w-0 overflow-hidden bg-[#08090f] selection:bg-indigo-500/30 selection:text-indigo-200">
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[#08090f] selection:bg-indigo-500/30 selection:text-indigo-200">
         <div className="hero-glow" />
-        <div className="hero-grid absolute inset-0 opacity-[0.06] pointer-events-none" />
+        <div className="hero-grid pointer-events-none absolute inset-0 opacity-[0.06]" />
         <DashboardHeader
           username={cleanUsername}
           userUrl={user.url}
@@ -168,18 +160,18 @@ export default async function ResultPage({ searchParams }: Props) {
 
         {/* Scrollable Content */}
         <div className="relative z-10 flex-1 overflow-y-auto">
-          <div className="px-4 sm:px-6 py-6 space-y-5 max-w-6xl mx-auto">
+          <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
             {/* ── Profile Hero Card ──────────────────────────────────────── */}
-            <Card className="p-5 border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md">
+            <Card className="border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
               <div className="flex items-start gap-4">
                 {/* Avatar */}
                 <div className="relative shrink-0">
                   <img
                     src={user.avatarUrl}
                     alt={user.name || user.login}
-                    className="h-16 w-16 rounded-full ring-2 ring-zinc-700 shadow-xl"
+                    className="h-16 w-16 rounded-full shadow-xl ring-2 ring-zinc-700"
                   />
-                  <span className="absolute bottom-0.5 right-0.5 flex h-3.5 w-3.5">
+                  <span className="absolute right-0.5 bottom-0.5 flex h-3.5 w-3.5">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-50" />
                     <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-zinc-900 bg-emerald-500" />
                   </span>
@@ -188,12 +180,10 @@ export default async function ResultPage({ searchParams }: Props) {
                 {/* Info */}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                    <h1 className="text-xl font-bold text-white tracking-tight">
+                    <h1 className="text-xl font-bold tracking-tight text-white">
                       {user.name || user.login}
                     </h1>
-                    <span className="text-sm text-zinc-500 font-mono">
-                      @{user.login}
-                    </span>
+                    <span className="font-mono text-sm text-zinc-500">@{user.login}</span>
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-zinc-500">
                     {user.location && (
@@ -212,21 +202,19 @@ export default async function ResultPage({ searchParams }: Props) {
                       href={user.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover:text-zinc-300 transition-colors"
+                      className="transition-colors hover:text-zinc-300"
                     >
                       github.com/{user.login}
                     </a>
                   </div>
                   {user.bio && (
-                    <p className="mt-2 text-sm text-zinc-300 leading-relaxed">
-                      {user.bio}
-                    </p>
+                    <p className="mt-2 text-sm leading-relaxed text-zinc-300">{user.bio}</p>
                   )}
                 </div>
               </div>
 
               {/* Stats Row */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-5 pt-4 border-t border-zinc-800/60">
+              <div className="mt-5 grid grid-cols-2 gap-4 border-t border-zinc-800/60 pt-4 sm:grid-cols-4">
                 {[
                   {
                     label: "Public repos",
@@ -240,7 +228,7 @@ export default async function ResultPage({ searchParams }: Props) {
                     <div className="text-2xl font-bold text-white tabular-nums">
                       {value.toLocaleString()}
                     </div>
-                    <div className="text-xs text-zinc-500 mt-0.5">{label}</div>
+                    <div className="mt-0.5 text-xs text-zinc-500">{label}</div>
                   </div>
                 ))}
               </div>
@@ -253,14 +241,12 @@ export default async function ResultPage({ searchParams }: Props) {
             />
 
             {/* ── Middle Row: Contributions + Top Languages ─────────────── */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
               {/* Contributions Heatmap */}
-              <Card className="lg:col-span-2 p-5 border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-sm font-semibold text-white">
-                    Contributions
-                  </h2>
-                  <span className="text-[11px] text-zinc-500 bg-zinc-800/60 rounded-full px-2.5 py-1 border border-zinc-700/40">
+              <Card className="border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md lg:col-span-2">
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-white">Contributions</h2>
+                  <span className="rounded-full border border-zinc-700/40 bg-zinc-800/60 px-2.5 py-1 text-[11px] text-zinc-500">
                     Last 12 months
                   </span>
                 </div>
@@ -268,30 +254,23 @@ export default async function ResultPage({ searchParams }: Props) {
               </Card>
 
               {/* Top Languages */}
-              <Card className="p-5 border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md">
-                <h2 className="text-sm font-semibold text-white mb-4">
-                  Top languages
-                </h2>
+              <Card className="border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
+                <h2 className="mb-4 text-sm font-semibold text-white">Top languages</h2>
                 <div className="space-y-3">
                   {topLanguages.map(([name, count]) => {
-                    const pct =
-                      totalLangCount > 0
-                        ? Math.round((count / totalLangCount) * 100)
-                        : 0;
+                    const pct = totalLangCount > 0 ? Math.round((count / totalLangCount) * 100) : 0;
                     const color = getLanguageColor(name);
                     return (
                       <div key={name} className="flex items-center gap-3">
-                        <div className="flex items-center gap-2 min-w-0 flex-1">
+                        <div className="flex min-w-0 flex-1 items-center gap-2">
                           <span
-                            className="w-2 h-2 rounded-full shrink-0"
+                            className="h-2 w-2 shrink-0 rounded-full"
                             style={{ backgroundColor: color }}
                           />
-                          <span className="text-sm text-zinc-200 truncate">
-                            {name}
-                          </span>
+                          <span className="truncate text-sm text-zinc-200">{name}</span>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <div className="w-20 h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                        <div className="flex shrink-0 items-center gap-2">
+                          <div className="h-1.5 w-20 overflow-hidden rounded-full bg-zinc-800">
                             <div
                               className="h-full rounded-full transition-all duration-700"
                               style={{
@@ -300,7 +279,7 @@ export default async function ResultPage({ searchParams }: Props) {
                               }}
                             />
                           </div>
-                          <span className="text-xs text-zinc-500 tabular-nums w-8 text-right">
+                          <span className="w-8 text-right text-xs text-zinc-500 tabular-nums">
                             {pct}%
                           </span>
                         </div>
@@ -312,14 +291,12 @@ export default async function ResultPage({ searchParams }: Props) {
             </div>
 
             {/* ── Bottom Row: Commit Activity + Repositories ────────────── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               {/* Commit Activity */}
-              <Card className="p-5 border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-sm font-semibold text-white">
-                    Commit activity
-                  </h2>
-                  <span className="text-[11px] text-zinc-500 bg-zinc-800/60 rounded-full px-2.5 py-1 border border-zinc-700/40">
+              <Card className="border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-white">Commit activity</h2>
+                  <span className="rounded-full border border-zinc-700/40 bg-zinc-800/60 px-2.5 py-1 text-[11px] text-zinc-500">
                     Last 12 weeks
                   </span>
                 </div>
@@ -327,16 +304,14 @@ export default async function ResultPage({ searchParams }: Props) {
               </Card>
 
               {/* Repositories */}
-              <Card className="p-5 border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-sm font-semibold text-white">
-                    Repositories
-                  </h2>
+              <Card className="border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-white">Repositories</h2>
                   <div className="flex gap-1 text-xs">
-                    <span className="px-2.5 py-1 rounded-full bg-zinc-700/50 text-zinc-300 font-medium">
+                    <span className="rounded-full bg-zinc-700/50 px-2.5 py-1 font-medium text-zinc-300">
                       Top
                     </span>
-                    <span className="px-2.5 py-1 rounded-full text-zinc-500 hover:bg-zinc-800/60 cursor-pointer transition-colors">
+                    <span className="cursor-pointer rounded-full px-2.5 py-1 text-zinc-500 transition-colors hover:bg-zinc-800/60">
                       Recent
                     </span>
                   </div>
@@ -348,23 +323,23 @@ export default async function ResultPage({ searchParams }: Props) {
                       <Link
                         key={repo.id}
                         href={`/repo?owner=${repo.owner.login}&repo=${repo.name}`}
-                        className="flex items-start gap-3 py-3 first:pt-0 last:pb-0 group hover:bg-zinc-800/20 -mx-1 px-1 rounded-lg transition-colors"
+                        className="group -mx-1 flex items-start gap-3 rounded-lg px-1 py-3 transition-colors first:pt-0 last:pb-0 hover:bg-zinc-800/20"
                       >
                         <span
-                          className="mt-1.5 h-2 w-2 rounded-full shrink-0"
+                          className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
                           style={{ backgroundColor: color }}
                         />
                         <div className="min-w-0 flex-1">
-                          <div className="text-sm font-semibold text-zinc-100 group-hover:text-white truncate">
+                          <div className="truncate text-sm font-semibold text-zinc-100 group-hover:text-white">
                             {repo.name}
                           </div>
                           {repo.description && (
-                            <div className="text-xs text-zinc-500 line-clamp-1 mt-0.5">
+                            <div className="mt-0.5 line-clamp-1 text-xs text-zinc-500">
                               {repo.description}
                             </div>
                           )}
                         </div>
-                        <span className="shrink-0 text-xs text-zinc-500 font-mono">
+                        <span className="shrink-0 font-mono text-xs text-zinc-500">
                           {repo.language || "—"}
                         </span>
                       </Link>
@@ -375,24 +350,20 @@ export default async function ResultPage({ searchParams }: Props) {
             </div>
 
             {/* ── Recent Commits ─────────────────────────────────────────── */}
-            <Card className="p-5 border-zinc-800/60 bg-zinc-900/40 background-blur-md">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-sm font-semibold text-white">
-                  Recent commits
-                </h2>
+            <Card className="background-blur-md border-zinc-800/60 bg-zinc-900/40 p-5">
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-white">Recent commits</h2>
                 <a
                   href={user.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors"
+                  className="text-xs text-indigo-400 transition-colors hover:text-indigo-300"
                 >
                   View all
                 </a>
               </div>
               {contributions.length === 0 ? (
-                <p className="text-sm text-zinc-500 text-center py-4">
-                  No recent commits found.
-                </p>
+                <p className="py-4 text-center text-sm text-zinc-500">No recent commits found.</p>
               ) : (
                 <div className="space-y-0 divide-y divide-zinc-800/50">
                   {contributions
@@ -401,19 +372,15 @@ export default async function ResultPage({ searchParams }: Props) {
                     .map((day, i) => {
                       if (day.count === 0) return null;
                       const date = new Date(day.date);
-                      const hoursAgo = Math.round(
-                        (Date.now() - date.getTime()) / 3600000,
-                      );
+                      const hoursAgo = Math.round((Date.now() - date.getTime()) / 3600000);
                       const timeLabel =
-                        hoursAgo < 24
-                          ? `${hoursAgo}h ago`
-                          : `${Math.round(hoursAgo / 24)}d ago`;
+                        hoursAgo < 24 ? `${hoursAgo}h ago` : `${Math.round(hoursAgo / 24)}d ago`;
                       return (
                         <div
                           key={day.date}
                           className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
                         >
-                          <span className="h-2 w-2 rounded-full bg-indigo-500 shrink-0" />
+                          <span className="h-2 w-2 shrink-0 rounded-full bg-indigo-500" />
                           <div className="min-w-0 flex-1">
                             <div className="text-sm font-semibold text-zinc-100">
                               {day.count} contribution
@@ -423,7 +390,7 @@ export default async function ResultPage({ searchParams }: Props) {
                               {user.login} · {timeLabel}
                             </div>
                           </div>
-                          <span className="shrink-0 text-xs font-mono text-zinc-600">
+                          <span className="shrink-0 font-mono text-xs text-zinc-600">
                             {day.date.slice(2).replace(/-/g, "").slice(0, 6)}
                           </span>
                         </div>

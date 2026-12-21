@@ -17,8 +17,18 @@ export function CommitActivity({ contributions = [] }: CommitActivityProps) {
     if (!contributions || contributions.length === 0) return [];
 
     const monthNames = [
-      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
     ];
 
     const totalDays = contributions.length;
@@ -65,7 +75,7 @@ export function CommitActivity({ contributions = [] }: CommitActivityProps) {
   return (
     <div className="w-full">
       {/* Bars container */}
-      <div className="flex items-end gap-1.5 sm:gap-2 h-28 sm:h-32 pt-2">
+      <div className="flex h-28 items-end gap-1.5 pt-2 sm:h-32 sm:gap-2">
         {weeks.map((week, i) => {
           const heightPercent = week.total > 0 ? Math.max((week.total / maxTotal) * 100, 8) : 3;
           const hasActivity = week.total > 0;
@@ -73,23 +83,24 @@ export function CommitActivity({ contributions = [] }: CommitActivityProps) {
           return (
             <div
               key={i}
-              className="group relative flex-1 flex flex-col justify-end h-full cursor-pointer"
+              className="group relative flex h-full flex-1 cursor-pointer flex-col justify-end"
               title={`${week.label}: ${week.total} commits`}
             >
               <motion.div
                 initial={{ height: 0 }}
                 animate={{ height: `${heightPercent}%` }}
                 transition={{ duration: 0.4, delay: i * 0.02, ease: "easeOut" }}
-                className={`w-full rounded-sm transition-all duration-150 ${hasActivity
-                    ? "bg-indigo-500 hover:bg-indigo-400 shadow-[0_0_6px_rgba(99,102,241,0.3)]"
+                className={`w-full rounded-sm transition-all duration-150 ${
+                  hasActivity
+                    ? "bg-indigo-500 shadow-[0_0_6px_rgba(99,102,241,0.3)] hover:bg-indigo-400"
                     : "bg-zinc-800/80 hover:bg-zinc-700"
-                  }`}
+                }`}
                 style={{ minHeight: hasActivity ? 6 : 3 }}
               />
 
               {/* Tooltip */}
-              <div className="absolute -top-7 left-1/2 -translate-x-1/2 hidden group-hover:block z-20 pointer-events-none">
-                <span className="whitespace-nowrap rounded-md bg-zinc-800 border border-zinc-700 px-1.5 py-0.5 text-[10px] font-semibold text-white shadow-lg">
+              <div className="pointer-events-none absolute -top-7 left-1/2 z-20 hidden -translate-x-1/2 group-hover:block">
+                <span className="rounded-md border border-zinc-700 bg-zinc-800 px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-white shadow-lg">
                   {week.total} {week.total === 1 ? "commit" : "commits"}
                 </span>
               </div>
@@ -99,11 +110,11 @@ export function CommitActivity({ contributions = [] }: CommitActivityProps) {
       </div>
 
       {/* X-axis labels */}
-      <div className="flex gap-1.5 sm:gap-2 mt-2 pt-1 border-t border-zinc-800/60">
+      <div className="mt-2 flex gap-1.5 border-t border-zinc-800/60 pt-1 sm:gap-2">
         {weeks.map((week, i) => (
           <div key={i} className="flex-1 text-center">
             {i % 3 === 0 && week.label && (
-              <span className="text-[10px] text-zinc-500 font-medium">{week.label}</span>
+              <span className="text-[10px] font-medium text-zinc-500">{week.label}</span>
             )}
           </div>
         ))}

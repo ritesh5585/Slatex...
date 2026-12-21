@@ -68,21 +68,21 @@ export default async function FindUsernamePage({ params }: Props) {
       <div className="flex flex-col gap-6">
         <div>
           <h1
-            className="text-[20px] font-semibold leading-tight"
+            className="text-[20px] leading-tight font-semibold"
             style={{ color: "var(--text-primary)" }}
           >
             Find projects to contribute to
           </h1>
           <p className="mt-1 text-[14px]" style={{ color: "var(--text-secondary)" }}>
-            Enter a GitHub username. We read the public profile and suggest open
-            source projects that fit.
+            Enter a GitHub username. We read the public profile and suggest open source projects
+            that fit.
           </p>
         </div>
         <FindSearchForm defaultValue={clean} />
 
         {/* No-signal state */}
         <div
-          className="flex flex-col items-center gap-4 py-12 rounded-[12px] border text-center"
+          className="flex flex-col items-center gap-4 rounded-[12px] border py-12 text-center"
           style={{ borderColor: "var(--border)", background: "var(--surface)" }}
         >
           <div
@@ -96,13 +96,12 @@ export default async function FindUsernamePage({ params }: Props) {
               Not enough public activity
             </p>
             <p
-              className="mt-1 text-[13px] max-w-sm mx-auto leading-relaxed"
+              className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed"
               style={{ color: "var(--text-secondary)" }}
             >
-              The profile{" "}
-              <span className="font-mono font-medium">@{clean}</span> has no
-              public repositories with detectable languages or topics. We can't
-              generate meaningful signal from this profile yet.
+              The profile <span className="font-mono font-medium">@{clean}</span> has no public
+              repositories with detectable languages or topics. We can't generate meaningful signal
+              from this profile yet.
             </p>
           </div>
         </div>
@@ -117,14 +116,14 @@ export default async function FindUsernamePage({ params }: Props) {
       {/* Page header */}
       <div>
         <h1
-          className="text-[20px] font-semibold leading-tight"
+          className="text-[20px] leading-tight font-semibold"
           style={{ color: "var(--text-primary)" }}
         >
           Find projects to contribute to
         </h1>
         <p className="mt-1 text-[14px]" style={{ color: "var(--text-secondary)" }}>
-          Enter a GitHub username. We read the public profile and suggest open
-          source projects that fit.
+          Enter a GitHub username. We read the public profile and suggest open source projects that
+          fit.
         </p>
       </div>
 
@@ -134,7 +133,7 @@ export default async function FindUsernamePage({ params }: Props) {
       {/* Results */}
       {result.projects.length === 0 ? (
         <div
-          className="flex flex-col items-center gap-4 py-12 rounded-[12px] border text-center"
+          className="flex flex-col items-center gap-4 rounded-[12px] border py-12 text-center"
           style={{ borderColor: "var(--border)", background: "var(--surface)" }}
         >
           <div
@@ -148,11 +147,11 @@ export default async function FindUsernamePage({ params }: Props) {
               No projects found
             </p>
             <p
-              className="mt-1 text-[13px] max-w-sm mx-auto leading-relaxed"
+              className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed"
               style={{ color: "var(--text-secondary)" }}
             >
-              We couldn't find matching open source projects right now. This may
-              be a GitHub search rate limit. Try again in a few minutes.
+              We couldn't find matching open source projects right now. This may be a GitHub search
+              rate limit. Try again in a few minutes.
             </p>
           </div>
         </div>

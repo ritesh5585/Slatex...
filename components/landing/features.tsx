@@ -1,13 +1,7 @@
 "use client";
 
 import React from "react";
-import {
-  Compass,
-  GitCompare,
-  FileText,
-  GitFork,
-  ArrowUpRight,
-} from "lucide-react";
+import { Compass, GitCompare, FileText, GitFork, ArrowUpRight } from "lucide-react";
 
 interface FeaturesProps {
   onExploreClick?: () => void;
@@ -37,57 +31,36 @@ export function Features({
       id: "explore",
       title: "Explore developers",
       badge: "Live",
-      description:
-        "Profile stats, language breakdown, contribution history, and top repositories.",
+      description: "Profile stats, language breakdown, contribution history, and top repositories.",
       tags: ["Profile", "Repos", "Contributions"],
-      icon: (
-        <Compass
-          className="w-4 h-4 text-emerald-400"
-          suppressHydrationWarning
-        />
-      ),
+      icon: <Compass className="h-4 w-4 text-emerald-400" suppressHydrationWarning />,
       onClick: onExploreClick,
     },
     {
       id: "compare",
       title: "Compare developers",
       badge: "Live",
-      description:
-        "Put two profiles side by side: skills, activity, and top repositories.",
+      description: "Put two profiles side by side: skills, activity, and top repositories.",
       tags: ["Skills", "Metrics", "Top repos"],
-      icon: (
-        <GitCompare
-          className="w-4 h-4 text-purple-400"
-          suppressHydrationWarning
-        />
-      ),
+      icon: <GitCompare className="h-4 w-4 text-purple-400" suppressHydrationWarning />,
       onClick: onCompareClick,
     },
     {
       id: "opensource",
       title: "Find open source",
       badge: "Beta",
-      description:
-        "Beginner-friendly projects that match the skills and languages you use.",
+      description: "Beginner-friendly projects that match the skills and languages you use.",
       tags: ["Skill match", "Trending"],
-      icon: (
-        <GitFork className="w-4 h-4 text-indigo-400" suppressHydrationWarning />
-      ),
+      icon: <GitFork className="h-4 w-4 text-indigo-400" suppressHydrationWarning />,
       onClick: onOpenSourceClick,
     },
     {
       id: "resume-analyzer",
       title: "Resume analyzer",
       badge: "Coming soon",
-      description:
-        "Upload your resume to extract key details and get actionable ATS improvements.",
+      description: "Upload your resume to extract key details and get actionable ATS improvements.",
       tags: ["ATS insights", "Skill extraction"],
-      icon: (
-        <FileText
-          className="w-4 h-4 text-rose-400"
-          suppressHydrationWarning
-        />
-      ),
+      icon: <FileText className="h-4 w-4 text-rose-400" suppressHydrationWarning />,
       onClick: onResumeClick,
     },
   ];
@@ -105,36 +78,33 @@ export function Features({
   };
 
   return (
-    <section
-      id="features"
-      className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-12"
-    >
-      <div className="mb-5 sm:mb-8 text-left sm:text-center max-w-2xl mx-auto space-y-1.5">
-        <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-indigo-400">
+    <section id="features" className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-12">
+      <div className="mx-auto mb-5 max-w-2xl space-y-1.5 text-left sm:mb-8 sm:text-center">
+        <span className="text-[11px] font-bold tracking-wider text-indigo-400 uppercase sm:text-xs">
           Platform Suite
         </span>
-        <h2 className="text-xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+        <h2 className="text-xl font-extrabold tracking-tight text-white sm:text-3xl md:text-4xl">
           Everything starts with a search
         </h2>
-        <p className="text-zinc-400 text-xs sm:text-sm">
+        <p className="text-xs text-zinc-400 sm:text-sm">
           Live tools are ready to inspect today; the rest are actively expanding.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full">
+      <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         {features.map((feature) => (
           <div
             key={feature.id}
             onClick={feature.onClick}
-            className="group relative flex flex-col justify-between rounded-xl border border-zinc-800 bg-[#0e111c] p-4 sm:p-5 transition-all duration-200 hover:border-zinc-700 hover:bg-[#121524] cursor-pointer"
+            className="group relative flex cursor-pointer flex-col justify-between rounded-xl border border-zinc-800 bg-[#0e111c] p-4 transition-all duration-200 hover:border-zinc-700 hover:bg-[#121524] sm:p-5"
           >
             <div>
-              <div className="flex items-center justify-between gap-2 mb-2.5">
-                <div className="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800">
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <div className="rounded-lg border border-zinc-800 bg-zinc-900 p-1.5">
                   {feature.icon}
                 </div>
                 <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getBadgeStyle(
+                  className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-semibold ${getBadgeStyle(
                     feature.badge,
                   )}`}
                 >
@@ -143,25 +113,23 @@ export function Features({
               </div>
 
               <div className="flex items-center justify-between gap-1">
-                <h3 className="text-sm sm:text-base font-semibold text-white group-hover:text-indigo-300 transition-colors">
+                <h3 className="text-sm font-semibold text-white transition-colors group-hover:text-indigo-300 sm:text-base">
                   {feature.title}
                 </h3>
                 <ArrowUpRight
-                  className="w-3.5 h-3.5 text-zinc-500 group-hover:text-indigo-400 transition-colors shrink-0"
+                  className="h-3.5 w-3.5 shrink-0 text-zinc-500 transition-colors group-hover:text-indigo-400"
                   suppressHydrationWarning
                 />
               </div>
 
-              <p className="text-zinc-400 text-xs mt-1.5 leading-relaxed">
-                {feature.description}
-              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{feature.description}</p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1 mt-4 pt-2.5 border-t border-zinc-800/60">
+            <div className="mt-4 flex flex-wrap items-center gap-1 border-t border-zinc-800/60 pt-2.5">
               {feature.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-400 text-[10px] font-medium"
+                  className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-[10px] font-medium text-zinc-400"
                 >
                   {tag}
                 </span>

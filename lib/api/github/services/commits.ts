@@ -25,17 +25,13 @@ export const getCommitHistory = (
     300,
     async () => {
       await enforceLimit("gh/commits");
-      const data = await githubGraphQL<CommitHistoryResponse>(
-        GET_COMMIT_HISTORY_QUERY,
-        {
-          owner,
-          name,
-          first,
-          since: since ?? null,
-        },
-      );
-      const edges =
-        data.repository?.defaultBranchRef?.target?.history.edges ?? [];
+      const data = await githubGraphQL<CommitHistoryResponse>(GET_COMMIT_HISTORY_QUERY, {
+        owner,
+        name,
+        first,
+        since: since ?? null,
+      });
+      const edges = data.repository?.defaultBranchRef?.target?.history.edges ?? [];
       return edges.map((e) => e.node);
     },
   );

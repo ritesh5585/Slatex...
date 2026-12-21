@@ -14,8 +14,8 @@ interface StatsCardsProps {
 // Shared card shell — top gradient line + hover lift + glass border
 function StatCard({ children }: { children: ReactNode }) {
   return (
-    <Card className="group relative h-full overflow-hidden p-5 transition-all duration-300 hover:border-zinc-700/90 ">
-      <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-zinc-700/60 to-transparent opacity-0 transition-opacity duration-300 " />
+    <Card className="group relative h-full overflow-hidden p-5 transition-all duration-300 hover:border-zinc-700/90">
+      <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-zinc-700/60 to-transparent opacity-0 transition-opacity duration-300" />
       {children}
     </Card>
   );
@@ -32,11 +32,7 @@ const fadeUp = (delay: number) => ({
   transition: { duration: 0.4, delay },
 });
 
-export function StatsCards({
-  publicRepos,
-  followers,
-  following,
-}: StatsCardsProps) {
+export function StatsCards({ publicRepos, followers, following }: StatsCardsProps) {
   return (
     <section className="flex w-full justify-center">
       <div className="grid w-full max-w-[1400px] grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
@@ -72,9 +68,7 @@ export function StatsCards({
                 { value: following, label: "Following" },
               ].map(({ value, label }) => (
                 <div key={label}>
-                  <div className={`text-3xl ${NUMBER}`}>
-                    {value.toLocaleString()}
-                  </div>
+                  <div className={`text-3xl ${NUMBER}`}>{value.toLocaleString()}</div>
                   <div className={LABEL}>{label}</div>
                 </div>
               ))}

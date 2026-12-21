@@ -18,4 +18,3 @@ export const getUserByUsername = (username: string) =>
     if (!data.user) throw new NotFoundError(`User "${username}"`);
     return data.user;
   });
-

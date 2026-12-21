@@ -35,26 +35,30 @@ const TYPE_COLORS: Record<string, { bg: string; text?: string }> = {
   perf: { bg: "bg-cyan-950/40 text-cyan-400 border border-cyan-900/40" },
 };
 
-const DEFAULT_TYPE: { bg: string; text?: string } = { bg: "bg-zinc-800 text-zinc-400 border border-zinc-700/50" };
+const DEFAULT_TYPE: { bg: string; text?: string } = {
+  bg: "bg-zinc-800 text-zinc-400 border border-zinc-700/50",
+};
 
 export function CommitTimeline({ commits, owner, repoName }: Props) {
   if (!commits?.length) return null;
 
   return (
     <Card className="overflow-hidden border border-[var(--border)] bg-[var(--surface)]">
-      <div className="flex items-center justify-between px-4 py-3 sm:px-5 border-b border-[var(--border)]">
+      <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3 sm:px-5">
         <div className="flex items-center gap-2">
           <GitCommit className="h-4 w-4 text-[var(--accent)]" />
           <div>
-            <h2 className="text-sm sm:text-base font-semibold text-white">Recent Commits</h2>
-            <p className="text-[11px] text-[var(--text-tertiary)]">{commits.length} recent entries</p>
+            <h2 className="text-sm font-semibold text-white sm:text-base">Recent Commits</h2>
+            <p className="text-[11px] text-[var(--text-tertiary)]">
+              {commits.length} recent entries
+            </p>
           </div>
         </div>
         <a
           href={`https://github.com/${owner}/${repoName}/commits`}
           target="_blank"
           rel="noreferrer"
-          className="text-xs text-[var(--accent)] hover:underline flex items-center gap-1"
+          className="flex items-center gap-1 text-xs text-[var(--accent)] hover:underline"
         >
           View all <ArrowRight className="h-3 w-3" />
         </a>
@@ -62,14 +66,12 @@ export function CommitTimeline({ commits, owner, repoName }: Props) {
 
       <div className="p-4 sm:p-5">
         <div className="relative space-y-0">
-          <div className="absolute left-[13px] top-3 bottom-3 w-px bg-[var(--border-subtle)]" />
+          <div className="absolute top-3 bottom-3 left-[13px] w-px bg-[var(--border-subtle)]" />
 
           {commits.slice(0, 8).map((commit) => {
             const msg = commit.message.split("\n")[0];
             const type = getCommitType(msg);
-            const typeStyle = type
-              ? TYPE_COLORS[type] ?? DEFAULT_TYPE
-              : null;
+            const typeStyle = type ? (TYPE_COLORS[type] ?? DEFAULT_TYPE) : null;
             const author = commit.author?.name ?? commit.author?.user?.login ?? "Unknown";
             const shortOid = commit.oid.slice(0, 7);
 
@@ -79,28 +81,28 @@ export function CommitTimeline({ commits, owner, repoName }: Props) {
                 href={`https://github.com/${owner}/${repoName}/commit/${commit.oid}`}
                 target="_blank"
                 rel="noreferrer"
-                className="relative flex items-start gap-3 rounded-[6px] py-2 px-1 hover:bg-[var(--surface-canvas)] transition-colors group"
+                className="group relative flex items-start gap-3 rounded-[6px] px-1 py-2 transition-colors hover:bg-[var(--surface-canvas)]"
               >
                 {/* Timeline dot */}
-                <div className="relative z-10 mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[var(--surface-sunken)] border border-[var(--border-strong)]">
+                <div className="relative z-10 mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-sunken)]">
                   <div className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
                 </div>
 
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start gap-1.5 flex-wrap mb-0.5">
+                <div className="min-w-0 flex-1">
+                  <div className="mb-0.5 flex flex-wrap items-start gap-1.5">
                     {type && typeStyle && (
                       <span
-                        className={`text-[10px] font-medium px-1.5 py-0.2 rounded-[4px] uppercase tracking-wider shrink-0 ${typeStyle.bg}`}
+                        className={`py-0.2 shrink-0 rounded-[4px] px-1.5 text-[10px] font-medium tracking-wider uppercase ${typeStyle.bg}`}
                       >
                         {type}
                       </span>
                     )}
-                    <p className="text-xs text-[var(--text-primary)] line-clamp-1 font-medium leading-snug group-hover:text-white transition-colors">
+                    <p className="line-clamp-1 text-xs leading-snug font-medium text-[var(--text-primary)] transition-colors group-hover:text-white">
                       {type ? msg.replace(/^[\w-]+(\(.+\))?:\s*/, "") : msg}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-tertiary)]">
-                    <span className="font-mono text-[10px] px-1 py-0.2 rounded-[4px] bg-[var(--surface-canvas)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+                    <span className="py-0.2 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-1 font-mono text-[10px] text-[var(--text-secondary)]">
                       {shortOid}
                     </span>
                     <span className="text-[var(--text-secondary)]">{author}</span>
@@ -109,7 +111,7 @@ export function CommitTimeline({ commits, owner, repoName }: Props) {
                   </div>
                 </div>
 
-                <ExternalLink className="h-3.5 w-3.5 text-[var(--text-tertiary)] shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <ExternalLink className="mt-1 h-3.5 w-3.5 shrink-0 text-[var(--text-tertiary)] opacity-0 transition-opacity group-hover:opacity-100" />
               </a>
             );
           })}

@@ -7,18 +7,15 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]",
-        destructive:
-          "bg-[#ef444420] text-[#f87171] border border-[#ef444430] hover:bg-[#ef444430]",
+        default: "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]",
+        destructive: "bg-[#ef444420] text-[#f87171] border border-[#ef444430] hover:bg-[#ef444430]",
         outline:
           "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--elevated)] hover:text-[var(--text-primary)]",
         secondary:
           "bg-[var(--elevated)] text-[var(--text-primary)] hover:bg-[#24252f] border border-[var(--border)]",
         ghost:
           "text-[var(--text-secondary)] hover:bg-[var(--elevated)] hover:text-[var(--text-primary)]",
-        link:
-          "text-[var(--accent)] underline-offset-4 hover:underline p-0 h-auto",
+        link: "text-[var(--accent)] underline-offset-4 hover:underline p-0 h-auto",
       },
       size: {
         default: "h-9 px-4 py-2",
@@ -35,20 +32,14 @@ const buttonVariants = cva(
 );
 
 export interface ButtonProps
-  extends
-  React.ButtonHTMLAttributes<HTMLButtonElement>,
-  VariantProps<typeof buttonVariants> {
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, ...props }, ref) => {
     return (
-      <button
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
-        {...props}
-      />
+      <button className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />
     );
   },
 );

@@ -6,9 +6,7 @@ import { cached } from "@/lib/cache";
 import { enforceFindRepoLimit } from "@/lib/rate-limiter";
 import type { FindProjectsResult } from "./types";
 
-export async function findProjectsForUser(
-  username: string,
-): Promise<FindProjectsResult> {
+export async function findProjectsForUser(username: string): Promise<FindProjectsResult> {
   // Enforce dedicated rate limit for finding projects (20 req/hr per IP)
   try {
     await enforceFindRepoLimit("find/repo");

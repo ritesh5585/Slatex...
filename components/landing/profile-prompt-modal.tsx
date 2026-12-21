@@ -9,10 +9,7 @@ interface ProfilePromptModalProps {
   onClose: () => void;
 }
 
-export function ProfilePromptModal({
-  isOpen,
-  onClose,
-}: ProfilePromptModalProps) {
+export function ProfilePromptModal({ isOpen, onClose }: ProfilePromptModalProps) {
   const [username, setUsername] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -29,16 +26,16 @@ export function ProfilePromptModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-150">
-      <div className="relative w-full max-w-md rounded-2xl border border-zinc-800 bg-[#0d0f17] p-4 sm:p-6 shadow-2xl text-left">
+    <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-md duration-150 sm:p-4">
+      <div className="relative w-full max-w-md rounded-2xl border border-zinc-800 bg-[#0d0f17] p-4 text-left shadow-2xl sm:p-6">
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 pb-3 border-b border-zinc-800/80">
+        <div className="flex items-start justify-between gap-3 border-b border-zinc-800/80 pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0">
-              <Sparkles className="w-4 h-4" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-indigo-500/20 bg-indigo-500/10 text-indigo-400">
+              <Sparkles className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
+              <h3 className="text-base font-bold tracking-tight text-white sm:text-lg">
                 Analyze your GitHub story
               </h3>
               <p className="text-xs text-zinc-400">
@@ -50,27 +47,27 @@ export function ProfilePromptModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors shrink-0 cursor-pointer"
+            className="shrink-0 cursor-pointer rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
             aria-label="Close dialog"
           >
-            <X className="w-4 h-4" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
           <div>
-            <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
+            <label className="mb-1.5 block text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">
               GitHub Username
             </label>
             <div className="relative flex items-center">
-              <User className="absolute left-3 w-4 h-4 text-zinc-500" />
+              <User className="absolute left-3 h-4 w-4 text-zinc-500" />
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="e.g. ritesh5585"
                 autoFocus
-                className="w-full rounded-xl border border-zinc-800 bg-[#121522] pl-9 pr-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none focus:border-indigo-500/60"
+                className="w-full rounded-xl border border-zinc-800 bg-[#121522] py-2 pr-3 pl-9 text-xs text-white placeholder-zinc-500 outline-none focus:border-indigo-500/60 sm:text-sm"
               />
             </div>
           </div>
@@ -78,10 +75,10 @@ export function ProfilePromptModal({
           <button
             type="submit"
             disabled={loading || !username.trim()}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-md shadow-indigo-600/30"
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-indigo-600/30 transition-all hover:bg-indigo-500 disabled:opacity-50 sm:text-sm"
           >
             <span>Generate Report</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="h-4 w-4" />
           </button>
         </form>
       </div>

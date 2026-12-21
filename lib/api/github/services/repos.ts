@@ -16,8 +16,6 @@ export const getRepo = (owner: string, name: string): Promise<GitHubRepoGQL> =>
       owner,
       name,
     });
-    if (!data.repository)
-      throw new NotFoundError(`Repository "${owner}/${name}"`);
+    if (!data.repository) throw new NotFoundError(`Repository "${owner}/${name}"`);
     return data.repository;
   });
-

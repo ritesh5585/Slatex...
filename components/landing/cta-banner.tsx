@@ -8,19 +8,19 @@ interface CtaBannerProps {
 
 export function CtaBanner({ onAnalyzeProfile }: CtaBannerProps) {
   return (
-    <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-      <div className="w-full rounded-2xl bg-gradient-to-r from-indigo-600 to-indigo-500 py-8 sm:py-10 px-4 sm:px-8 flex flex-col items-center justify-center text-center shadow-lg">
-        <h3 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+    <section className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+      <div className="flex w-full flex-col items-center justify-center rounded-2xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-4 py-8 text-center shadow-lg sm:px-8 sm:py-10">
+        <h3 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl md:text-3xl">
           Analyze your own GitHub profile
         </h3>
-        <p className="text-indigo-100 text-xs sm:text-sm max-w-md mt-1.5 leading-relaxed">
+        <p className="mt-1.5 max-w-md text-xs leading-relaxed text-indigo-100 sm:text-sm">
           See your language breakdown, commit frequency, and top projects in one clean dashboard.
         </p>
 
         <button
           type="button"
           onClick={onAnalyzeProfile}
-          className="mt-4 px-5 py-2 sm:px-6 sm:py-2.5 rounded-lg bg-white text-zinc-950 font-bold text-xs sm:text-sm hover:bg-zinc-100 active:scale-95 transition-all cursor-pointer shadow-sm"
+          className="mt-4 cursor-pointer rounded-lg bg-white px-5 py-2 text-xs font-bold text-zinc-950 shadow-sm transition-all hover:bg-zinc-100 active:scale-95 sm:px-6 sm:py-2.5 sm:text-sm"
         >
           Analyze my profile
         </button>

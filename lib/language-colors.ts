@@ -73,9 +73,7 @@ export function getLanguageColor(language: string | null | undefined): string {
 
   // 2. Case-insensitive match (GitHub sometimes returns "javascript" vs "JavaScript")
   const lowerLang = language.toLowerCase();
-  const foundKey = Object.keys(LANGUAGE_COLORS).find(
-    (key) => key.toLowerCase() === lowerLang,
-  );
+  const foundKey = Object.keys(LANGUAGE_COLORS).find((key) => key.toLowerCase() === lowerLang);
   if (foundKey) {
     return LANGUAGE_COLORS[foundKey];
   }

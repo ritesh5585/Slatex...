@@ -14,10 +14,7 @@ const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
     return (
       <div
         ref={ref}
-        className={cn(
-          "relative flex shrink-0 overflow-hidden rounded-full bg-zinc-800",
-          className,
-        )}
+        className={cn("relative flex shrink-0 overflow-hidden rounded-full bg-zinc-800", className)}
         {...props}
       >
         {src && !imageError ? (

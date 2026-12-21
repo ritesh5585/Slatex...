@@ -14,7 +14,7 @@ export function LanguagePie({ languages }: Props) {
 
   if (entries.length === 0) {
     return (
-      <Card className="p-6 h-full flex flex-col items-center justify-center text-center border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md repo-card-anim">
+      <Card className="repo-card-anim flex h-full flex-col items-center justify-center border-zinc-800/60 bg-zinc-900/40 p-6 text-center backdrop-blur-md">
         <Code2 className="h-8 w-8 text-zinc-600" />
         <p className="mt-2 text-sm text-zinc-500">No language data</p>
       </Card>
@@ -32,8 +32,8 @@ export function LanguagePie({ languages }: Props) {
     }));
 
   return (
-    <Card className="p-5 h-full border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md repo-card-anim">
-      <div className="flex items-center gap-2.5 mb-4">
+    <Card className="repo-card-anim h-full border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
+      <div className="mb-4 flex items-center gap-2.5">
         <div className="inline-flex rounded-xl bg-purple-500/10 p-2 text-purple-400 ring-1 ring-purple-500/20">
           <Code2 className="h-4 w-4" />
         </div>
@@ -41,7 +41,7 @@ export function LanguagePie({ languages }: Props) {
       </div>
 
       {/* Segmented bar */}
-      <div className="flex h-2 w-full rounded-full overflow-hidden mb-5 gap-px">
+      <div className="mb-5 flex h-2 w-full gap-px overflow-hidden rounded-full">
         {data.map((d) => (
           <div
             key={d.name}
@@ -55,24 +55,22 @@ export function LanguagePie({ languages }: Props) {
       {/* Language rows */}
       <div className="space-y-3">
         {data.map((d) => (
-          <div key={d.name} className="flex items-center gap-3 group">
+          <div key={d.name} className="group flex items-center gap-3">
             <span
-              className="h-2.5 w-2.5 rounded-full shrink-0"
+              className="h-2.5 w-2.5 shrink-0 rounded-full"
               style={{ backgroundColor: d.color }}
             />
-            <span className="flex-1 text-sm text-zinc-300 group-hover:text-white transition-colors truncate">
+            <span className="flex-1 truncate text-sm text-zinc-300 transition-colors group-hover:text-white">
               {d.name}
             </span>
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="w-20 h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+            <div className="flex shrink-0 items-center gap-2">
+              <div className="h-1.5 w-20 overflow-hidden rounded-full bg-zinc-800">
                 <div
                   className="h-full rounded-full transition-all duration-700"
                   style={{ width: `${d.pct}%`, backgroundColor: d.color }}
                 />
               </div>
-              <span className="text-xs text-zinc-500 tabular-nums w-9 text-right">
-                {d.pct}%
-              </span>
+              <span className="w-9 text-right text-xs text-zinc-500 tabular-nums">{d.pct}%</span>
             </div>
           </div>
         ))}

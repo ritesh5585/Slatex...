@@ -3,10 +3,7 @@ import { getCommitHistory } from "@/lib/api/github";
 import { withGithubErrors } from "@/lib/api/with-github-errors";
 
 export const GET = withGithubErrors(
-  async (
-    req: Request,
-    { params }: { params: Promise<{ owner: string; name: string }> },
-  ) => {
+  async (req: Request, { params }: { params: Promise<{ owner: string; name: string }> }) => {
     const { owner, name } = await params;
 
     const { searchParams } = new URL(req.url);

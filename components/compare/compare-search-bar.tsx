@@ -9,10 +9,7 @@ interface CompareSearchBarProps {
   initialU2?: string;
 }
 
-export function CompareSearchBar({
-  initialU1 = "",
-  initialU2 = "",
-}: CompareSearchBarProps) {
+export function CompareSearchBar({ initialU1 = "", initialU2 = "" }: CompareSearchBarProps) {
   const router = useRouter();
   const [u1, setU1] = useState(initialU1);
   const [u2, setU2] = useState(initialU2);
@@ -46,18 +43,21 @@ export function CompareSearchBar({
   };
 
   return (
-    <div className="space-y-2.5 w-full">
-      <form onSubmit={handleCompare} className="flex flex-col sm:flex-row items-center gap-2.5 w-full">
-        <div className="flex items-center flex-1 w-full gap-2 rounded-xl border border-zinc-800 bg-[#0e111c] px-3 py-1.5 focus-within:border-zinc-700 transition-colors">
+    <div className="w-full space-y-2.5">
+      <form
+        onSubmit={handleCompare}
+        className="flex w-full flex-col items-center gap-2.5 sm:flex-row"
+      >
+        <div className="flex w-full flex-1 items-center gap-2 rounded-xl border border-zinc-800 bg-[#0e111c] px-3 py-1.5 transition-colors focus-within:border-zinc-700">
           {/* User 1 */}
-          <div className="flex items-center gap-2 flex-1 min-w-0">
-            <span className="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-sm shadow-blue-500/50 shrink-0" />
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-blue-500 shadow-sm shadow-blue-500/50" />
             <input
               type="text"
               value={u1}
               onChange={(e) => setU1(e.target.value)}
               placeholder="Developer 1 (e.g. ritesh5585)"
-              className="w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none font-medium truncate"
+              className="w-full truncate bg-transparent text-sm font-medium text-white placeholder-zinc-500 outline-none"
             />
           </div>
 
@@ -66,20 +66,20 @@ export function CompareSearchBar({
             type="button"
             onClick={handleSwap}
             title="Swap developers"
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800/80 transition-colors shrink-0 cursor-pointer"
+            className="shrink-0 cursor-pointer rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-800/80 hover:text-white"
           >
-            <ArrowLeftRight className="w-4 h-4" />
+            <ArrowLeftRight className="h-4 w-4" />
           </button>
 
           {/* User 2 */}
-          <div className="flex items-center gap-2 flex-1 min-w-0 border-l border-zinc-800 pl-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-sm shadow-amber-500/50 shrink-0" />
+          <div className="flex min-w-0 flex-1 items-center gap-2 border-l border-zinc-800 pl-2">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500 shadow-sm shadow-amber-500/50" />
             <input
               type="text"
               value={u2}
               onChange={(e) => setU2(e.target.value)}
               placeholder="Developer 2 (e.g. softwaredeveloper111)"
-              className="w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none font-medium truncate"
+              className="w-full truncate bg-transparent text-sm font-medium text-white placeholder-zinc-500 outline-none"
             />
           </div>
         </div>
@@ -87,11 +87,11 @@ export function CompareSearchBar({
         <button
           type="submit"
           disabled={loading || !u1.trim() || !u2.trim()}
-          className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-bold text-sm transition-all shadow-md active:scale-95 flex items-center justify-center gap-2 cursor-pointer shrink-0 disabled:opacity-50"
+          className="flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-6 py-2.5 text-sm font-bold text-zinc-950 shadow-md transition-all hover:bg-zinc-200 active:scale-95 disabled:opacity-50 sm:w-auto"
         >
           {loading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin text-zinc-950" />
+              <Loader2 className="h-4 w-4 animate-spin text-zinc-950" />
               <span>Comparing...</span>
             </>
           ) : (
@@ -103,14 +103,12 @@ export function CompareSearchBar({
       {/* Presets */}
       <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
         <span>Presets:</span>
-        {[
-          ["torvalds", "antirez"],
-        ].map(([p1, p2]) => (
+        {[["torvalds", "antirez"]].map(([p1, p2]) => (
           <button
             key={`${p1}-${p2}`}
             type="button"
             onClick={() => handlePreset(p1, p2)}
-            className="text-zinc-400 hover:text-white hover:underline cursor-pointer"
+            className="cursor-pointer text-zinc-400 hover:text-white hover:underline"
           >
             {p1} vs {p2}
           </button>

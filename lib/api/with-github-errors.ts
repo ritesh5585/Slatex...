@@ -19,10 +19,7 @@ export class GitHubGraphQLError extends GitHubAPIError {
 
 export class NotFoundError extends GitHubAPIError {
   constructor(resource: string) {
-    super(
-      resource.endsWith("not found") ? resource : `${resource} not found`,
-      404,
-    );
+    super(resource.endsWith("not found") ? resource : `${resource} not found`, 404);
     this.name = "NotFoundError";
   }
 }
@@ -43,17 +40,12 @@ export class AuthError extends GitHubAPIError {
 
 export class NetworkError extends GitHubAPIError {
   constructor(cause?: unknown) {
-    super(
-      `Network error: ${cause instanceof Error ? cause.message : "unknown"}`,
-      502,
-    );
+    super(`Network error: ${cause instanceof Error ? cause.message : "unknown"}`, 502);
     this.name = "NetworkError";
   }
 }
 
-export function withGithubErrors<
-  T extends (...args: any[]) => Promise<Response>,
->(handler: T): T {
+export function withGithubErrors<T extends (...args: any[]) => Promise<Response>>(handler: T): T {
   return (async (...args: Parameters<T>) => {
     try {
       return await handler(...args);
@@ -80,17 +72,11 @@ export function withGithubErrors<
       }
 
       if (error instanceof GitHubAPIError) {
-        return NextResponse.json(
-          { error: error.message },
-          { status: error.status },
-        );
+        return NextResponse.json({ error: error.message }, { status: error.status });
       }
 
       console.error("[API Error]", error);
-      return NextResponse.json(
-        { error: "Internal server error" },
-        { status: 500 },
-      );
+      return NextResponse.json({ error: "Internal server error" }, { status: 500 });
     }
   }) as T;
 }

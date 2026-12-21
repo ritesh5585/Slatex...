@@ -48,12 +48,7 @@ export function getUserSignals(
   }
 
   // Top-4 topics (excluding trivial ones)
-  const stopTopics = new Set([
-    "hacktoberfest",
-    "github",
-    "open-source",
-    "opensource",
-  ]);
+  const stopTopics = new Set(["hacktoberfest", "github", "open-source", "opensource"]);
   const sortedTopics = Object.entries(topicCount)
     .filter(([t]) => !stopTopics.has(t))
     .sort((a, b) => b[1] - a[1])
@@ -63,16 +58,14 @@ export function getUserSignals(
   }
 
   // Level: beginner if account < 2y or < 30 public repos
-  const level: SkillLevel =
-    accountAgeYears < 2 || publicRepos < 30 ? "beginner" : "intermediate";
+  const level: SkillLevel = accountAgeYears < 2 || publicRepos < 30 ? "beginner" : "intermediate";
 
   // Summary text
   const topLangs = sortedLangs
     .slice(0, 2)
     .map(([l]) => l)
     .join(" and ");
-  const pct = (n: number) =>
-    repos.length > 0 ? Math.round((n / repos.length) * 100) : 0;
+  const pct = (n: number) => (repos.length > 0 ? Math.round((n / repos.length) * 100) : 0);
   const langPctStr = sortedLangs
     .slice(0, 2)
     .map(([l, c]) => `${l} (${pct(c)}%)`)

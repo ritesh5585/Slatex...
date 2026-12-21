@@ -39,7 +39,7 @@ export function CompareModal({ isOpen, onClose }: CompareModalProps) {
 
     try {
       const res = await fetch(
-        `/api/github/compare?user1=${encodeURIComponent(clean1)}&user2=${encodeURIComponent(clean2)}`
+        `/api/github/compare?user1=${encodeURIComponent(clean1)}&user2=${encodeURIComponent(clean2)}`,
       );
       const json = await res.json();
 
@@ -62,43 +62,41 @@ export function CompareModal({ isOpen, onClose }: CompareModalProps) {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-150">
-      <div className="relative w-full max-w-lg rounded-2xl border border-zinc-800 bg-[#0d0f17] p-4 sm:p-6 shadow-2xl text-left max-h-[90vh] overflow-y-auto">
+    <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-md duration-150 sm:p-4">
+      <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-zinc-800 bg-[#0d0f17] p-4 text-left shadow-2xl sm:p-6">
         {/* Header - Flex row prevents ANY overlap between badge and close button */}
-        <div className="flex items-start justify-between gap-3 pb-3 border-b border-zinc-800/80">
+        <div className="flex items-start justify-between gap-3 border-b border-zinc-800/80 pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 shrink-0">
-              <GitCompare className="w-4 h-4" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-purple-500/20 bg-purple-500/10 text-purple-400">
+              <GitCompare className="h-4 w-4" />
             </div>
             <div>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <h3 className="text-base font-bold tracking-tight text-white sm:text-lg">
                   Compare developers
                 </h3>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300 font-semibold">
+                <span className="rounded-full border border-purple-500/30 bg-purple-500/15 px-2 py-0.5 text-[10px] font-semibold text-purple-300">
                   GraphQL
                 </span>
               </div>
-              <p className="text-xs text-zinc-400">
-                Compare two developers side by side.
-              </p>
+              <p className="text-xs text-zinc-400">Compare two developers side by side.</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors shrink-0 cursor-pointer"
+            className="shrink-0 cursor-pointer rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
             aria-label="Close dialog"
           >
-            <X className="w-4 h-4" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Comparison Inputs */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+            <label className="mb-1 block text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">
               Developer 1
             </label>
             <input
@@ -109,11 +107,11 @@ export function CompareModal({ isOpen, onClose }: CompareModalProps) {
                 if (e.key === "Enter" && clean1 && clean2) handleCompareNow();
               }}
               placeholder="e.g. ritesh5585"
-              className="w-full rounded-xl border border-zinc-800 bg-[#121522] px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none focus:border-indigo-500/60 transition-colors"
+              className="w-full rounded-xl border border-zinc-800 bg-[#121522] px-3 py-2 text-xs text-white placeholder-zinc-500 transition-colors outline-none focus:border-indigo-500/60 sm:text-sm"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+            <label className="mb-1 block text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">
               Developer 2
             </label>
             <input
@@ -124,14 +122,14 @@ export function CompareModal({ isOpen, onClose }: CompareModalProps) {
                 if (e.key === "Enter" && clean1 && clean2) handleCompareNow();
               }}
               placeholder="e.g. ateekshsoni"
-              className="w-full rounded-xl border border-zinc-800 bg-[#121522] px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none focus:border-indigo-500/60 transition-colors"
+              className="w-full rounded-xl border border-zinc-800 bg-[#121522] px-3 py-2 text-xs text-white placeholder-zinc-500 transition-colors outline-none focus:border-indigo-500/60 sm:text-sm"
             />
           </div>
         </div>
 
         {/* Presets as clean pills */}
-        <div className="flex flex-wrap items-center gap-1.5 mt-3 pt-2">
-          <span className="text-[11px] text-zinc-500 font-medium">Presets:</span>
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 pt-2">
+          <span className="text-[11px] font-medium text-zinc-500">Presets:</span>
           {presets.map((p) => (
             <button
               key={p.label}
@@ -141,7 +139,7 @@ export function CompareModal({ isOpen, onClose }: CompareModalProps) {
                 setDev2(p.u2);
                 setError(null);
               }}
-              className="px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 text-[10px] font-mono transition-colors cursor-pointer"
+              className="cursor-pointer rounded-md border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[10px] text-zinc-300 transition-colors hover:border-zinc-700"
             >
               {p.label}
             </button>
@@ -149,21 +147,21 @@ export function CompareModal({ isOpen, onClose }: CompareModalProps) {
         </div>
 
         {/* Action Buttons */}
-        <div className="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-3 border-t border-zinc-800/80">
+        <div className="mt-5 flex flex-col items-stretch justify-end gap-2 border-t border-zinc-800/80 pt-3 sm:flex-row sm:items-center">
           <button
             type="button"
             onClick={handleFetchPreview}
             disabled={loading || !clean1 || !clean2}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-zinc-700 bg-zinc-800/60 hover:bg-zinc-800 disabled:opacity-50 text-zinc-300 text-xs font-medium transition-all cursor-pointer"
+            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-800/60 px-4 py-2 text-xs font-medium text-zinc-300 transition-all hover:bg-zinc-800 disabled:opacity-50"
           >
             {loading ? (
               <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 Querying...
               </>
             ) : (
               <>
-                <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+                <Sparkles className="h-3.5 w-3.5 text-purple-400" />
                 Quick Preview
               </>
             )}
@@ -173,33 +171,31 @@ export function CompareModal({ isOpen, onClose }: CompareModalProps) {
             type="button"
             onClick={handleCompareNow}
             disabled={!clean1 || !clean2}
-            className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold transition-all cursor-pointer active:scale-95 shadow-md shadow-indigo-600/30"
+            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-semibold text-white shadow-md shadow-indigo-600/30 transition-all hover:bg-indigo-500 active:scale-95 disabled:opacity-50"
           >
-            <GitCompare className="w-3.5 h-3.5" />
+            <GitCompare className="h-3.5 w-3.5" />
             <span>Compare Now</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
 
         {/* Error */}
         {error && (
-          <div className="mt-3 p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-xs">
+          <div className="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 p-2.5 text-xs text-red-400">
             {error}
           </div>
         )}
 
         {/* Preview Results if loaded */}
         {comparisonData && (
-          <div className="mt-4 p-3 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-2 text-xs">
-            <div className="flex justify-between items-center font-bold text-white">
+          <div className="mt-4 space-y-2 rounded-xl border border-zinc-800 bg-zinc-900/80 p-3 text-xs">
+            <div className="flex items-center justify-between font-bold text-white">
               <span>{comparisonData.user1?.login}</span>
               <span className="text-zinc-500">VS</span>
               <span>{comparisonData.user2?.login}</span>
             </div>
             {comparisonData.verdict && (
-              <p className="text-zinc-400 text-[11px] leading-relaxed">
-                {comparisonData.verdict}
-              </p>
+              <p className="text-[11px] leading-relaxed text-zinc-400">{comparisonData.verdict}</p>
             )}
           </div>
         )}

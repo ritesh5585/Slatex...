@@ -18,10 +18,7 @@ import {
   ClientRateLimitError,
 } from "@/lib/api/github";
 import { RateLimited } from "@/components/shared/rate-limited";
-import type {
-  GitHubCommitActivityWeek,
-  GitHubContributor,
-} from "@/lib/api/github/types";
+import type { GitHubCommitActivityWeek, GitHubContributor } from "@/lib/api/github/types";
 
 interface Props {
   searchParams: Promise<{ owner?: string; repo?: string; url?: string }>;
@@ -34,9 +31,7 @@ function parseRepoParams({ owner, repo, url }: Awaited<Props["searchParams"]>) {
   if (!url) return { owner: "", name: "" };
   try {
     const parsed = new URL(url.startsWith("http") ? url : `https://${url}`);
-    const [parsedOwner = "", parsedName = ""] = parsed.pathname
-      .split("/")
-      .filter(Boolean);
+    const [parsedOwner = "", parsedName = ""] = parsed.pathname.split("/").filter(Boolean);
     return { owner: parsedOwner, name: parsedName.replace(/\.git$/, "") };
   } catch {
     return { owner: "", name: "" };
@@ -67,22 +62,17 @@ export default async function RepoPage({ searchParams }: Props) {
   };
 
   try {
-    const [
-      bundle,
-      commits,
-      contributorsResponse,
-      activityResponse,
-    ] = await Promise.all([
+    const [bundle, commits, contributorsResponse, activityResponse] = await Promise.all([
       getRepoBundle(owner, name),
       getCommitHistory(owner, name, 30),
-      fetch(
-        `https://api.github.com/repos/${owner}/${name}/contributors?per_page=10`,
-        { headers, next: { revalidate: 3600 } },
-      ),
-      fetch(
-        `https://api.github.com/repos/${owner}/${name}/stats/commit_activity`,
-        { headers, next: { revalidate: 1800 } },
-      ),
+      fetch(`https://api.github.com/repos/${owner}/${name}/contributors?per_page=10`, {
+        headers,
+        next: { revalidate: 3600 },
+      }),
+      fetch(`https://api.github.com/repos/${owner}/${name}/stats/commit_activity`, {
+        headers,
+        next: { revalidate: 1800 },
+      }),
     ]);
 
     const { repo, languageEdges, readme } = bundle;
@@ -92,15 +82,11 @@ export default async function RepoPage({ searchParams }: Props) {
       activityResponse.ok ? activityResponse.json() : [],
     ]);
 
-    const contributors: GitHubContributor[] = Array.isArray(contributorData)
-      ? contributorData
-      : [];
+    const contributors: GitHubContributor[] = Array.isArray(contributorData) ? contributorData : [];
     const activity: GitHubCommitActivityWeek[] = Array.isArray(activityData)
       ? activityData.slice(-13)
       : [];
-    const languages = Object.fromEntries(
-      languageEdges.map(({ node, size }) => [node.name, size]),
-    );
+    const languages = Object.fromEntries(languageEdges.map(({ node, size }) => [node.name, size]));
 
     return (
       <RepoPageClient
@@ -114,12 +100,9 @@ export default async function RepoPage({ searchParams }: Props) {
         pushedAt={repo.pushedAt}
         defaultBranch={repo.defaultBranchRef?.name ?? null}
       >
-        <div className="px-4 sm:px-6 py-6 space-y-5 max-w-5xl mx-auto">
+        <div className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6">
           {/* ── Overview ─────────────────────────────────────────────────── */}
-          <section
-            id="repo-section-overview"
-            className="space-y-5 scroll-mt-20"
-          >
+          <section id="repo-section-overview" className="scroll-mt-20 space-y-5">
             <RepoHeader repo={repo} />
             <RepoStats
               repo={repo}
@@ -140,7 +123,7 @@ export default async function RepoPage({ searchParams }: Props) {
 
           {/* ── People ───────────────────────────────────────────────────── */}
           <section id="repo-section-people" className="scroll-mt-20">
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
               <div className="lg:col-span-3">
                 <ContributorsList contributors={contributors} />
               </div>
@@ -152,14 +135,14 @@ export default async function RepoPage({ searchParams }: Props) {
 
           {/* ── Releases placeholder ─────────────────────────────────────── */}
           <section id="repo-section-releases" className="scroll-mt-20">
-            <Card className="p-5 border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md repo-card-anim">
-              <div className="flex items-center justify-between mb-4">
+            <Card className="repo-card-anim border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
+              <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-base font-semibold text-white">Releases</h2>
                 <a
                   href={`${repo.url}/releases`}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors"
+                  className="text-xs text-indigo-400 transition-colors hover:text-indigo-300"
                 >
                   View all
                 </a>
@@ -168,13 +151,13 @@ export default async function RepoPage({ searchParams }: Props) {
                 href={`${repo.url}/releases`}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-3 p-3 rounded-xl border border-zinc-800/60 hover:bg-zinc-800/30 transition-colors group"
+                className="group flex items-center gap-3 rounded-xl border border-zinc-800/60 p-3 transition-colors hover:bg-zinc-800/30"
               >
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 ring-1 ring-indigo-500/20">
-                  <span className="text-indigo-400 text-lg">🏷</span>
+                  <span className="text-lg text-indigo-400">🏷</span>
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-zinc-200 group-hover:text-white transition-colors">
+                  <p className="text-sm font-medium text-zinc-200 transition-colors group-hover:text-white">
                     View all releases on GitHub
                   </p>
                   <p className="text-xs text-zinc-500">

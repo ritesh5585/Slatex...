@@ -15,7 +15,6 @@ import {
 } from "recharts";
 import type { GitHubCommitActivityWeek } from "@/lib/api/github/types";
 
-
 interface Props {
   activity: GitHubCommitActivityWeek[];
 }
@@ -37,8 +36,8 @@ function formatWeekLabel(timestamp: number) {
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-zinc-700/60 bg-zinc-900/95 px-3 py-2.5 shadow-xl backdrop-blur-md text-xs">
-      <p className="text-zinc-400 mb-1.5 font-medium">{label}</p>
+    <div className="rounded-xl border border-zinc-700/60 bg-zinc-900/95 px-3 py-2.5 text-xs shadow-xl backdrop-blur-md">
+      <p className="mb-1.5 font-medium text-zinc-400">{label}</p>
       {payload.map((p: any) => (
         <div key={p.dataKey} className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full" style={{ backgroundColor: p.color }} />
@@ -75,38 +74,47 @@ export function CommitActivity({ activity }: Props) {
 
   const trendMeta =
     trend > 0
-      ? { icon: <ArrowUpRight className="h-3.5 w-3.5" />, color: "text-emerald-400", label: `+${trend}` }
+      ? {
+          icon: <ArrowUpRight className="h-3.5 w-3.5" />,
+          color: "text-emerald-400",
+          label: `+${trend}`,
+        }
       : trend < 0
-        ? { icon: <ArrowDownRight className="h-3.5 w-3.5" />, color: "text-rose-400", label: `${trend}` }
+        ? {
+            icon: <ArrowDownRight className="h-3.5 w-3.5" />,
+            color: "text-rose-400",
+            label: `${trend}`,
+          }
         : { icon: <Minus className="h-3.5 w-3.5" />, color: "text-zinc-400", label: "0" };
 
   return (
-    <Card className="overflow-hidden border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md repo-card-anim">
+    <Card className="repo-card-anim overflow-hidden border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/60 px-4 py-3.5 sm:px-5 sm:py-4">
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex min-w-0 items-center gap-3">
           <div className="inline-flex shrink-0 rounded-xl bg-blue-500/10 p-2 text-blue-400 ring-1 ring-blue-500/20">
             <Activity className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm sm:text-base font-semibold text-white leading-tight">
+            <h2 className="text-sm leading-tight font-semibold text-white sm:text-base">
               Repository activity
             </h2>
-            <p className="text-[11px] text-zinc-500 mt-0.5">Commits & Pull requests</p>
+            <p className="mt-0.5 text-[11px] text-zinc-500">Commits & Pull requests</p>
           </div>
         </div>
 
         {/* Period filter pills */}
-        <div className="flex items-center gap-1 rounded-lg bg-zinc-800/60 border border-zinc-700/40 p-1">
+        <div className="flex items-center gap-1 rounded-lg border border-zinc-700/40 bg-zinc-800/60 p-1">
           {PERIODS.map(({ label }) => (
             <button
               key={label}
               type="button"
               onClick={() => setPeriod(label)}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all ${period === label
+              className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-all ${
+                period === label
                   ? "bg-zinc-700 text-white shadow"
                   : "text-zinc-500 hover:text-zinc-300"
-                }`}
+              }`}
             >
               {label}
             </button>
@@ -177,7 +185,9 @@ export function CommitActivity({ activity }: Props) {
                 <span className="h-2.5 w-2.5 rounded-full bg-purple-500" />
                 Pull requests
               </span>
-              <span className={`ml-auto flex items-center gap-0.5 font-semibold ${trendMeta.color}`}>
+              <span
+                className={`ml-auto flex items-center gap-0.5 font-semibold ${trendMeta.color}`}
+              >
                 {trendMeta.icon}
                 {trendMeta.label} vs prev week
               </span>
@@ -186,11 +196,13 @@ export function CommitActivity({ activity }: Props) {
         ) : (
           <div className="flex h-48 items-center justify-center text-center">
             <div>
-              <div className="inline-flex rounded-full bg-zinc-800/60 p-3 text-zinc-500 ring-1 ring-zinc-700/50 mb-3">
+              <div className="mb-3 inline-flex rounded-full bg-zinc-800/60 p-3 text-zinc-500 ring-1 ring-zinc-700/50">
                 <Activity className="h-5 w-5" />
               </div>
               <p className="text-sm font-semibold text-zinc-200">No activity data</p>
-              <p className="mt-1 text-xs text-zinc-500">GitHub hasn't reported commits for this period.</p>
+              <p className="mt-1 text-xs text-zinc-500">
+                GitHub hasn't reported commits for this period.
+              </p>
             </div>
           </div>
         )}

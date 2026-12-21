@@ -38,7 +38,7 @@ function FitLabel({ fit }: { fit: ScoredProject["fit"] }) {
         ? "var(--text-primary)"
         : "var(--text-tertiary)";
   return (
-    <span className="text-[12px] font-medium shrink-0" style={{ color }}>
+    <span className="shrink-0 text-[12px] font-medium" style={{ color }}>
       {fit}
     </span>
   );
@@ -46,9 +46,12 @@ function FitLabel({ fit }: { fit: ScoredProject["fit"] }) {
 
 function LangDot({ color, name }: { color: string | null; name: string }) {
   return (
-    <span className="flex items-center gap-1 text-[12px]" style={{ color: "var(--text-secondary)" }}>
+    <span
+      className="flex items-center gap-1 text-[12px]"
+      style={{ color: "var(--text-secondary)" }}
+    >
       <span
-        className="w-2.5 h-2.5 rounded-full shrink-0 inline-block"
+        className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
         style={{ background: color ?? "var(--border)" }}
       />
       {name}
@@ -81,7 +84,7 @@ export function ProjectCard({ project, onSave, isSaved = false }: ProjectCardPro
           href={project.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-mono text-[13px] font-medium leading-snug hover:underline focus-visible:underline transition-colors duration-[120ms] min-w-0 truncate"
+          className="min-w-0 truncate font-mono text-[13px] leading-snug font-medium transition-colors duration-[120ms] hover:underline focus-visible:underline"
           style={{ color: "var(--text-primary)" }}
           aria-label={`Open ${project.fullName} on GitHub`}
         >
@@ -93,7 +96,7 @@ export function ProjectCard({ project, onSave, isSaved = false }: ProjectCardPro
       {/* Description */}
       {project.description && (
         <p
-          className="text-[13px] leading-relaxed line-clamp-2"
+          className="line-clamp-2 text-[13px] leading-relaxed"
           style={{ color: "var(--text-secondary)" }}
         >
           {project.description}
@@ -102,25 +105,17 @@ export function ProjectCard({ project, onSave, isSaved = false }: ProjectCardPro
 
       {/* Meta row */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        {project.language && (
-          <LangDot color={project.languageColor} name={project.language} />
-        )}
-        <span
-          className="text-[12px]"
-          style={{ color: "var(--text-secondary)" }}
-        >
+        {project.language && <LangDot color={project.languageColor} name={project.language} />}
+        <span className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
           {project.stars.toLocaleString()} stars
         </span>
         {project.beginnerIssues > 0 && (
-          <span
-            className="text-[12px]"
-            style={{ color: "var(--text-secondary)" }}
-          >
+          <span className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
             {project.beginnerIssues} beginner issues
           </span>
         )}
         <span
-          className="text-[12px] rounded-[8px] border px-1.5 py-0.5"
+          className="rounded-[8px] border px-1.5 py-0.5 text-[12px]"
           style={{
             color: "var(--text-tertiary)",
             borderColor: "var(--border)",
@@ -140,7 +135,7 @@ export function ProjectCard({ project, onSave, isSaved = false }: ProjectCardPro
               style={{ color: "var(--text-secondary)" }}
             >
               <span
-                className="mt-1.5 w-1 h-1 rounded-full shrink-0"
+                className="mt-1.5 h-1 w-1 shrink-0 rounded-full"
                 style={{ background: "var(--text-tertiary)" }}
               />
               {r}
@@ -153,10 +148,10 @@ export function ProjectCard({ project, onSave, isSaved = false }: ProjectCardPro
       {project.starterIssues.length > 0 && (
         <details className="group">
           <summary
-            className="text-[12px] cursor-pointer select-none list-none flex items-center gap-1 transition-colors duration-[120ms]"
+            className="flex cursor-pointer list-none items-center gap-1 text-[12px] transition-colors duration-[120ms] select-none"
             style={{ color: "var(--text-tertiary)" }}
           >
-            <span className="group-open:rotate-90 transition-transform duration-[120ms] inline-block">
+            <span className="inline-block transition-transform duration-[120ms] group-open:rotate-90">
               ›
             </span>
             {project.starterIssues.length} starter{" "}
@@ -169,7 +164,7 @@ export function ProjectCard({ project, onSave, isSaved = false }: ProjectCardPro
                   href={issue.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[12px] hover:underline focus-visible:underline transition-colors duration-[120ms]"
+                  className="text-[12px] transition-colors duration-[120ms] hover:underline focus-visible:underline"
                   style={{ color: "var(--accent)" }}
                 >
                   #{issue.number} {issue.title}
@@ -181,23 +176,18 @@ export function ProjectCard({ project, onSave, isSaved = false }: ProjectCardPro
       )}
 
       {/* Footer meta */}
-      <p
-        className="text-[11px]"
-        style={{ color: "var(--text-tertiary)" }}
-      >
+      <p className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
         <time dateTime={project.pushedAt} title={pushed.full}>
           Updated {pushed.relative}
         </time>
-        {project.prReviewSpeed && (
-          <> · PRs reviewed {project.prReviewSpeed}</>
-        )}
+        {project.prReviewSpeed && <> · PRs reviewed {project.prReviewSpeed}</>}
       </p>
 
       {/* Actions */}
-      <div className="flex items-center gap-2 mt-1">
+      <div className="mt-1 flex items-center gap-2">
         <Button
           asChild
-          className="flex-1 h-9 text-[13px]"
+          className="h-9 flex-1 text-[13px]"
           aria-label={`View beginner issues for ${project.fullName}`}
         >
           <a

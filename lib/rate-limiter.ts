@@ -25,11 +25,7 @@ const findRepoLimiter = redis
 
 async function getClientIp(): Promise<string> {
   const h = await headers();
-  return (
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    h.get("x-real-ip") ??
-    "local"
-  );
+  return h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? h.get("x-real-ip") ?? "local";
 }
 
 export async function enforceLimit(reason: string) {
@@ -42,13 +38,8 @@ export async function enforceLimit(reason: string) {
 
   console.log(`[rl] consuming unit reason=${reason} ip=${id}`);
   const { success, reset, remaining } = await limiter.limit(id);
-  console.log(
-    `[rl] result reason=${reason} success=${success} remaining=${remaining}`,
-  );
-  if (!success)
-    throw new ClientRateLimitError(
-      Math.max(1, Math.ceil((reset - Date.now()) / 1000)),
-    );
+  console.log(`[rl] result reason=${reason} success=${success} remaining=${remaining}`);
+  if (!success) throw new ClientRateLimitError(Math.max(1, Math.ceil((reset - Date.now()) / 1000)));
 }
 
 export async function enforceFindRepoLimit(reason = "find/repo") {
@@ -61,13 +52,8 @@ export async function enforceFindRepoLimit(reason = "find/repo") {
 
   console.log(`[rl:find] consuming unit reason=${reason} ip=${id}`);
   const { success, reset, remaining } = await findRepoLimiter.limit(id);
-  console.log(
-    `[rl:find] result reason=${reason} success=${success} remaining=${remaining}`,
-  );
-  if (!success)
-    throw new ClientRateLimitError(
-      Math.max(1, Math.ceil((reset - Date.now()) / 1000)),
-    );
+  console.log(`[rl:find] result reason=${reason} success=${success} remaining=${remaining}`);
+  if (!success) throw new ClientRateLimitError(Math.max(1, Math.ceil((reset - Date.now()) / 1000)));
 }
 
 export const enforceFindLimit = enforceFindRepoLimit;

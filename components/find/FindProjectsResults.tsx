@@ -17,19 +17,13 @@ const CARDS_PER_PAGE = 8;
 
 // ── sort comparators ──────────────────────────────────────────────────────────
 
-function sortProjects(
-  projects: ScoredProject[],
-  sort: SortOption,
-): ScoredProject[] {
+function sortProjects(projects: ScoredProject[], sort: SortOption): ScoredProject[] {
   const copy = [...projects];
   if (sort === "best") return copy.sort((a, b) => b.score - a.score);
   if (sort === "stars") return copy.sort((a, b) => b.stars - a.stars);
   if (sort === "recent")
-    return copy.sort(
-      (a, b) => new Date(b.pushedAt).getTime() - new Date(a.pushedAt).getTime(),
-    );
-  if (sort === "issues")
-    return copy.sort((a, b) => b.beginnerIssues - a.beginnerIssues);
+    return copy.sort((a, b) => new Date(b.pushedAt).getTime() - new Date(a.pushedAt).getTime());
+  if (sort === "issues") return copy.sort((a, b) => b.beginnerIssues - a.beginnerIssues);
   return copy;
 }
 
@@ -106,10 +100,7 @@ export function FindProjectsResults({ result }: FindProjectsResultsProps) {
   }, [projects, activeSignals, difficulty, sort]);
 
   const totalPages = Math.ceil(filtered.length / CARDS_PER_PAGE);
-  const safeCurrentPage = Math.min(
-    Math.max(currentPage, 1),
-    Math.max(totalPages, 1),
-  );
+  const safeCurrentPage = Math.min(Math.max(currentPage, 1), Math.max(totalPages, 1));
 
   const paginated = useMemo(() => {
     const start = (safeCurrentPage - 1) * CARDS_PER_PAGE;
@@ -133,10 +124,7 @@ export function FindProjectsResults({ result }: FindProjectsResultsProps) {
       {/* Signal chips */}
       {userSignals.signals.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <p
-            className="text-[12px]"
-            style={{ color: "var(--text-tertiary)" }}
-          >
+          <p className="text-[12px]" style={{ color: "var(--text-tertiary)" }}>
             Matching on
           </p>
           <SignalChips
@@ -159,19 +147,13 @@ export function FindProjectsResults({ result }: FindProjectsResultsProps) {
       {/* Zero-results message */}
       {filtered.length === 0 && (
         <div
-          className="rounded-[12px] border py-10 px-4 text-center"
+          className="rounded-[12px] border px-4 py-10 text-center"
           style={{ borderColor: "var(--border)", background: "var(--surface)" }}
         >
-          <p
-            className="text-sm font-medium"
-            style={{ color: "var(--text-primary)" }}
-          >
+          <p className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
             No projects match the current filters.
           </p>
-          <p
-            className="text-[13px] mt-1"
-            style={{ color: "var(--text-secondary)" }}
-          >
+          <p className="mt-1 text-[13px]" style={{ color: "var(--text-secondary)" }}>
             Try clearing a chip filter or changing the difficulty.
           </p>
         </div>
@@ -179,7 +161,7 @@ export function FindProjectsResults({ result }: FindProjectsResultsProps) {
 
       {/* Cards grid (8 cards per page) */}
       {paginated.length > 0 && (
-        <div className="grid grid-cols-1 min-[860px]:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 min-[860px]:grid-cols-2">
           {paginated.map((p) => (
             <ProjectCard key={p.fullName} project={p} />
           ))}
@@ -189,36 +171,30 @@ export function FindProjectsResults({ result }: FindProjectsResultsProps) {
       {/* Pagination controls */}
       {totalPages > 1 && (
         <nav
-          className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t mt-2"
+          className="mt-2 flex flex-col items-center justify-between gap-3 border-t pt-3 sm:flex-row"
           style={{ borderColor: "var(--border)" }}
           aria-label="Open source project results pagination"
         >
           <p className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
             Showing{" "}
-            <span
-              className="font-medium"
-              style={{ color: "var(--text-primary)" }}
-            >
+            <span className="font-medium" style={{ color: "var(--text-primary)" }}>
               {(safeCurrentPage - 1) * CARDS_PER_PAGE + 1}–
               {Math.min(safeCurrentPage * CARDS_PER_PAGE, filtered.length)}
             </span>{" "}
             of{" "}
-            <span
-              className="font-medium"
-              style={{ color: "var(--text-primary)" }}
-            >
+            <span className="font-medium" style={{ color: "var(--text-primary)" }}>
               {filtered.length}
             </span>{" "}
             projects
           </p>
 
-          <div className="flex items-center gap-1.5 flex-wrap justify-center">
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
             <Button
               variant="outline"
               size="sm"
               onClick={() => handlePageChange(safeCurrentPage - 1)}
               disabled={safeCurrentPage === 1}
-              className="h-8 px-2.5 text-xs gap-1 cursor-pointer"
+              className="h-8 cursor-pointer gap-1 px-2.5 text-xs"
               aria-label="Go to previous page"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
@@ -242,22 +218,13 @@ export function FindProjectsResults({ result }: FindProjectsResultsProps) {
                     onClick={() => handlePageChange(Number(p))}
                     aria-label={`Go to page ${p}`}
                     aria-current={p === safeCurrentPage ? "page" : undefined}
-                    className={`min-w-[32px] h-8 px-2 rounded-[8px] text-xs font-medium transition-colors duration-[120ms] cursor-pointer ${
-                      p === safeCurrentPage
-                        ? "font-semibold"
-                        : "hover:bg-[var(--elevated)]"
+                    className={`h-8 min-w-[32px] cursor-pointer rounded-[8px] px-2 text-xs font-medium transition-colors duration-[120ms] ${
+                      p === safeCurrentPage ? "font-semibold" : "hover:bg-[var(--elevated)]"
                     }`}
                     style={{
-                      background:
-                        p === safeCurrentPage ? "var(--accent)" : "transparent",
-                      color:
-                        p === safeCurrentPage
-                          ? "#ffffff"
-                          : "var(--text-secondary)",
-                      border:
-                        p === safeCurrentPage
-                          ? "none"
-                          : "1px solid var(--border)",
+                      background: p === safeCurrentPage ? "var(--accent)" : "transparent",
+                      color: p === safeCurrentPage ? "#ffffff" : "var(--text-secondary)",
+                      border: p === safeCurrentPage ? "none" : "1px solid var(--border)",
                     }}
                   >
                     {p}
@@ -271,7 +238,7 @@ export function FindProjectsResults({ result }: FindProjectsResultsProps) {
               size="sm"
               onClick={() => handlePageChange(safeCurrentPage + 1)}
               disabled={safeCurrentPage === totalPages}
-              className="h-8 px-2.5 text-xs gap-1 cursor-pointer"
+              className="h-8 cursor-pointer gap-1 px-2.5 text-xs"
               aria-label="Go to next page"
             >
               <span>Next</span>

@@ -1,9 +1,6 @@
 import * as React from "react";
 
-export function GithubIcon({
-  className = "h-4 w-4",
-  ...props
-}: React.SVGProps<SVGSVGElement>) {
+export function GithubIcon({ className = "h-4 w-4", ...props }: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
       role="img"

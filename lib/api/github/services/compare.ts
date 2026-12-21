@@ -4,12 +4,7 @@ import { GitHubAPIError, NotFoundError } from "@/lib/api/with-github-errors";
 import { getLanguageColor } from "@/lib/language-colors";
 import { cached } from "@/lib/cache";
 import { enforceLimit } from "@/lib/rate-limiter";
-import type {
-  ComparedUser,
-  MonthlyPoint,
-  ComparisonInsight,
-  ComparisonResult,
-} from "../types";
+import type { ComparedUser, MonthlyPoint, ComparisonInsight, ComparisonResult } from "../types";
 
 export type { ComparedUser, MonthlyPoint, ComparisonInsight, ComparisonResult };
 
@@ -66,10 +61,7 @@ function formatJoinDate(iso: string) {
 }
 
 function normalize(raw: RawUserNode): ComparedUser {
-  const totalStars = raw.languages.nodes.reduce(
-    (sum, r) => sum + (r.stargazerCount ?? 0),
-    0,
-  );
+  const totalStars = raw.languages.nodes.reduce((sum, r) => sum + (r.stargazerCount ?? 0), 0);
 
   const langMap = new Map<string, { count: number; color: string }>();
   for (const repo of raw.languages.nodes) {
@@ -86,9 +78,7 @@ function normalize(raw: RawUserNode): ComparedUser {
     .sort((a, b) => b.count - a.count);
 
   const top4 = sortedLangs.slice(0, 3);
-  const otherCount = sortedLangs
-    .slice(3)
-    .reduce((acc, cur) => acc + cur.count, 0);
+  const otherCount = sortedLangs.slice(3).reduce((acc, cur) => acc + cur.count, 0);
   if (otherCount > 0) {
     top4.push({ name: "Other", count: otherCount, color: "#8b949e" });
   }
@@ -113,8 +103,7 @@ function normalize(raw: RawUserNode): ComparedUser {
     following: raw.following.totalCount,
     publicRepos: raw.repositories.totalCount,
     totalStars,
-    totalContributions:
-      raw.contributionsCollection.contributionCalendar?.totalContributions ?? 0,
+    totalContributions: raw.contributionsCollection.contributionCalendar?.totalContributions ?? 0,
     totalCommits: raw.contributionsCollection.totalCommitContributions,
     languages: languagesWithPercent,
     topRepos: (raw.topRepos?.nodes || []).map((r) => ({
@@ -127,22 +116,18 @@ function normalize(raw: RawUserNode): ComparedUser {
       language: r.primaryLanguage?.name ?? null,
       languageColor:
         r.primaryLanguage?.color ??
-        (r.primaryLanguage?.name
-          ? getLanguageColor(r.primaryLanguage.name)
-          : null),
+        (r.primaryLanguage?.name ? getLanguageColor(r.primaryLanguage.name) : null),
     })),
   };
 }
 
 function computeMonthly(raw1: RawUserNode, raw2: RawUserNode): MonthlyPoint[] {
   const days1 =
-    raw1.contributionsCollection?.contributionCalendar?.weeks?.flatMap(
-      (w) => w.contributionDays,
-    ) || [];
+    raw1.contributionsCollection?.contributionCalendar?.weeks?.flatMap((w) => w.contributionDays) ||
+    [];
   const days2 =
-    raw2.contributionsCollection?.contributionCalendar?.weeks?.flatMap(
-      (w) => w.contributionDays,
-    ) || [];
+    raw2.contributionsCollection?.contributionCalendar?.weeks?.flatMap((w) => w.contributionDays) ||
+    [];
 
   const now = new Date();
   const months: { key: string; month: string }[] = [];
@@ -176,10 +161,7 @@ function computeMonthly(raw1: RawUserNode, raw2: RawUserNode): MonthlyPoint[] {
   }));
 }
 
-function generateAnalysis(
-  u1: ComparedUser,
-  u2: ComparedUser,
-): ComparisonInsight {
+function generateAnalysis(u1: ComparedUser, u2: ComparedUser): ComparisonInsight {
   const metrics = [
     { label: "Followers", v1: u1.followers, v2: u2.followers },
     { label: "Following", v1: u1.following, v2: u2.following },
@@ -200,8 +182,7 @@ function generateAnalysis(
     else if (m.v2 > m.v1) u2Wins++;
   }
 
-  const overallWinner =
-    u1Wins > u2Wins ? u1.login : u2Wins > u1Wins ? u2.login : "Tie";
+  const overallWinner = u1Wins > u2Wins ? u1.login : u2Wins > u1Wins ? u2.login : "Tie";
   const winnerName =
     u1Wins > u2Wins
       ? u1.name || u1.login
@@ -222,26 +203,17 @@ function generateAnalysis(
     winner: bestContentWinner.login,
     stars: bestContentWinner.totalStars,
     topRepo: (bestContentWinner.login === u1.login ? top1Repo : top2Repo).name,
-    topRepoStars: (bestContentWinner.login === u1.login ? top1Repo : top2Repo)
-      .stars,
+    topRepoStars: (bestContentWinner.login === u1.login ? top1Repo : top2Repo).stars,
   };
 
   const mostActive = {
-    winner:
-      u1.totalContributions >= u2.totalContributions ? u1.login : u2.login,
+    winner: u1.totalContributions >= u2.totalContributions ? u1.login : u2.login,
     contributions: Math.max(u1.totalContributions, u2.totalContributions),
-    commits:
-      u1.totalContributions >= u2.totalContributions
-        ? u1.totalCommits
-        : u2.totalCommits,
+    commits: u1.totalContributions >= u2.totalContributions ? u1.totalCommits : u2.totalCommits,
   };
 
-  const u1Langs = u1.languages
-    .filter((l) => l.name !== "Other")
-    .map((l) => l.name);
-  const u2Langs = u2.languages
-    .filter((l) => l.name !== "Other")
-    .map((l) => l.name);
+  const u1Langs = u1.languages.filter((l) => l.name !== "Other").map((l) => l.name);
+  const u2Langs = u2.languages.filter((l) => l.name !== "Other").map((l) => l.name);
   const sharedLangs = u1Langs.filter((l) => u2Langs.includes(l));
   const u1Primary = u1Langs[0] || "General";
   const u2Primary = u2Langs[0] || "General";
@@ -260,21 +232,15 @@ function generateAnalysis(
       `Higher open-source impact with ${u1.totalStars.toLocaleString()} total stars`,
     );
   if (u1.publicRepos > u2.publicRepos)
-    u1Strengths.push(
-      `Larger portfolio of public repositories (${u1.publicRepos} projects)`,
-    );
+    u1Strengths.push(`Larger portfolio of public repositories (${u1.publicRepos} projects)`);
   if (u1.totalContributions > u2.totalContributions)
     u1Strengths.push(
       `Higher annual activity (${u1.totalContributions.toLocaleString()} contributions)`,
     );
   if (u1.followers > u2.followers)
-    u1Strengths.push(
-      `Broader developer audience with ${u1.followers.toLocaleString()} followers`,
-    );
+    u1Strengths.push(`Broader developer audience with ${u1.followers.toLocaleString()} followers`);
   if (u1Strengths.length === 0)
-    u1Strengths.push(
-      `Specializes in ${u1Primary} with focused project execution`,
-    );
+    u1Strengths.push(`Specializes in ${u1Primary} with focused project execution`);
 
   const u2Strengths: string[] = [];
   if (u2.totalStars > u1.totalStars)
@@ -282,21 +248,15 @@ function generateAnalysis(
       `Higher open-source impact with ${u2.totalStars.toLocaleString()} total stars`,
     );
   if (u2.publicRepos > u1.publicRepos)
-    u2Strengths.push(
-      `Larger portfolio of public repositories (${u2.publicRepos} projects)`,
-    );
+    u2Strengths.push(`Larger portfolio of public repositories (${u2.publicRepos} projects)`);
   if (u2.totalContributions > u1.totalContributions)
     u2Strengths.push(
       `Higher annual activity (${u2.totalContributions.toLocaleString()} contributions)`,
     );
   if (u2.followers > u1.followers)
-    u2Strengths.push(
-      `Broader developer audience with ${u2.followers.toLocaleString()} followers`,
-    );
+    u2Strengths.push(`Broader developer audience with ${u2.followers.toLocaleString()} followers`);
   if (u2Strengths.length === 0)
-    u2Strengths.push(
-      `Specializes in ${u2Primary} with focused project execution`,
-    );
+    u2Strengths.push(`Specializes in ${u2Primary} with focused project execution`);
 
   let verdict = "";
   if (overallWinner !== "Tie") {
@@ -336,10 +296,7 @@ export const compareGitHubUsers = (
   const u2 = username2.trim().replace(/^@/, "").toLowerCase();
 
   if (!u1 || !u2) {
-    throw new GitHubAPIError(
-      "Both usernames are required to perform a comparison",
-      400,
-    );
+    throw new GitHubAPIError("Both usernames are required to perform a comparison", 400);
   }
 
   // Sort keys so compare(a,b) and compare(b,a) share the same cache entry

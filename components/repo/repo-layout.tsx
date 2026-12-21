@@ -115,9 +115,9 @@ export function RepoLayout({
   }, []);
 
   return (
-    <main className="h-screen bg-[#08090f] text-zinc-100 antialiased flex overflow-hidden">
+    <main className="flex h-screen overflow-hidden bg-[#08090f] text-zinc-100 antialiased">
       {/* Sidebar */}
-      <div className="hidden md:flex w-52 shrink-0 flex-col h-full">
+      <div className="hidden h-full w-52 shrink-0 flex-col md:flex">
         <RepoSidebar
           owner={owner}
           repoName={repoName}
@@ -134,10 +134,10 @@ export function RepoLayout({
       </div>
 
       {/* Main */}
-      <div className="relative flex-1 flex flex-col min-w-0 overflow-hidden bg-[#08090f] selection:bg-indigo-500/30 selection:text-indigo-200">
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[#08090f] selection:bg-indigo-500/30 selection:text-indigo-200">
         {/* Glow effects */}
         <div className="hero-glow" />
-        <div className="hero-grid absolute inset-0 opacity-[0.06] pointer-events-none" />
+        <div className="hero-grid pointer-events-none absolute inset-0 opacity-[0.06]" />
         <div className="repo-glow-purple" />
 
         <RepoPageHeader
@@ -155,10 +155,7 @@ export function RepoLayout({
         />
 
         {/* Scrollable content */}
-        <div
-          ref={scrollRef}
-          className="relative z-10 flex-1 overflow-y-auto scroll-smooth"
-        >
+        <div ref={scrollRef} className="relative z-10 flex-1 overflow-y-auto scroll-smooth">
           {children}
         </div>
       </div>

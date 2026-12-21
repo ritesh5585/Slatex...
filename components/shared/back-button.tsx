@@ -10,11 +10,7 @@ interface BackButtonProps {
   className?: string;
 }
 
-export function BackButton({
-  fallback = "/",
-  label = "Back",
-  className = "",
-}: BackButtonProps) {
+export function BackButton({ fallback = "/", label = "Back", className = "" }: BackButtonProps) {
   const router = useRouter();
 
   const handleBack = () => {
@@ -29,7 +25,7 @@ export function BackButton({
     <button
       type="button"
       onClick={handleBack}
-      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-zinc-800 bg-[#0e111c] text-xs sm:text-sm font-medium text-zinc-300 hover:text-white hover:border-zinc-700 hover:bg-[#141829] transition-all cursor-pointer shadow-sm active:scale-95 ${className}`}
+      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0e111c] px-3.5 py-1.5 text-xs font-medium text-zinc-300 shadow-sm transition-all hover:border-zinc-700 hover:bg-[#141829] hover:text-white active:scale-95 sm:text-sm ${className}`}
     >
       <ArrowLeft className="h-4 w-4" suppressHydrationWarning />
       <span>{label}</span>
