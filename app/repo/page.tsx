@@ -18,6 +18,7 @@ import {
   ClientRateLimitError,
 } from "@/lib/api/github";
 import { RateLimited } from "@/components/shared/rate-limited";
+import { ownerSchema, repoSchema } from "@/lib/validation";
 import type { GitHubCommitActivityWeek, GitHubContributor } from "@/lib/api/github/types";
 
 interface Props {
@@ -42,7 +43,7 @@ export const dynamic = "force-dynamic";
 
 export default async function RepoPage({ searchParams }: Props) {
   const { owner, name } = parseRepoParams(await searchParams);
-  if (!owner || !name) {
+  if (!ownerSchema.safeParse(owner).success || !repoSchema.safeParse(name).success) {
     return (
       <ErrorShell
         icon={AlertCircle}
