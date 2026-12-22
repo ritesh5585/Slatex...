@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import type { Route } from "next";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import {
   LayoutDashboard,
@@ -139,7 +140,7 @@ export function DashboardSidebar({
             return (
               <Link
                 key={id}
-                href={href as any}
+                href={href as Route}
                 onClick={(e) => {
                   if (isCompare && cleanUser) {
                     handleCompareClick(e);
@@ -185,7 +186,7 @@ export function DashboardSidebar({
               {recentlyViewed.map(({ label, href }) => (
                 <Link
                   key={label}
-                  href={href as any}
+                  href={href as Route}
                   onClick={onItemClick}
                   className="group flex items-center gap-1.5 truncate rounded-lg px-3 py-1.5 text-xs text-zinc-400 transition-all duration-150 hover:bg-zinc-800/50 hover:text-zinc-200"
                 >

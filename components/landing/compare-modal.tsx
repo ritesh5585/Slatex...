@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { X, ArrowRight, GitCompare, Sparkles, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import type { ComparisonResult } from "@/lib/api/github";
 
 interface CompareModalProps {
   isOpen: boolean;
@@ -14,11 +15,9 @@ export function CompareModal({ isOpen, onClose }: CompareModalProps) {
   const [dev1, setDev1] = useState("");
   const [dev2, setDev2] = useState("");
   const [loading, setLoading] = useState(false);
-  const [comparisonData, setComparisonData] = useState<{
-    user1: any;
-    user2: any;
-    verdict?: string;
-  } | null>(null);
+  const [comparisonData, setComparisonData] = useState<
+    (ComparisonResult & { verdict?: string }) | null
+  >(null);
   const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
@@ -48,8 +47,8 @@ export function CompareModal({ isOpen, onClose }: CompareModalProps) {
       }
 
       setComparisonData(json);
-    } catch (err: any) {
-      setError(err?.message || "Failed to compare users via GraphQL");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to compare users via GraphQL");
     } finally {
       setLoading(false);
     }

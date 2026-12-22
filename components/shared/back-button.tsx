@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ArrowLeft } from "lucide-react";
+import type { Route } from "next";
 import { useRouter } from "next/navigation";
 
 interface BackButtonProps {
@@ -17,7 +18,7 @@ export function BackButton({ fallback = "/", label = "Back", className = "" }: B
     if (typeof window !== "undefined" && window.history.length > 1) {
       router.back();
     } else {
-      router.push(fallback as any);
+      router.push(fallback as Route);
     }
   };
 

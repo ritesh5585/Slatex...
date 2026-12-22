@@ -33,12 +33,24 @@ function formatWeekLabel(timestamp: number) {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+interface TooltipItem {
+  dataKey?: string;
+  color?: string;
+  value?: number;
+}
+
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: TooltipItem[];
+  label?: string;
+}
+
+const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-xl border border-zinc-700/60 bg-zinc-900/95 px-3 py-2.5 text-xs shadow-xl backdrop-blur-md">
       <p className="mb-1.5 font-medium text-zinc-400">{label}</p>
-      {payload.map((p: any) => (
+      {payload.map((p) => (
         <div key={p.dataKey} className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full" style={{ backgroundColor: p.color }} />
           <span className="text-zinc-300 capitalize">{p.dataKey}:</span>

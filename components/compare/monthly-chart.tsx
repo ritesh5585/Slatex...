@@ -10,7 +10,15 @@ interface MonthlyChartProps {
   u2Name: string;
 }
 
-const CustomTooltip = ({ active, payload, label, u1Name, u2Name }: any) => {
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: { value?: number }[];
+  label?: string;
+  u1Name: string;
+  u2Name: string;
+}
+
+const CustomTooltip = ({ active, payload, label, u1Name, u2Name }: CustomTooltipProps) => {
   if (!active || !payload?.length) return null;
   return (
     <div className="z-50 rounded-lg border border-zinc-700/80 bg-[#0d0f17]/95 px-2.5 py-1.5 text-[11px] shadow-xl backdrop-blur-md">

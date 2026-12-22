@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { X, GitFork, ArrowRight } from "lucide-react";
 
@@ -22,7 +23,7 @@ export function OpenSourceModal({ isOpen, onClose }: OpenSourceModalProps) {
     if (!clean) return;
     setLoading(true);
     onClose();
-    router.push(`/find/${encodeURIComponent(clean)}` as any);
+    router.push(`/find/${encodeURIComponent(clean)}` as Route);
   };
 
   return (

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
@@ -21,7 +22,7 @@ export function FindSearchForm({ defaultValue = "" }: FindSearchFormProps) {
     const clean = value.trim().replace(/^@/, "");
     if (!clean) return;
     setLoading(true);
-    router.push(`/find/${encodeURIComponent(clean)}` as any);
+    router.push(`/find/${encodeURIComponent(clean)}` as Route);
   };
 
   return (

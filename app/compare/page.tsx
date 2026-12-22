@@ -246,7 +246,7 @@ export default async function ComparePage({ searchParams }: Props) {
   let comparisonData;
   try {
     comparisonData = await compareGitHubUsers(user1, user2);
-  } catch (err: any) {
+  } catch (err) {
     if (err instanceof ClientRateLimitError) {
       return <RateLimited retryAfter={err.retryAfter} />;
     }
