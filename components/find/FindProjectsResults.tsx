@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { FindProjectsResult, ScoredProject } from "@/lib/api/opensource/types";
+import type { FindProjectsResult, ScoredProject, UserSignals } from "@/lib/api/opensource/types";
 import { ProfileSummary } from "./ProfileSummary";
 import { SignalChips } from "./SignalChips";
 import { FilterBar, type DifficultyFilter, type SortOption } from "./FilterBar";
@@ -45,15 +45,17 @@ function getPageNumbers(currentPage: number, totalPages: number): (number | "...
 
 // ── Main Component ────────────────────────────────────────────────────────────
 
-export function FindProjectsResults({ result }: FindProjectsResultsProps) {
+function ResultsView({
+  userSignals,
+  projects,
+}: {
+  userSignals: UserSignals;
+  projects: ScoredProject[];
+}) {
   const [activeSignals, setActiveSignals] = useState<Set<string>>(new Set());
   const [difficulty, setDifficulty] = useState<DifficultyFilter>("any");
   const [sort, setSort] = useState<SortOption>("best");
   const [currentPage, setCurrentPage] = useState<number>(1);
-
-  if (result.status !== "ok") return null;
-
-  const { userSignals, projects } = result;
 
   const handleToggle = (id: string) => {
     setCurrentPage(1);
@@ -102,10 +104,8 @@ export function FindProjectsResults({ result }: FindProjectsResultsProps) {
   const totalPages = Math.ceil(filtered.length / CARDS_PER_PAGE);
   const safeCurrentPage = Math.min(Math.max(currentPage, 1), Math.max(totalPages, 1));
 
-  const paginated = useMemo(() => {
-    const start = (safeCurrentPage - 1) * CARDS_PER_PAGE;
-    return filtered.slice(start, start + CARDS_PER_PAGE);
-  }, [filtered, safeCurrentPage]);
+  const start = (safeCurrentPage - 1) * CARDS_PER_PAGE;
+  const paginated = filtered.slice(start, start + CARDS_PER_PAGE);
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -178,8 +178,7 @@ export function FindProjectsResults({ result }: FindProjectsResultsProps) {
           <p className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
             Showing{" "}
             <span className="font-medium" style={{ color: "var(--text-primary)" }}>
-              {(safeCurrentPage - 1) * CARDS_PER_PAGE + 1}–
-              {Math.min(safeCurrentPage * CARDS_PER_PAGE, filtered.length)}
+              {start + 1}–{start + paginated.length}
             </span>{" "}
             of{" "}
             <span className="font-medium" style={{ color: "var(--text-primary)" }}>
@@ -249,4 +248,9 @@ export function FindProjectsResults({ result }: FindProjectsResultsProps) {
       )}
     </div>
   );
+}
+
+export function FindProjectsResults({ result }: FindProjectsResultsProps) {
+  if (result.status !== "ok") return null;
+  return <ResultsView userSignals={result.userSignals} projects={result.projects} />;
 }

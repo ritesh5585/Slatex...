@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
-import ReactMarkdown from "react-markdown";
+import { Children, isValidElement, useEffect, useRef, useState } from "react";
+import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
-import { BookOpen, List, ExternalLink, Copy, Check, Code2 } from "lucide-react";
+import { BookOpen, List, ExternalLink, Copy, Check } from "lucide-react";
 import { Card } from "@/components/ui/card";
 
 interface Props {
@@ -82,13 +82,53 @@ function CodeBlock({ children, className }: { children?: React.ReactNode; classN
   );
 }
 
+const HEADING_STYLES = {
+  1: "mt-6 mb-4 border-b border-zinc-800 pb-2 text-2xl font-bold",
+  2: "mt-8 mb-3 border-b border-zinc-800 pb-2 text-xl font-semibold",
+  3: "mt-6 mb-2 text-base font-semibold",
+} as const;
+
+const heading = (level: 1 | 2 | 3): Components["h1"] =>
+  function Heading({ children }) {
+    const id = slugify(String(children ?? ""));
+    const Tag = `h${level}` as const;
+    return (
+      <Tag
+        id={id}
+        className={`group flex scroll-mt-20 items-center gap-2 text-white ${HEADING_STYLES[level]}`}
+      >
+        {children}
+        <a
+          href={`#${id}`}
+          className="text-sm text-zinc-600 opacity-0 transition-opacity group-hover:opacity-100 hover:text-indigo-400"
+        >
+          #
+        </a>
+      </Tag>
+    );
+  };
+
+const staticComponents: Components = {
+  pre: ({ children }) => {
+    const [child] = Children.toArray(children);
+    const props: { className?: string; children?: React.ReactNode } = isValidElement<{
+      className?: string;
+      children?: React.ReactNode;
+    }>(child)
+      ? child.props
+      : {};
+    return <CodeBlock className={props.className}>{String(props.children ?? "")}</CodeBlock>;
+  },
+  h1: heading(1),
+  h2: heading(2),
+  h3: heading(3),
+};
+
 export function ReadmeViewer({ content, owner, repoName, branch = "HEAD" }: Props) {
   const [activeId, setActiveId] = useState<string>("");
   const [viewMode, setViewMode] = useState<"preview" | "raw">("preview");
   const [showToc, setShowToc] = useState(true);
   const contentRef = useRef<HTMLDivElement>(null);
-
-  if (!content) return null;
 
   const toc = extractToc(content);
   const repositoryPath =
@@ -116,6 +156,8 @@ export function ReadmeViewer({ content, owner, repoName, branch = "HEAD" }: Prop
     return () => obs.disconnect();
   }, [content, viewMode]);
 
+  if (!content) return null;
+
   const scrollToHeading = (id: string) => {
     const el = contentRef.current?.querySelector(`#${CSS.escape(id)}`);
     if (el) {
@@ -123,36 +165,6 @@ export function ReadmeViewer({ content, owner, repoName, branch = "HEAD" }: Prop
       setActiveId(id);
     }
   };
-
-  const headingComponent =
-    (level: 1 | 2 | 3) =>
-    // eslint-disable-next-line react/display-name
-    ({ children, ...props }: any) => {
-      const text = typeof children === "string" ? children : String(children ?? "");
-      const id = slugify(text);
-      const Tag = `h${level}` as const;
-      const sizeClass =
-        level === 1
-          ? "text-2xl font-bold border-b border-zinc-800 pb-2 mb-4 mt-6"
-          : level === 2
-            ? "text-xl font-semibold border-b border-zinc-800 pb-2 mb-3 mt-8"
-            : "text-base font-semibold mb-2 mt-6";
-      return (
-        <Tag
-          id={id}
-          className={`text-white ${sizeClass} group flex scroll-mt-20 items-center gap-2`}
-          {...props}
-        >
-          {children}
-          <a
-            href={`#${id}`}
-            className="text-sm text-zinc-600 opacity-0 transition-opacity group-hover:opacity-100 hover:text-indigo-400"
-          >
-            #
-          </a>
-        </Tag>
-      );
-    };
 
   return (
     <Card className="repo-card-anim overflow-hidden border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md">
@@ -267,6 +279,7 @@ export function ReadmeViewer({ content, owner, repoName, branch = "HEAD" }: Prop
                 remarkPlugins={[remarkGfm]}
                 rehypePlugins={[rehypeRaw, rehypeSanitize]}
                 components={{
+                  ...staticComponents,
                   a: ({ href, children, ...props }) => (
                     <a
                       href={resolveReadmePath(href, githubBase)}
@@ -286,38 +299,6 @@ export function ReadmeViewer({ content, owner, repoName, branch = "HEAD" }: Prop
                       {...props}
                     />
                   ),
-                  // The correct fix for react-markdown v7+:
-                  // Override `pre` (not `code`) for block code fences.
-                  // `pre` is only rendered for fenced code blocks, never
-                  // for inline code — so it is safe to wrap in <div><pre>.
-                  // Inline `<code>` inside paragraphs is handled by the
-                  // `code` override below which renders a plain <code> span.
-                  pre: ({ children, ...props }: any) => {
-                    // Extract the code string from the nested <code> child
-                    const codeChild = Array.isArray(children) ? children[0] : children;
-                    const codeText =
-                      typeof codeChild?.props?.children === "string"
-                        ? codeChild.props.children
-                        : String(codeChild?.props?.children ?? "");
-                    const className = codeChild?.props?.className ?? undefined;
-                    return <CodeBlock className={className}>{codeText}</CodeBlock>;
-                  },
-                  // Inline code — must stay as a plain <code> span so it
-                  // never introduces block elements inside a <p>.
-                  code: ({ children, className, ...props }: any) => (
-                    <code
-                      className={
-                        className ??
-                        "rounded bg-zinc-800/80 px-1.5 py-0.5 text-[0.85em] text-blue-300"
-                      }
-                      {...props}
-                    >
-                      {children}
-                    </code>
-                  ),
-                  h1: headingComponent(1),
-                  h2: headingComponent(2),
-                  h3: headingComponent(3),
                 }}
               >
                 {content}

@@ -45,6 +45,7 @@ export class NetworkError extends GitHubAPIError {
   }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function withGithubErrors<T extends (...args: any[]) => Promise<Response>>(handler: T): T {
   return (async (...args: Parameters<T>) => {
     try {

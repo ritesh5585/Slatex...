@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import type { Route } from "next";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import Link from "next/link";
 import {
@@ -22,13 +23,46 @@ interface DashboardHeaderProps {
   recentlyViewed?: { label: string; href: string }[];
 }
 
+function SearchBox({ initial }: { initial: string }) {
+  const router = useRouter();
+  const [value, setValue] = useState(initial);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const query = value.trim().replace(/^@/, "");
+    if (query) router.push(`/profiles?username=${encodeURIComponent(query)}`);
+  };
+
+  return (
+    <form onSubmit={handleSearch} className="max-w-sm flex-1">
+      <div className="relative">
+        <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+        <input
+          type="text"
+          placeholder="Search user or repository..."
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          className="w-full rounded-lg border border-zinc-800/80 bg-zinc-900/80 py-1.5 pr-8 pl-8 text-xs text-zinc-200 transition-all placeholder:text-zinc-600 focus:border-indigo-500/70 focus:ring-1 focus:ring-indigo-500/30 focus:outline-none"
+        />
+        {value && (
+          <button
+            type="submit"
+            className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[10px] font-medium text-indigo-400 hover:text-indigo-300"
+          >
+            ↵
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}
+
 export function DashboardHeader({
   username = "",
   userUrl,
   activeTab,
   recentlyViewed = [],
 }: DashboardHeaderProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
 
@@ -45,22 +79,7 @@ export function DashboardHeader({
           ? "commits"
           : "overview");
 
-  const [searchValue, setSearchValue] = useState(cleanUser);
-
-  useEffect(() => {
-    if (cleanUser) {
-      setSearchValue(cleanUser);
-    }
-  }, [cleanUser]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const query = searchValue.trim().replace(/^@/, "");
-    if (query) {
-      router.push(`/profiles?username=${encodeURIComponent(query)}`);
-    }
-  };
 
   const mobileNavItems = [
     {
@@ -105,26 +124,7 @@ export function DashboardHeader({
         </div>
 
         {/* Search input form */}
-        <form onSubmit={handleSearch} className="max-w-sm flex-1">
-          <div className="relative">
-            <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
-            <input
-              type="text"
-              placeholder="Search user or repository..."
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              className="w-full rounded-lg border border-zinc-800/80 bg-zinc-900/80 py-1.5 pr-8 pl-8 text-xs text-zinc-200 transition-all placeholder:text-zinc-600 focus:border-indigo-500/70 focus:ring-1 focus:ring-indigo-500/30 focus:outline-none"
-            />
-            {searchValue && (
-              <button
-                type="submit"
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[10px] font-medium text-indigo-400 hover:text-indigo-300"
-              >
-                ↵
-              </button>
-            )}
-          </div>
-        </form>
+        <SearchBox key={cleanUser} initial={cleanUser} />
 
         {/* Right side actions */}
         <div className="flex items-center gap-2">
@@ -150,7 +150,7 @@ export function DashboardHeader({
           return (
             <Link
               key={id}
-              href={href as any}
+              href={href as Route}
               className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition-all ${
                 isActive
                   ? "bg-indigo-600 text-white shadow-sm shadow-indigo-600/30"
