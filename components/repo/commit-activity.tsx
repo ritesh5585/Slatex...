@@ -201,7 +201,7 @@ export function CommitActivity({ activity }: Props) {
               </div>
               <p className="text-sm font-semibold text-zinc-200">No activity data</p>
               <p className="mt-1 text-xs text-zinc-500">
-                GitHub hasn't reported commits for this period.
+                GitHub hasn&apos;t reported commits for this period.
               </p>
             </div>
           </div>

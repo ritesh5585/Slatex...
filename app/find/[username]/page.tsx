@@ -100,8 +100,8 @@ export default async function FindUsernamePage({ params }: Props) {
               style={{ color: "var(--text-secondary)" }}
             >
               The profile <span className="font-mono font-medium">@{clean}</span> has no public
-              repositories with detectable languages or topics. We can't generate meaningful signal
-              from this profile yet.
+              repositories with detectable languages or topics. We can&apos;t generate meaningful
+              signal from this profile yet.
             </p>
           </div>
         </div>
@@ -150,8 +150,8 @@ export default async function FindUsernamePage({ params }: Props) {
               className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed"
               style={{ color: "var(--text-secondary)" }}
             >
-              We couldn't find matching open source projects right now. This may be a GitHub search
-              rate limit. Try again in a few minutes.
+              We couldn&apos;t find matching open source projects right now. This may be a GitHub
+              search rate limit. Try again in a few minutes.
             </p>
           </div>
         </div>

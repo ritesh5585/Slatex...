@@ -25,6 +25,7 @@ import {
   ClientRateLimitError,
 } from "@/lib/api/github";
 import { RateLimited } from "@/components/shared/rate-limited";
+import { daysAgoLabel } from "@/lib/time";
 
 interface Props {
   searchParams: Promise<{ username?: string }>;
@@ -282,11 +283,7 @@ export default async function UserCommitsPage({ searchParams }: Props) {
                       month: "short",
                       day: "numeric",
                     });
-                    const daysAgo = Math.round(
-                      (Date.now() - date.getTime()) / (1000 * 60 * 60 * 24),
-                    );
-                    const timeLabel =
-                      daysAgo === 0 ? "Today" : daysAgo === 1 ? "Yesterday" : `${daysAgo}d ago`;
+                    const timeLabel = daysAgoLabel(date);
 
                     return (
                       <div

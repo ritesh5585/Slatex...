@@ -1,3 +1,5 @@
+const WIDTHS = [45, 70, 55, 80, 40, 65];
+
 export default function CompareLoading() {
   return (
     <div className="flex h-screen overflow-hidden bg-[#08090f] text-zinc-100 antialiased">
@@ -166,7 +168,7 @@ export default function CompareLoading() {
                   <div className="flex justify-end">
                     <div
                       className="h-2 animate-pulse rounded-full bg-blue-700/40"
-                      style={{ width: `${30 + Math.random() * 60}%` }}
+                      style={{ width: `${WIDTHS[i % WIDTHS.length]}%` }}
                     />
                   </div>
                   {/* Label */}
@@ -178,7 +180,7 @@ export default function CompareLoading() {
                   <div className="flex justify-start">
                     <div
                       className="h-2 animate-pulse rounded-full bg-amber-700/40"
-                      style={{ width: `${30 + Math.random() * 60}%` }}
+                      style={{ width: `${WIDTHS[i % WIDTHS.length]}%` }}
                     />
                   </div>
                   {/* Right value */}

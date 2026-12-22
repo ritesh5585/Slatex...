@@ -17,6 +17,7 @@ import {
   ClientRateLimitError,
 } from "@/lib/api/github";
 import { RateLimited } from "@/components/shared/rate-limited";
+import { hoursAgoLabel } from "@/lib/time";
 
 interface Props {
   searchParams: Promise<{ username?: string }>;
@@ -372,9 +373,7 @@ export default async function ResultPage({ searchParams }: Props) {
                     .map((day, i) => {
                       if (day.count === 0) return null;
                       const date = new Date(day.date);
-                      const hoursAgo = Math.round((Date.now() - date.getTime()) / 3600000);
-                      const timeLabel =
-                        hoursAgo < 24 ? `${hoursAgo}h ago` : `${Math.round(hoursAgo / 24)}d ago`;
+                      const timeLabel = hoursAgoLabel(date);
                       return (
                         <div
                           key={day.date}
