@@ -39,8 +39,9 @@ Browser → page / route handler
         → typed result → UI
 ```
 
-- `queries/` holds the raw GraphQL documents, `services/` turns them into typed results, and `client.ts` is the only place that talks to GitHub.
-- Errors are mapped to typed classes (`NotFoundError`, `RateLimitError`, `AuthError`, `NetworkError`) so route handlers can return the right HTTP status.
+- `queries/` holds the raw GraphQL documents, `services/` turns them into typed results, and `client.ts` handles all GitHub GraphQL requests (while `repo-insights.ts` and `lib/api/opensource/queries.ts` use GitHub REST endpoints for contributors, commit activity, and repo search).
+- Errors are mapped to typed classes (`NotFoundError`, `RateLimitError`, `AuthError`, `NetworkError`, `ClientRateLimitError`) in `lib/api/with-github-errors.ts` so route handlers can return the right HTTP status.
+- See [docs/architecture.md](docs/architecture.md) for the request flow and folder responsibilities.
 
 ## Caching and rate limiting
 
@@ -48,34 +49,50 @@ GitHub's GraphQL API gives one token 5,000 points per hour, shared by every visi
 
 **Cache-aside with Upstash Redis.** Each service wraps its loader in `cached()`. Keys are versioned (`gh:v1:user:<name>`, `gh:v1:repo:<owner>/<repo>`, ...) so a response-shape change can be rolled out by bumping the version, and each resource has its own TTL. Hits and misses are logged as structured JSON, which is how I counted how many GitHub calls a page actually makes.
 
-**Per-IP sliding-window rate limit.** `enforceLimit()` uses `@upstash/ratelimit` with a sliding window of 20 requests per hour per IP, under the `rl:gh-miss` prefix. It only runs on a cache **miss**, inside the loader, so a cached page costs no quota. Going over the limit throws a `ClientRateLimitError` with a retry-after value, and the UI renders a rate-limited state instead of an error page. Each consumed unit is logged with the loader name (`gh/user`, `gh/repo`, ...) and the IP.
+**Per-IP sliding-window rate limit.** `enforceLimit()` uses `@upstash/ratelimit` with a sliding window of 60 requests per hour per IP under the `rl:gh-miss` prefix (and `enforceFindRepoLimit()` enforces 20 requests per hour per IP under `rl:find-repo`). It only runs on a cache **miss**, inside the loader, so a cached page costs no quota. Going over the limit throws a `ClientRateLimitError` with a retry-after value, and the UI renders a rate-limited state instead of an error page. Each consumed unit is logged with the loader name (`gh/user`, `gh/repo`, ...) and the IP.
 
-If Upstash env vars are missing (plain local dev), the cache and limiter are skipped and requests go straight to GitHub.
+If both Upstash env vars are missing (plain local dev), the cache and limiter are skipped and requests go straight to GitHub. Setting only one of the two Upstash variables throws at startup.
 
-**Measured, not guessed.** In dev logs, one full cold journey (profile → commits → repo → compare) currently costs 9 limiter units because each loader charges separately. Bundling the profile and repo loaders into single GraphQL queries is on the roadmap.
-
-## Running it locally
+## Setup
 
 ```bash
 git clone https://github.com/ritesh5585/slatex.git
 cd slatex
 npm install
+cp .env.example .env.local
 npm run dev
 ```
 
 Then go to `localhost:3000`.
 
-The GraphQL API always requires authentication, so a token is required. Create `.env.local`:
+The GitHub GraphQL API requires authentication, so `GITHUB_TOKEN` is required in `.env.local` (a token with no extra scopes is enough for public data; generate one at `github.com/settings/tokens`):
 
 ```
 GITHUB_TOKEN=ghp_xxxxxxxx
 
-# Optional: enables caching + rate limiting
+# Optional: enables caching + rate limiting (set both or neither)
 UPSTASH_REDIS_REST_URL=...
 UPSTASH_REDIS_REST_TOKEN=...
 ```
 
-A token with no extra scopes is enough for public data. Generate one at github.com/settings/tokens.
+### Scripts
+
+| Script                 | Purpose                        |
+| ---------------------- | ------------------------------ |
+| `npm run dev`          | Start the Next.js dev server   |
+| `npm run build`        | Production build               |
+| `npm start`            | Start the production server    |
+| `npm run typecheck`    | Run `tsc --noEmit`             |
+| `npm run lint`         | Run `eslint --max-warnings 0`  |
+| `npm run format`       | Format all files with Prettier |
+| `npm run format:check` | Check Prettier formatting      |
+| `npm test`             | Run Vitest unit tests          |
+
+## Contributing
+
+- **Conventional Commits** are enforced on `commit-msg` via `commitlint` (`feat:`, `fix:`, `chore:`, `docs:`, etc.).
+- **Pre-commit hooks** (`husky` + `lint-staged`) run `eslint --fix --max-warnings 0` and `prettier --write` on staged files.
+- **CI** (`.github/workflows/ci.yml`) runs `npm ci`, `format:check`, `typecheck`, `lint`, `test`, and `build` on every push and pull request.
 
 ## How the input parsing works
 
@@ -93,31 +110,34 @@ It strips protocol, query params, and trailing slashes, then decides whether it'
 ```
 app/
   page.tsx                          landing + search
-  profiles/                         user dashboard (+ repos, commits tabs)
+  profiles/                         user dashboard (+ repositories, commits tabs)
   repo/                             repo dashboard
   compare/                          shareable two-user comparison page
+  find/                             open-source project recommendations (/find/[username])
   api/github/
     user/[username]/                profile + contributions
     repo/[owner]/[name]/            repo + commits
     compare/                        two-user comparison
 
 components/
-  user/                             heatmap, language chart, repo grid, commit cards
-  repo/                             stats, activity, timeline, contributors, sidebar
+  user/                             heatmap, commit activity, streaks, repo list
+  repo/                             stats, activity, timeline, contributors, sidebar, readme
   compare/                          search bar, monthly chart
-  landing/                          navbar, stats, CTA, modals
+  find/                             search form, filters, project cards, signals
+  landing/                          navbar, hero, showcase, features, faq, CTA, modals
   ui/ shared/ icons/                primitives and shared states (incl. rate-limited)
 
 lib/
   redis.ts                          Upstash client (null when env vars are missing)
-  rate-limit.ts                     enforceLimit(): per-IP sliding window
-  api/github/
-    client.ts                       GraphQL client
-    errors.ts                       typed errors
-    queries/                        GraphQL documents
-    services/                       data-fetching functions
-    types.ts
+  rate-limiter.ts                   enforceLimit() & enforceFindRepoLimit()
+  cache.ts                          Redis cache-aside helper
+  validation.ts                     Zod schemas for owner/repo params
+  api/
+    with-github-errors.ts           typed error classes + route error wrapper
+    github/                         GraphQL client, queries, services, types
+    opensource/                     open-source search, scoring, skill signals
   language-colors.ts                language → hex map
+  time.ts                           relative time label helpers
   utils.ts
 ```
 
