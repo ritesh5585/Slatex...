@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeftRight, Loader2, Sparkles } from "lucide-react";
+import { ArrowLeftRight, Loader2 } from "lucide-react";
 
 interface CompareSearchBarProps {
   initialU1?: string;

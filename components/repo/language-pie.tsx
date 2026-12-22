@@ -24,7 +24,7 @@ export function LanguagePie({ languages }: Props) {
   const data = entries
     .sort((a, b) => b[1] - a[1])
     .slice(0, 6)
-    .map(([name, bytes], idx) => ({
+    .map(([name, bytes]) => ({
       name,
       bytes,
       pct: ((bytes / total) * 100).toFixed(1),

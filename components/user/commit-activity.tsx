@@ -68,10 +68,6 @@ export function CommitActivity({ contributions = [] }: CommitActivityProps) {
     return Math.max(...weeks.map((w) => w.total), 1);
   }, [weeks]);
 
-  const totalCommitsInPeriod = useMemo(() => {
-    return weeks.reduce((sum, w) => sum + w.total, 0);
-  }, [weeks]);
-
   return (
     <div className="w-full">
       {/* Bars container */}

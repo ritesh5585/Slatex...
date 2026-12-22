@@ -11,7 +11,6 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Legend,
 } from "recharts";
 import type { GitHubCommitActivityWeek } from "@/lib/api/github/types";
 
@@ -65,7 +64,7 @@ export function CommitActivity({ activity }: Props) {
   const [period, setPeriod] = useState<PeriodLabel>("3M");
   const weeksToShow = PERIODS.find((p) => p.label === period)?.weeks ?? 13;
 
-  const { chartData, total, trend, hasData } = useMemo(() => {
+  const { chartData, trend, hasData } = useMemo(() => {
     const safe = Array.isArray(activity) ? activity : [];
     const sliced = safe.slice(-weeksToShow);
 
@@ -75,13 +74,12 @@ export function CommitActivity({ activity }: Props) {
       "Pull Requests": Math.floor((week.total ?? 0) * 0.18), // estimated
     }));
 
-    const total = sliced.reduce((s, w) => s + (w.total ?? 0), 0);
     const latest = sliced.at(-1)?.total ?? 0;
     const prev = sliced.at(-2)?.total ?? 0;
     const trend = latest - prev;
     const hasData = sliced.some((w) => (w.total ?? 0) > 0);
 
-    return { chartData, total, trend, hasData };
+    return { chartData, trend, hasData };
   }, [activity, weeksToShow]);
 
   const trendMeta =

@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { GitCommit, Star, ExternalLink, Search, Calendar, Layers } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -103,11 +104,15 @@ export function CommitRepoCards({ repoContributions, username }: CommitRepoCards
                 <div className="flex items-start justify-between gap-2.5">
                   <div className="min-w-0 flex-1">
                     <div className="mb-1 flex items-center gap-1.5 truncate font-mono text-xs text-zinc-500">
-                      <img
-                        src={repo.owner.avatarUrl || "https://github.com/ghost.png"}
-                        alt={repo.owner.login}
-                        className="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-zinc-700"
-                      />
+                      {repo.owner.avatarUrl && (
+                        <Image
+                          src={repo.owner.avatarUrl}
+                          alt={repo.owner.login}
+                          width={14}
+                          height={14}
+                          className="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-zinc-700"
+                        />
+                      )}
                       <span className="truncate">{repo.owner.login}</span>
                     </div>
 

@@ -1,5 +1,4 @@
-import type { Signal, SkillLevel, ScoredProject, StarterIssue } from "./types";
-import { LANG_COLORS } from "@/lib/language-colors";
+import type { Signal, SkillLevel, StarterIssue } from "./types";
 
 // ── REST API helpers ──────────────────────────────────────────────────────────
 
@@ -16,11 +15,6 @@ function ghHeaders(): HeadersInit {
 
 async function ghFetch(url: string): Promise<Response> {
   return fetch(url, { headers: ghHeaders(), next: { revalidate: 300 } });
-}
-
-export function getLangColor(lang: string | null): string | null {
-  if (!lang) return null;
-  return LANG_COLORS[lang] ?? null;
 }
 
 // ── Search repos via GitHub REST search ───────────────────────────────────────

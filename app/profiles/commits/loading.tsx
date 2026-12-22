@@ -10,8 +10,6 @@ export default function CommitsLoading() {
       </div>
 
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
-        <div className="hero-glow" />
-        <div className="hero-grid pointer-events-none absolute inset-0 opacity-[0.06]" />
         <DashboardHeader activeTab="commits" />
 
         <div className="relative z-10 flex-1 overflow-y-auto">

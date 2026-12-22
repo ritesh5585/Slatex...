@@ -136,8 +136,6 @@ export function RepoLayout({
       {/* Main */}
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[#08090f] selection:bg-indigo-500/30 selection:text-indigo-200">
         {/* Glow effects */}
-        <div className="hero-glow" />
-        <div className="hero-grid pointer-events-none absolute inset-0 opacity-[0.06]" />
         <div className="repo-glow-purple" />
 
         <RepoPageHeader

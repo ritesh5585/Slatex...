@@ -1,6 +1,7 @@
 import type { Signal, UserSignals, ScoredProject, FitLabel } from "./types";
 import type { SearchItem } from "./queries";
-import { getLangColor, getStarterIssues } from "./queries";
+import { getStarterIssues } from "./queries";
+import { getLanguageColor } from "@/lib/language-colors";
 
 // Scoring rules as described in spec:
 // +3 language match, +2 topic/keyword match, +2 has ≥3 good-first-issues,
@@ -27,7 +28,6 @@ export async function scoreProject(
   const reasons: string[] = [];
 
   const itemLang = item.language?.toLowerCase() ?? "";
-  const itemName = item.full_name.split("/")[1] ?? "";
 
   // +3 language match
   const langSignal = signals.find((s) => s.kind === "language" && s.id.toLowerCase() === itemLang);
@@ -99,7 +99,7 @@ export async function scoreProject(
     description: item.description,
     url: item.html_url,
     language: item.language,
-    languageColor: getLangColor(item.language),
+    languageColor: getLanguageColor(item.language),
     stars: item.stargazers_count,
     beginnerIssues: starterIssues.length,
     pushedAt: item.pushed_at,

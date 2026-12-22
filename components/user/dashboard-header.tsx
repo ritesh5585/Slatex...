@@ -144,7 +144,7 @@ export function DashboardHeader({
       </header>
 
       {/* Mobile Quick Navigation Tabs */}
-      <div className="no-scrollbar z-10 flex items-center gap-1.5 overflow-x-auto border-b border-zinc-800/60 bg-[#0d0e17]/95 px-3 py-2 backdrop-blur-sm md:hidden">
+      <div className="z-10 flex scrollbar-none items-center gap-1.5 overflow-x-auto border-b border-zinc-800/60 bg-[#0d0e17]/95 px-3 py-2 backdrop-blur-sm md:hidden">
         {mobileNavItems.map(({ id, label, icon: Icon, href }) => {
           const isActive = currentTab === id;
           return (

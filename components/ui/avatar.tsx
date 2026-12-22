@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -18,9 +21,11 @@ const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
         {...props}
       >
         {src && !imageError ? (
-          <img
+          <Image
             src={src}
             alt={alt || "Avatar"}
+            width={64}
+            height={64}
             className="aspect-square h-full w-full object-cover"
             onError={() => setImageError(true)}
           />

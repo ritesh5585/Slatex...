@@ -24,9 +24,6 @@ export default function Loading() {
 
       {/* Main */}
       <section className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[#08090f]">
-        <div className="hero-glow" />
-        <div className="hero-grid pointer-events-none absolute inset-0 opacity-[0.06]" />
-
         {/* Header skeleton */}
         <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-zinc-800/60 bg-[#0d0e17] px-3 sm:px-6">
           <Skeleton className="h-5 w-48 rounded-md" />

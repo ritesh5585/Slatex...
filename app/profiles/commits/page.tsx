@@ -9,6 +9,7 @@ import {
   Activity,
 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { DashboardSidebar } from "@/components/user/dashboard-sidebar";
 import { DashboardHeader } from "@/components/user/dashboard-header";
 import { CommitRepoCards } from "@/components/user/commit-repo-cards";
@@ -122,8 +123,6 @@ export default async function UserCommitsPage({ searchParams }: Props) {
 
       {/* ── Main Content Area ────────────────────────────────────────────── */}
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
-        <div className="hero-glow" />
-        <div className="hero-grid pointer-events-none absolute inset-0 opacity-[0.06]" />
         {/* Top Bar with Mobile Nav & Search */}
         <DashboardHeader
           username={cleanUsername}
@@ -142,9 +141,11 @@ export default async function UserCommitsPage({ searchParams }: Props) {
                   href={`/profiles?username=${encodeURIComponent(cleanUsername)}`}
                   className="group relative mt-0.5 shrink-0 sm:mt-0"
                 >
-                  <img
+                  <Image
                     src={user.avatarUrl}
                     alt={user.name || user.login}
+                    width={48}
+                    height={48}
                     className="h-11 w-11 rounded-full shadow-md ring-2 ring-zinc-700 transition-all group-hover:ring-indigo-500 sm:h-12 sm:w-12"
                   />
                   <span className="absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 border-zinc-900 bg-emerald-500" />

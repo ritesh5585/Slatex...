@@ -8,6 +8,7 @@ import { ContributionHeatmap } from "@/components/user/contribution-heatmap";
 import { CommitActivity } from "@/components/user/commit-activity";
 import { getLanguageColor } from "@/lib/language-colors";
 import Link from "next/link";
+import Image from "next/image";
 import ErrorPage from "@/components/shared/Error";
 
 import {
@@ -120,9 +121,6 @@ export default async function ResultPage({ searchParams }: Props) {
 
   // Top 4 repos by stars for the sidebar
   const topRepos = [...repos].sort((a, b) => b.stargazers_count - a.stargazers_count).slice(0, 4);
-  const recentRepos = [...repos]
-    .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
-    .slice(0, 4);
 
   const formattedJoinDate = user.createdAt
     ? new Date(user.createdAt).toLocaleDateString("en-US", {
@@ -150,8 +148,6 @@ export default async function ResultPage({ searchParams }: Props) {
 
       {/* ── Main Content Area ─────────────────────────────────────────────── */}
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[#08090f] selection:bg-indigo-500/30 selection:text-indigo-200">
-        <div className="hero-glow" />
-        <div className="hero-grid pointer-events-none absolute inset-0 opacity-[0.06]" />
         <DashboardHeader
           username={cleanUsername}
           userUrl={user.url}
@@ -167,9 +163,11 @@ export default async function ResultPage({ searchParams }: Props) {
               <div className="flex items-start gap-4">
                 {/* Avatar */}
                 <div className="relative shrink-0">
-                  <img
+                  <Image
                     src={user.avatarUrl}
                     alt={user.name || user.login}
+                    width={64}
+                    height={64}
                     className="h-16 w-16 rounded-full shadow-xl ring-2 ring-zinc-700"
                   />
                   <span className="absolute right-0.5 bottom-0.5 flex h-3.5 w-3.5">
@@ -370,7 +368,7 @@ export default async function ResultPage({ searchParams }: Props) {
                   {contributions
                     .slice(-5)
                     .reverse()
-                    .map((day, i) => {
+                    .map((day) => {
                       if (day.count === 0) return null;
                       const date = new Date(day.date);
                       const timeLabel = hoursAgoLabel(date);

@@ -35,25 +35,3 @@ export const getCommitHistory = (
       return edges.map((e) => e.node);
     },
   );
-
-// Pure function — no caching needed
-export function aggregateCommitsByDay(commits: CommitNode[]) {
-  const daily = new Map<
-    string,
-    { date: string; commits: number; additions: number; deletions: number }
-  >();
-  for (const commit of commits) {
-    const date = commit.committedDate.split("T")[0];
-    const existing = daily.get(date) ?? {
-      date,
-      commits: 0,
-      additions: 0,
-      deletions: 0,
-    };
-    existing.commits += 1;
-    existing.additions += commit.additions;
-    existing.deletions += commit.deletions;
-    daily.set(date, existing);
-  }
-  return [...daily.values()].sort((a, b) => a.date.localeCompare(b.date));
-}

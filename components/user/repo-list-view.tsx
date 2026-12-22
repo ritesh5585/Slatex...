@@ -7,8 +7,6 @@ import { getLanguageColor } from "@/lib/language-colors";
 
 interface RepoListViewProps {
   repos: GitHubRepo[];
-  username: string;
-  totalCount?: number;
 }
 
 type SortOption = "updated" | "stars" | "forks" | "name";
@@ -31,7 +29,7 @@ function getPageNumbers(currentPage: number, totalPages: number): (number | "...
   return [1, "...", currentPage - 1, currentPage, currentPage + 1, "...", totalPages];
 }
 
-export function RepoListView({ repos, username, totalCount = repos.length }: RepoListViewProps) {
+export function RepoListView({ repos }: RepoListViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLanguage, setSelectedLanguage] = useState<string>("all");
   const [sortBy, setSortBy] = useState<SortOption>("updated");
@@ -165,7 +163,7 @@ export function RepoListView({ repos, username, totalCount = repos.length }: Rep
         </div>
 
         {/* Language Filter Pills */}
-        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pt-1 pb-1">
+        <div className="flex scrollbar-none items-center gap-1.5 overflow-x-auto pt-1 pb-1">
           <span className="mr-1 flex shrink-0 items-center gap-1 text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
             <Filter className="h-3 w-3" /> Lang:
           </span>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   Users,
   Star,
@@ -87,9 +88,11 @@ function ProfileCard({ user, accent }: { user: ComparedUser; accent: "blue" | "a
   return (
     <div className="flex items-center gap-4 rounded-2xl border border-zinc-800/80 bg-[#0e111c]/60 p-4 backdrop-blur-md">
       {user.avatarUrl ? (
-        <img
+        <Image
           src={user.avatarUrl}
           alt={user.login}
+          width={56}
+          height={56}
           className={`h-14 w-14 rounded-full object-cover ring-2 ${ringClass}`}
         />
       ) : (
@@ -287,9 +290,6 @@ export default async function ComparePage({ searchParams }: Props) {
       </div>
 
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[#08090f]">
-        <div className="hero-glow" />
-        <div className="hero-grid pointer-events-none absolute inset-0 opacity-[0.06]" />
-
         {/* Mobile Fixed Top Bar */}
         <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-zinc-800/60 bg-[#08090f]/90 px-4 backdrop-blur-md md:hidden">
           <Link
