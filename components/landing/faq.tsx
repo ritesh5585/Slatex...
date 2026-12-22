@@ -1,10 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { useReveal } from "@/lib/gsap";
 
 export function Faq() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  useReveal(sectionRef);
 
   const faqs = [
     {
@@ -30,8 +33,8 @@ export function Faq() {
   ];
 
   return (
-    <section className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-14">
-      <div className="mb-6 space-y-1.5 text-left sm:mb-10 sm:text-center">
+    <section ref={sectionRef} className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-14">
+      <div data-reveal className="mb-6 space-y-1.5 text-left sm:mb-10 sm:text-center">
         <span className="text-[11px] font-bold tracking-wider text-indigo-400 uppercase sm:text-xs">
           FAQ
         </span>
@@ -49,6 +52,7 @@ export function Faq() {
           return (
             <div
               key={faq.q}
+              data-reveal
               className={`rounded-xl border transition-all ${
                 isOpen
                   ? "border-zinc-700 bg-[#0e111c]"

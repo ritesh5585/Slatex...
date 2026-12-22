@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import { Compass, GitCompare, FileText, GitFork, ArrowUpRight } from "lucide-react";
+import { useReveal } from "@/lib/gsap";
 
 interface FeaturesProps {
   onExploreClick?: () => void;
@@ -26,6 +27,8 @@ export function Features({
   onResumeClick,
   onOpenSourceClick,
 }: FeaturesProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  useReveal(sectionRef);
   const features: FeatureItem[] = [
     {
       id: "explore",
@@ -78,8 +81,15 @@ export function Features({
   };
 
   return (
-    <section id="features" className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-12">
-      <div className="mx-auto mb-5 max-w-2xl space-y-1.5 text-left sm:mb-8 sm:text-center">
+    <section
+      ref={sectionRef}
+      id="features"
+      className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-12"
+    >
+      <div
+        data-reveal
+        className="mx-auto mb-5 max-w-2xl space-y-1.5 text-left sm:mb-8 sm:text-center"
+      >
         <span className="text-[11px] font-bold tracking-wider text-indigo-400 uppercase sm:text-xs">
           Platform Suite
         </span>
@@ -95,6 +105,7 @@ export function Features({
         {features.map((feature) => (
           <div
             key={feature.id}
+            data-reveal
             onClick={feature.onClick}
             className="group relative flex cursor-pointer flex-col justify-between rounded-xl border border-zinc-800 bg-[#0e111c] p-4 transition-all duration-200 hover:border-zinc-700 hover:bg-[#121524] sm:p-5"
           >

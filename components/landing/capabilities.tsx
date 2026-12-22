@@ -1,9 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import { Zap, Layers, GitCompare, Activity, FileCode2, ShieldCheck } from "lucide-react";
+import { useReveal } from "@/lib/gsap";
 
 export function Capabilities() {
+  const sectionRef = useRef<HTMLElement>(null);
+  useReveal(sectionRef);
   const capabilities = [
     {
       icon: <Zap className="h-3.5 w-3.5 text-amber-400" suppressHydrationWarning />,
@@ -44,9 +47,9 @@ export function Capabilities() {
   ];
 
   return (
-    <section className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-12">
+    <section ref={sectionRef} className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-12">
       {/* Header */}
-      <div className="mx-auto mb-5 max-w-xl space-y-1 text-left sm:mb-8 sm:text-center">
+      <div data-reveal className="mx-auto mb-5 max-w-xl space-y-1 text-left sm:mb-8 sm:text-center">
         <span className="text-[11px] font-bold tracking-widest text-indigo-400 uppercase">
           Core Capabilities
         </span>
@@ -60,6 +63,7 @@ export function Capabilities() {
         {capabilities.map((cap) => (
           <div
             key={cap.title}
+            data-reveal
             className="group relative flex flex-col justify-between rounded-xl border border-zinc-800/90 bg-[#0e111c]/90 p-3 shadow-sm transition-all duration-150 hover:border-zinc-700 hover:bg-[#121524] sm:p-4"
           >
             <div>
