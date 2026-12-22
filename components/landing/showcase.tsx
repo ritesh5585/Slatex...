@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   UserCheck,
@@ -12,15 +13,85 @@ import {
   Code2,
   TrendingUp,
   Award,
+  RefreshCw,
 } from "lucide-react";
+import type { ShowcaseData } from "@/lib/api/github/services/showcase";
 
 interface ShowcaseProps {
   onSelectUser?: (username: string) => void;
 }
 
+function formatCompact(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
+  return n.toLocaleString();
+}
+
 export function Showcase({ onSelectUser }: ShowcaseProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"profile" | "compare" | "repo">("profile");
+  const [data, setData] = useState<ShowcaseData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [switching, setSwitching] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadDeveloper = useCallback(async (nextIndex?: number) => {
+    setError(null);
+
+    try {
+      const qs = typeof nextIndex === "number" ? `?index=${nextIndex}` : "";
+      const res = await fetch(`/api/github/showcase${qs}`);
+      if (!res.ok) {
+        throw new Error("Failed to load live GitHub preview");
+      }
+      const json: ShowcaseData = await res.json();
+      setData(json);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to load live preview");
+    } finally {
+      setLoading(false);
+      setSwitching(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/github/showcase")
+      .then(async (res) => {
+        if (!res.ok) throw new Error("Failed to load live GitHub preview");
+        return (await res.json()) as ShowcaseData;
+      })
+      .then((json) => {
+        if (active) setData(json);
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setError(err instanceof Error ? err.message : "Unable to load live preview");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (paused || !data) return;
+    const timer = setInterval(() => {
+      setSwitching(true);
+      void loadDeveloper((data.index + 1) % data.totalDevelopers);
+    }, 12000);
+    return () => clearInterval(timer);
+  }, [paused, data, loadDeveloper]);
+
+  const handleNextDeveloper = () => {
+    setSwitching(true);
+    const nextIdx = data ? (data.index + 1) % data.totalDevelopers : 0;
+    void loadDeveloper(nextIdx);
+  };
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-16">
@@ -33,12 +104,12 @@ export function Showcase({ onSelectUser }: ShowcaseProps) {
           What Slatex reveals
         </h2>
         <p className="text-xs leading-relaxed text-zinc-400 sm:text-sm">
-          Switch tabs to see real profile insights, head-to-head comparisons, and repo metrics.
+          Live GitHub data rotating across active open-source engineers.
         </p>
       </div>
 
-      {/* Tab Switcher - Responsive on all screen sizes */}
-      <div className="mb-5 flex justify-center sm:mb-8">
+      {/* Tab Switcher + Live Rotate Control */}
+      <div className="mb-5 flex flex-wrap items-center justify-center gap-3 sm:mb-8">
         <div className="inline-flex max-w-full overflow-x-auto rounded-xl border border-zinc-800 bg-[#0e111c] p-1 shadow-sm">
           <button
             type="button"
@@ -77,269 +148,367 @@ export function Showcase({ onSelectUser }: ShowcaseProps) {
             <span>Repository</span>
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={handleNextDeveloper}
+          disabled={loading || switching}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0e111c] px-3 py-2 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white disabled:opacity-50"
+          title="Load another active GitHub developer"
+        >
+          <RefreshCw
+            className={`h-3.5 w-3.5 text-indigo-400 ${switching ? "animate-spin" : ""}`}
+            suppressHydrationWarning
+          />
+          <span>Switch user</span>
+        </button>
       </div>
 
       {/* Preview Container */}
-      <div className="rounded-2xl border border-zinc-800 bg-[#0e111c] p-4 shadow-xl sm:p-8">
-        {/* TAB 1: Profile Analytics */}
-        {activeTab === "profile" && (
-          <div className="space-y-4 sm:space-y-6">
-            <div className="flex flex-col justify-between gap-3 border-b border-zinc-800/80 pb-4 sm:flex-row sm:items-center">
+      <div
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        className="rounded-2xl border border-zinc-800 bg-[#0e111c] p-4 shadow-xl sm:p-8"
+      >
+        {loading ? (
+          <div className="space-y-5">
+            <div className="flex items-center justify-between border-b border-zinc-800/80 pb-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-indigo-500/40 bg-indigo-600/30 text-base font-bold text-white sm:h-14 sm:w-14 sm:text-xl">
-                  RV
+                <div className="h-12 w-12 animate-pulse rounded-xl bg-zinc-800" />
+                <div className="space-y-2">
+                  <div className="h-4 w-36 animate-pulse rounded bg-zinc-800" />
+                  <div className="h-3 w-24 animate-pulse rounded bg-zinc-800" />
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-base font-bold text-white sm:text-xl">Ritesh V</h3>
-                    <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
-                      Active Contributor
+              </div>
+              <div className="h-8 w-28 animate-pulse rounded-lg bg-zinc-800" />
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[0, 1, 2, 3].map((k) => (
+                <div key={k} className="h-24 animate-pulse rounded-xl bg-[#131626]" />
+              ))}
+            </div>
+            <div className="h-20 animate-pulse rounded-xl bg-[#131626]" />
+          </div>
+        ) : error || !data ? (
+          <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
+            <p className="text-sm text-zinc-400">{error ?? "Live preview unavailable."}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setLoading(true);
+                void loadDeveloper();
+              }}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              <span>Retry</span>
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* TAB 1: Profile Analytics */}
+            {activeTab === "profile" && (
+              <div className="space-y-4 sm:space-y-6">
+                <div className="flex flex-col justify-between gap-3 border-b border-zinc-800/80 pb-4 sm:flex-row sm:items-center">
+                  <div className="flex items-center gap-3">
+                    <Image
+                      src={data.profile.avatarUrl}
+                      alt={data.profile.name}
+                      width={56}
+                      height={56}
+                      className="h-11 w-11 shrink-0 rounded-xl border border-indigo-500/40 object-cover sm:h-14 sm:w-14"
+                    />
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-base font-bold text-white sm:text-xl">
+                          {data.profile.name}
+                        </h3>
+                        <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
+                          Live GitHub Profile
+                        </span>
+                      </div>
+                      <p className="font-mono text-xs text-zinc-400">@{data.profile.login}</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (onSelectUser) onSelectUser(data.profile.login);
+                      else
+                        router.push(`/profiles?username=${encodeURIComponent(data.profile.login)}`);
+                    }}
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-indigo-500 sm:w-auto"
+                  >
+                    <span>Inspect profile</span>
+                    <ArrowRight className="h-3.5 w-3.5" suppressHydrationWarning />
+                  </button>
+                </div>
+
+                {/* Metrics Grid */}
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5">
+                  <div className="rounded-xl border border-zinc-800/80 bg-[#131626] p-3 sm:p-4">
+                    <span className="text-[11px] text-zinc-400">Public Repos</span>
+                    <p className="mt-0.5 text-lg font-bold text-white tabular-nums sm:text-2xl">
+                      {data.profile.publicRepos.toLocaleString()}
+                    </p>
+                    <span className="mt-0.5 flex items-center gap-1 text-[10px] text-emerald-400">
+                      <TrendingUp className="h-3 w-3" suppressHydrationWarning />{" "}
+                      {formatCompact(data.profile.followers)} followers
                     </span>
                   </div>
-                  <p className="font-mono text-xs text-zinc-400">@ritesh5585</p>
+                  <div className="rounded-xl border border-zinc-800/80 bg-[#131626] p-3 sm:p-4">
+                    <span className="text-[11px] text-zinc-400">Annual Contributions</span>
+                    <p className="mt-0.5 text-lg font-bold text-white tabular-nums sm:text-2xl">
+                      {data.profile.annualContributions.toLocaleString()}
+                    </p>
+                    <span className="mt-0.5 block text-[10px] text-indigo-400">
+                      {data.profile.consistencyPct}% Active Days
+                    </span>
+                  </div>
+                  <div className="rounded-xl border border-zinc-800/80 bg-[#131626] p-3 sm:p-4">
+                    <span className="text-[11px] text-zinc-400">Total Stars</span>
+                    <p className="mt-0.5 text-lg font-bold text-white tabular-nums sm:text-2xl">
+                      {formatCompact(data.profile.totalStars)}
+                    </p>
+                    <span className="mt-0.5 flex items-center gap-1 text-[10px] text-amber-400">
+                      <Star className="h-3 w-3 fill-amber-400" suppressHydrationWarning />{" "}
+                      {data.profile.starredRepos} Starred Repos
+                    </span>
+                  </div>
+                  <div className="rounded-xl border border-zinc-800/80 bg-[#131626] p-3 sm:p-4">
+                    <span className="text-[11px] text-zinc-400">Primary Stack</span>
+                    <p className="mt-0.5 truncate text-base font-bold text-white sm:text-xl">
+                      {data.profile.primaryLanguage}
+                    </p>
+                    <span className="mt-0.5 block text-[10px] text-purple-400">
+                      {data.profile.primaryLanguagePercent}% of repositories
+                    </span>
+                  </div>
+                </div>
+
+                {/* Language bar */}
+                <div className="space-y-2.5 rounded-xl border border-zinc-800/80 bg-[#131626] p-3.5 sm:p-4">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="flex items-center gap-1.5 font-semibold text-zinc-300">
+                      <Code2 className="h-3.5 w-3.5 text-indigo-400" suppressHydrationWarning />
+                      Repository Language Share
+                    </span>
+                    <span className="font-mono text-[11px] text-zinc-500">
+                      {data.profile.publicRepos} repos
+                    </span>
+                  </div>
+                  <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-zinc-800">
+                    {data.profile.languages.map((lang) => (
+                      <div
+                        key={lang.name}
+                        style={{ width: `${lang.percent}%`, backgroundColor: lang.color }}
+                        className="h-full"
+                        title={`${lang.name} ${lang.percent}%`}
+                      />
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-zinc-400">
+                    {data.profile.languages.map((lang) => (
+                      <span key={lang.name} className="flex items-center gap-1">
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: lang.color }}
+                        />
+                        {lang.name} {lang.percent}%
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  if (onSelectUser) onSelectUser("ritesh5585");
-                  else router.push("/profiles?username=ritesh5585");
-                }}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-indigo-500 sm:w-auto"
-              >
-                <span>Inspect profile</span>
-                <ArrowRight className="h-3.5 w-3.5" suppressHydrationWarning />
-              </button>
-            </div>
+            )}
 
-            {/* Metrics Grid: 2 columns on mobile, 4 on desktop */}
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5">
-              <div className="rounded-xl border border-zinc-800/80 bg-[#131626] p-3 sm:p-4">
-                <span className="text-[11px] text-zinc-400">Public Repos</span>
-                <p className="mt-0.5 text-lg font-bold text-white tabular-nums sm:text-2xl">48</p>
-                <span className="mt-0.5 flex items-center gap-1 text-[10px] text-emerald-400">
-                  <TrendingUp className="h-3 w-3" suppressHydrationWarning /> +12 this year
-                </span>
-              </div>
-              <div className="rounded-xl border border-zinc-800/80 bg-[#131626] p-3 sm:p-4">
-                <span className="text-[11px] text-zinc-400">Annual Commits</span>
-                <p className="mt-0.5 text-lg font-bold text-white tabular-nums sm:text-2xl">
-                  1,482
-                </p>
-                <span className="mt-0.5 block text-[10px] text-indigo-400">94% Consistency</span>
-              </div>
-              <div className="rounded-xl border border-zinc-800/80 bg-[#131626] p-3 sm:p-4">
-                <span className="text-[11px] text-zinc-400">Total Stars</span>
-                <p className="mt-0.5 text-lg font-bold text-white tabular-nums sm:text-2xl">840+</p>
-                <span className="mt-0.5 flex items-center gap-1 text-[10px] text-amber-400">
-                  <Star className="h-3 w-3 fill-amber-400" suppressHydrationWarning /> 15 Repos
-                </span>
-              </div>
-              <div className="rounded-xl border border-zinc-800/80 bg-[#131626] p-3 sm:p-4">
-                <span className="text-[11px] text-zinc-400">Primary Stack</span>
-                <p className="mt-0.5 text-base font-bold text-white sm:text-xl">TypeScript</p>
-                <span className="mt-0.5 block text-[10px] text-purple-400">Polyglot Verified</span>
-              </div>
-            </div>
+            {/* TAB 2: Versus Compare */}
+            {activeTab === "compare" && (
+              <div className="space-y-4">
+                <div className="flex flex-col justify-between gap-3 border-b border-zinc-800/80 pb-4 sm:flex-row sm:items-center">
+                  <div>
+                    <h3 className="text-base font-bold text-white sm:text-xl">
+                      Head-to-Head Compare
+                    </h3>
+                    <p className="mt-0.5 text-xs text-zinc-400">
+                      Benchmark two active engineers across followers, stars, and languages.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      router.push(
+                        `/compare?user1=${encodeURIComponent(data.profile.login)}&user2=${encodeURIComponent(data.opponent.login)}`,
+                      )
+                    }
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-indigo-500 sm:w-auto"
+                  >
+                    <span>Launch compare</span>
+                    <ArrowRight className="h-3.5 w-3.5" suppressHydrationWarning />
+                  </button>
+                </div>
 
-            {/* Language bar */}
-            <div className="space-y-2.5 rounded-xl border border-zinc-800/80 bg-[#131626] p-3.5 sm:p-4">
-              <div className="flex items-center justify-between text-xs">
-                <span className="flex items-center gap-1.5 font-semibold text-zinc-300">
-                  <Code2 className="h-3.5 w-3.5 text-indigo-400" suppressHydrationWarning />
-                  Byte-Weighted Language Share
-                </span>
-                <span className="font-mono text-[11px] text-zinc-500">48 repos</span>
-              </div>
-              <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-zinc-800">
-                <div
-                  style={{ width: "56%" }}
-                  className="h-full bg-blue-500"
-                  title="TypeScript 56%"
-                />
-                <div
-                  style={{ width: "24%" }}
-                  className="h-full bg-amber-400"
-                  title="JavaScript 24%"
-                />
-                <div style={{ width: "12%" }} className="h-full bg-cyan-400" title="Python 12%" />
-                <div style={{ width: "8%" }} className="h-full bg-purple-500" title="Rust 8%" />
-              </div>
-              <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-zinc-400">
-                <span className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-blue-500" /> TypeScript 56%
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-amber-400" /> JavaScript 24%
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-cyan-400" /> Python 12%
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-purple-500" /> Rust 8%
-                </span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 2: Versus Compare */}
-        {activeTab === "compare" && (
-          <div className="space-y-4">
-            <div className="flex flex-col justify-between gap-3 border-b border-zinc-800/80 pb-4 sm:flex-row sm:items-center">
-              <div>
-                <h3 className="text-base font-bold text-white sm:text-xl">Head-to-Head Compare</h3>
-                <p className="mt-0.5 text-xs text-zinc-400">
-                  Benchmark two engineers across contributions, stars, and languages.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => router.push("/compare?user1=torvalds&user2=antirez")}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-indigo-500 sm:w-auto"
-              >
-                <span>Launch compare</span>
-                <ArrowRight className="h-3.5 w-3.5" suppressHydrationWarning />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="space-y-2.5 rounded-xl border border-indigo-500/30 bg-[#131626] p-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-indigo-500/40 bg-indigo-600/30 text-sm font-bold text-white">
-                      LT
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {[
+                    {
+                      dev: data.profile,
+                      borderClass: "border-indigo-500/30",
+                      badgeClass: "border-amber-500/30 bg-amber-500/10 text-amber-400",
+                      langClass: "text-blue-400",
+                      repoClass: "text-indigo-300",
+                    },
+                    {
+                      dev: data.opponent,
+                      borderClass: "border-purple-500/30",
+                      badgeClass: "border-purple-500/30 bg-purple-500/10 text-purple-400",
+                      langClass: "text-purple-400",
+                      repoClass: "text-purple-300",
+                    },
+                  ].map(({ dev, borderClass, badgeClass, langClass, repoClass }) => (
+                    <div
+                      key={dev.login}
+                      className={`space-y-2.5 rounded-xl border ${borderClass} bg-[#131626] p-4`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <Image
+                            src={dev.avatarUrl}
+                            alt={dev.name}
+                            width={36}
+                            height={36}
+                            className="h-9 w-9 shrink-0 rounded-lg border border-zinc-700 object-cover"
+                          />
+                          <div className="min-w-0">
+                            <h4 className="truncate text-sm font-bold text-white">{dev.name}</h4>
+                            <span className="font-mono text-[11px] text-zinc-400">
+                              @{dev.login}
+                            </span>
+                          </div>
+                        </div>
+                        <span
+                          className={`flex shrink-0 items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-semibold ${badgeClass}`}
+                        >
+                          <Award className="h-3 w-3" suppressHydrationWarning />
+                          {formatCompact(dev.annualContributions)} contrib
+                        </span>
+                      </div>
+                      <div className="space-y-1.5 text-xs">
+                        <div className="flex justify-between border-b border-zinc-800/80 py-1">
+                          <span className="text-zinc-400">Followers</span>
+                          <span className="font-semibold text-white tabular-nums">
+                            {dev.followers.toLocaleString()}
+                          </span>
+                        </div>
+                        <div className="flex justify-between border-b border-zinc-800/80 py-1">
+                          <span className="text-zinc-400">Primary Language</span>
+                          <span className={`font-semibold ${langClass}`}>
+                            {dev.primaryLanguage} ({dev.primaryLanguagePercent}%)
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-2 py-1">
+                          <span className="shrink-0 text-zinc-400">Top Repository</span>
+                          <span className={`truncate font-mono ${repoClass}`}>
+                            {dev.topRepo
+                              ? `${dev.topRepo.name} (${formatCompact(dev.topRepo.stars)} ★)`
+                              : "N/A"}
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-white">Linus Torvalds</h4>
-                      <span className="font-mono text-[11px] text-zinc-400">@torvalds</span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* TAB 3: Repo Deep Dive */}
+            {activeTab === "repo" && (
+              <div className="space-y-4">
+                <div className="flex flex-col justify-between gap-3 border-b border-zinc-800/80 pb-4 sm:flex-row sm:items-center">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan-500/40 bg-cyan-600/20 text-cyan-400">
+                      <FolderGit2 className="h-5 w-5" suppressHydrationWarning />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="truncate text-base font-bold text-white sm:text-xl">
+                        {data.repo.owner} / {data.repo.name}
+                      </h3>
+                      <p className="mt-0.5 line-clamp-1 text-xs text-zinc-400">
+                        {data.repo.description ?? "Public open-source repository."}
+                      </p>
                     </div>
                   </div>
-                  <span className="flex items-center gap-1 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-400">
-                    <Award className="h-3 w-3" suppressHydrationWarning /> Kernel
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      router.push(
+                        `/repo?owner=${encodeURIComponent(data.repo.owner)}&repo=${encodeURIComponent(data.repo.name)}`,
+                      )
+                    }
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-indigo-500 sm:w-auto"
+                  >
+                    <span>Inspect repository</span>
+                    <ArrowRight className="h-3.5 w-3.5" suppressHydrationWarning />
+                  </button>
                 </div>
-                <div className="space-y-1.5 text-xs">
-                  <div className="flex justify-between border-b border-zinc-800/80 py-1">
-                    <span className="text-zinc-400">Followers</span>
-                    <span className="font-semibold text-white tabular-nums">220,000+</span>
-                  </div>
-                  <div className="flex justify-between border-b border-zinc-800/80 py-1">
-                    <span className="text-zinc-400">Primary Language</span>
-                    <span className="font-semibold text-blue-400">C (94%)</span>
-                  </div>
-                  <div className="flex justify-between py-1">
-                    <span className="text-zinc-400">Top Repository</span>
-                    <span className="font-mono text-indigo-300">linux (180k+ ★)</span>
-                  </div>
-                </div>
-              </div>
 
-              <div className="space-y-2.5 rounded-xl border border-purple-500/30 bg-[#131626] p-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-purple-500/40 bg-purple-600/30 text-sm font-bold text-white">
-                      SS
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-white">Salvatore Sanfilippo</h4>
-                      <span className="font-mono text-[11px] text-zinc-400">@antirez</span>
-                    </div>
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5">
+                  <div className="rounded-xl border border-zinc-800/80 bg-[#131626] p-3 sm:p-4">
+                    <span className="text-[11px] text-zinc-400">Stars</span>
+                    <p className="mt-0.5 flex items-center gap-1 text-lg font-bold text-white tabular-nums sm:text-xl">
+                      <Star
+                        className="h-3.5 w-3.5 fill-amber-400 text-amber-400"
+                        suppressHydrationWarning
+                      />
+                      {formatCompact(data.repo.stars)}
+                    </p>
                   </div>
-                  <span className="flex items-center gap-1 rounded border border-purple-500/30 bg-purple-500/10 px-2 py-0.5 text-[10px] font-semibold text-purple-400">
-                    <Award className="h-3 w-3" suppressHydrationWarning /> Redis
-                  </span>
+                  <div className="rounded-xl border border-zinc-800/80 bg-[#131626] p-3 sm:p-4">
+                    <span className="text-[11px] text-zinc-400">Forks</span>
+                    <p className="mt-0.5 flex items-center gap-1 text-lg font-bold text-white tabular-nums sm:text-xl">
+                      <GitFork className="h-3.5 w-3.5 text-indigo-400" suppressHydrationWarning />
+                      {formatCompact(data.repo.forks)}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-zinc-800/80 bg-[#131626] p-3 sm:p-4">
+                    <span className="text-[11px] text-zinc-400">License</span>
+                    <p className="mt-0.5 truncate text-base font-bold text-white sm:text-lg">
+                      {data.repo.license}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-zinc-800/80 bg-[#131626] p-3 sm:p-4">
+                    <span className="text-[11px] text-zinc-400">Branch</span>
+                    <p className="mt-0.5 truncate font-mono text-base font-bold text-indigo-300 sm:text-lg">
+                      {data.repo.defaultBranch}
+                    </p>
+                  </div>
                 </div>
-                <div className="space-y-1.5 text-xs">
-                  <div className="flex justify-between border-b border-zinc-800/80 py-1">
-                    <span className="text-zinc-400">Followers</span>
-                    <span className="font-semibold text-white tabular-nums">38,000+</span>
-                  </div>
-                  <div className="flex justify-between border-b border-zinc-800/80 py-1">
-                    <span className="text-zinc-400">Primary Language</span>
-                    <span className="font-semibold text-purple-400">C / Tcl (88%)</span>
-                  </div>
-                  <div className="flex justify-between py-1">
-                    <span className="text-zinc-400">Top Repository</span>
-                    <span className="font-mono text-purple-300">redis (68k+ ★)</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
 
-        {/* TAB 3: Repo Deep Dive */}
-        {activeTab === "repo" && (
-          <div className="space-y-4">
-            <div className="flex flex-col justify-between gap-3 border-b border-zinc-800/80 pb-4 sm:flex-row sm:items-center">
-              <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan-500/40 bg-cyan-600/20 text-cyan-400">
-                  <FolderGit2 className="h-5 w-5" suppressHydrationWarning />
+                {/* Commit pulse preview */}
+                <div className="space-y-2 rounded-xl border border-zinc-800/80 bg-[#131626] p-3.5 sm:p-4">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-zinc-300">Weekly Commit Cadence</span>
+                    <span className="text-[11px] font-medium text-emerald-400">
+                      {data.repo.commitPulse.length > 0
+                        ? `Last ${data.repo.commitPulse.length} weeks`
+                        : "Live stats syncing"}
+                    </span>
+                  </div>
+                  <div className="flex h-9 items-end gap-1 pt-1">
+                    {(data.repo.commitPulse.length > 0
+                      ? data.repo.commitPulse
+                      : [20, 20, 20, 20, 20, 20, 20, 20]
+                    ).map((val, i) => (
+                      <div
+                        key={i}
+                        style={{ height: `${val}%` }}
+                        className="flex-1 rounded-xs bg-indigo-500/70"
+                      />
+                    ))}
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-white sm:text-xl">facebook / react</h3>
-                  <p className="mt-0.5 text-xs text-zinc-400">
-                    The library for web and native user interfaces.
-                  </p>
-                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => router.push("/repo?owner=facebook&repo=react")}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-indigo-500 sm:w-auto"
-              >
-                <span>Inspect repository</span>
-                <ArrowRight className="h-3.5 w-3.5" suppressHydrationWarning />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5">
-              <div className="rounded-xl border border-zinc-800/80 bg-[#131626] p-3 sm:p-4">
-                <span className="text-[11px] text-zinc-400">Stars</span>
-                <p className="mt-0.5 flex items-center gap-1 text-lg font-bold text-white sm:text-xl">
-                  <Star
-                    className="h-3.5 w-3.5 fill-amber-400 text-amber-400"
-                    suppressHydrationWarning
-                  />{" "}
-                  228k
-                </p>
-              </div>
-              <div className="rounded-xl border border-zinc-800/80 bg-[#131626] p-3 sm:p-4">
-                <span className="text-[11px] text-zinc-400">Forks</span>
-                <p className="mt-0.5 flex items-center gap-1 text-lg font-bold text-white sm:text-xl">
-                  <GitFork className="h-3.5 w-3.5 text-indigo-400" suppressHydrationWarning /> 46.2k
-                </p>
-              </div>
-              <div className="rounded-xl border border-zinc-800/80 bg-[#131626] p-3 sm:p-4">
-                <span className="text-[11px] text-zinc-400">License</span>
-                <p className="mt-0.5 text-base font-bold text-white sm:text-lg">MIT</p>
-              </div>
-              <div className="rounded-xl border border-zinc-800/80 bg-[#131626] p-3 sm:p-4">
-                <span className="text-[11px] text-zinc-400">Branch</span>
-                <p className="mt-0.5 font-mono text-base font-bold text-indigo-300 sm:text-lg">
-                  main
-                </p>
-              </div>
-            </div>
-
-            {/* Commit pulse preview */}
-            <div className="space-y-2 rounded-xl border border-zinc-800/80 bg-[#131626] p-3.5 sm:p-4">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-zinc-300">Commit Cadence</span>
-                <span className="text-[11px] font-medium text-emerald-400">Active Development</span>
-              </div>
-              <div className="flex h-9 items-end gap-1 pt-1">
-                {[40, 65, 30, 85, 50, 95, 70, 80, 45, 90, 60, 75, 55, 85, 90, 100].map((val, i) => (
-                  <div
-                    key={i}
-                    style={{ height: `${val}%` }}
-                    className="flex-1 rounded-xs bg-indigo-500/70"
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
+            )}
+          </>
         )}
       </div>
     </section>

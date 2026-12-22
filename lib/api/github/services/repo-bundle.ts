@@ -30,9 +30,15 @@ export interface RepoBundle {
 }
 
 // ── Loader ───────────────────────────────────────────────────────────────────
-export const getRepoBundle = (owner: string, name: string): Promise<RepoBundle> =>
+export const getRepoBundle = (
+  owner: string,
+  name: string,
+  skipRateLimit: boolean = false,
+): Promise<RepoBundle> =>
   cached(`gh:v1:repo-bundle:${owner}/${name}`.toLowerCase(), 600, async () => {
-    await enforceLimit("gh/repo-bundle");
+    if (!skipRateLimit) {
+      await enforceLimit("gh/repo-bundle");
+    }
     const data = await githubGraphQL<RepoBundleResponse>(GET_REPO_BUNDLE_QUERY, { owner, name });
 
     const rl = data.rateLimit;
