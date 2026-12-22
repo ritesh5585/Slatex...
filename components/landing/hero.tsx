@@ -1,8 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, ArrowRight, Search } from "lucide-react";
+import { gsap, useGSAP } from "@/lib/gsap";
+
+const HEADLINE_LEAD = "Understand any developer in ";
+const HEADLINE_ACCENT = "one search.";
 
 interface HeroProps {
   searchInputRef?: React.RefObject<HTMLInputElement | null>;
@@ -11,7 +15,57 @@ interface HeroProps {
 export function Hero({ searchInputRef }: HeroProps) {
   const [query, setQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
   const router = useRouter();
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        gsap.set("[data-hero-caret]", { opacity: 0 });
+      });
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.set("[data-hero-char]", { opacity: 0 });
+        gsap.set("[data-hero-rest]", { opacity: 0, y: 16 });
+        gsap.set("[data-hero-caret]", { opacity: 1 });
+
+        const caretBlink = gsap.to("[data-hero-caret]", {
+          opacity: 0,
+          duration: 0.4,
+          repeat: -1,
+          yoyo: true,
+          ease: "steps(1)",
+        });
+
+        const tl = gsap.timeline();
+        tl.to("[data-hero-char]", {
+          opacity: 1,
+          duration: 0.01,
+          stagger: 0.03,
+          ease: "none",
+        })
+          .add(() => {
+            caretBlink.kill();
+          })
+          .to("[data-hero-caret]", { opacity: 0, duration: 0.2, ease: "power2.out" })
+          .to(
+            "[data-hero-rest]",
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.55,
+              stagger: 0.08,
+              ease: "power2.out",
+              clearProps: "transform",
+            },
+            "<",
+          );
+      });
+    },
+    { scope: sectionRef },
+  );
 
   const handleSearch = (searchVal: string) => {
     const term = searchVal.trim();
@@ -62,23 +116,49 @@ export function Hero({ searchInputRef }: HeroProps) {
   };
 
   return (
-    <section className="relative mx-auto flex w-full max-w-4xl flex-col items-center justify-center px-4 pt-10 pb-12 text-center sm:pt-16 sm:pb-16">
+    <section
+      ref={sectionRef}
+      className="relative mx-auto flex w-full max-w-4xl flex-col items-center justify-center px-4 pt-10 pb-12 text-center sm:pt-16 sm:pb-16"
+    >
       {/* Ambient background glow */}
       <div className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[250px] w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-600/10 blur-[100px] sm:w-[500px]" />
 
       {/* Headline */}
-      <h1 className="text-3xl leading-tight font-extrabold tracking-tight text-white sm:text-5xl md:text-6xl">
-        Understand any developer in <span className="text-indigo-400">one search.</span>
+      <h1
+        aria-label={`${HEADLINE_LEAD}${HEADLINE_ACCENT}`}
+        className="text-3xl leading-tight font-extrabold tracking-tight text-white sm:text-5xl md:text-6xl"
+      >
+        {HEADLINE_LEAD.split("").map((char, idx) => (
+          <span key={`lead-${idx}`} data-hero-char aria-hidden="true">
+            {char}
+          </span>
+        ))}
+        <span className="text-indigo-400">
+          {HEADLINE_ACCENT.split("").map((char, idx) => (
+            <span key={`acc-${idx}`} data-hero-char aria-hidden="true">
+              {char}
+            </span>
+          ))}
+        </span>
+        <span
+          data-hero-caret
+          aria-hidden="true"
+          className="ml-0.5 inline-block h-[0.85em] w-[2px] translate-y-[0.08em] bg-indigo-400 align-baseline opacity-0"
+        />
       </h1>
 
       {/* Subtitle */}
-      <p className="mt-3 max-w-xl text-sm leading-relaxed font-normal text-zinc-400 sm:mt-4 sm:text-base md:text-lg">
+      <p
+        data-hero-rest
+        className="mt-3 max-w-xl text-sm leading-relaxed font-normal text-zinc-400 sm:mt-4 sm:text-base md:text-lg"
+      >
         Look up a GitHub profile or repository to see languages, activity, and top projects. Compare
         two developers side by side.
       </p>
 
       {/* Search Box - Fast, mobile-first responsive */}
       <form
+        data-hero-rest
         onSubmit={handleSubmit}
         className="mt-6 w-full max-w-2xl rounded-xl border border-zinc-700/80 bg-[#0e111c] p-1.5 shadow-lg transition-all focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 sm:mt-8"
       >
@@ -116,7 +196,10 @@ export function Hero({ searchInputRef }: HeroProps) {
       </form>
 
       {/* Try Chips */}
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-zinc-400 sm:mt-5">
+      <div
+        data-hero-rest
+        className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-zinc-400 sm:mt-5"
+      >
         <span className="font-medium text-zinc-500">Try:</span>
         <button
           type="button"
