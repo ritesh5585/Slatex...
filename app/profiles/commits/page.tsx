@@ -9,6 +9,7 @@ import {
   Activity,
 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { DashboardSidebar } from "@/components/user/dashboard-sidebar";
 import { DashboardHeader } from "@/components/user/dashboard-header";
 import { CommitRepoCards } from "@/components/user/commit-repo-cards";
@@ -25,11 +26,11 @@ import {
   ClientRateLimitError,
 } from "@/lib/api/github";
 import { RateLimited } from "@/components/shared/rate-limited";
+import { daysAgoLabel } from "@/lib/time";
 
 interface Props {
   searchParams: Promise<{ username?: string }>;
 }
-
 
 export const dynamic = "force-dynamic";
 
@@ -68,10 +69,8 @@ export default async function UserCommitsPage({ searchParams }: Props) {
           description={
             <>
               Could not find GitHub user{" "}
-              <span className="font-semibold text-zinc-200">
-                @{cleanUsername}
-              </span>
-              . Please verify the username.
+              <span className="font-semibold text-zinc-200">@{cleanUsername}</span>. Please verify
+              the username.
             </>
           }
         />
@@ -112,9 +111,9 @@ export default async function UserCommitsPage({ searchParams }: Props) {
   ];
 
   return (
-    <main className="h-screen bg-[#08090f] text-zinc-100 antialiased flex overflow-hidden">
+    <main className="flex h-screen overflow-hidden bg-[#08090f] text-zinc-100 antialiased">
       {/* ── Desktop Sidebar ──────────────────────────────────────────────── */}
-      <div className="hidden md:flex w-52 shrink-0 flex-col h-full">
+      <div className="hidden h-full w-52 shrink-0 flex-col md:flex">
         <DashboardSidebar
           username={cleanUsername}
           activeTab="commits"
@@ -123,9 +122,7 @@ export default async function UserCommitsPage({ searchParams }: Props) {
       </div>
 
       {/* ── Main Content Area ────────────────────────────────────────────── */}
-      <div className="relative flex-1 flex flex-col min-w-0 overflow-hidden">
-        <div className="hero-glow" />
-        <div className="hero-grid absolute inset-0 opacity-[0.06] pointer-events-none" />
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
         {/* Top Bar with Mobile Nav & Search */}
         <DashboardHeader
           username={cleanUsername}
@@ -136,32 +133,34 @@ export default async function UserCommitsPage({ searchParams }: Props) {
 
         {/* Scrollable Container */}
         <div className="relative z-10 flex-1 overflow-y-auto">
-          <div className="px-4 sm:px-6 py-6 space-y-6 max-w-6xl mx-auto">
+          <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
             {/* Page Header Card - Mobile-First Responsive */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-zinc-900/40 border border-zinc-800/60 backdrop-blur-md">
-              <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
+            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-800/60 bg-zinc-900/40 p-4 backdrop-blur-md sm:flex-row sm:items-center sm:p-5">
+              <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
                 <Link
                   href={`/profiles?username=${encodeURIComponent(cleanUsername)}`}
-                  className="relative group shrink-0 mt-0.5 sm:mt-0"
+                  className="group relative mt-0.5 shrink-0 sm:mt-0"
                 >
-                  <img
+                  <Image
                     src={user.avatarUrl}
                     alt={user.name || user.login}
-                    className="h-11 w-11 sm:h-12 sm:w-12 rounded-full ring-2 ring-zinc-700 shadow-md group-hover:ring-indigo-500 transition-all"
+                    width={48}
+                    height={48}
+                    className="h-11 w-11 rounded-full shadow-md ring-2 ring-zinc-700 transition-all group-hover:ring-indigo-500 sm:h-12 sm:w-12"
                   />
-                  <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 border-2 border-zinc-900" />
+                  <span className="absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 border-zinc-900 bg-emerald-500" />
                 </Link>
 
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h1 className="text-lg sm:text-2xl font-bold text-white tracking-tight">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h1 className="text-lg font-bold tracking-tight text-white sm:text-2xl">
                       Commit & Contribution Insights
                     </h1>
-                    <span className="rounded-full bg-indigo-500/20 border border-indigo-500/30 px-2 py-0.5 text-xs font-semibold text-indigo-400 shrink-0">
+                    <span className="shrink-0 rounded-full border border-indigo-500/30 bg-indigo-500/20 px-2 py-0.5 text-xs font-semibold text-indigo-400">
                       {commitActivity.totalCommitContributions} commits
                     </span>
                   </div>
-                  <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-400">
                     Activity & repository commit breakdown for{" "}
                     <strong className="text-zinc-200">@{user.login}</strong>
                   </p>
@@ -169,10 +168,10 @@ export default async function UserCommitsPage({ searchParams }: Props) {
               </div>
 
               {/* Navigation Back Button */}
-              <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+              <div className="flex shrink-0 items-center gap-2 self-start sm:self-auto">
                 <Link
                   href={`/profiles?username=${encodeURIComponent(cleanUsername)}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-800 bg-[#0e111c] text-xs font-medium text-zinc-300 hover:text-white hover:border-zinc-700 hover:bg-[#141829] transition-all cursor-pointer shadow-sm active:scale-95"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0e111c] px-3 py-1.5 text-xs font-medium text-zinc-300 shadow-sm transition-all hover:border-zinc-700 hover:bg-[#141829] hover:text-white active:scale-95"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Back to Overview</span>
@@ -181,50 +180,50 @@ export default async function UserCommitsPage({ searchParams }: Props) {
             </div>
 
             {/* Quick Metrics Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <Card className="p-4 border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md">
-                <div className="text-xs font-medium text-zinc-400 flex items-center gap-1.5">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <Card className="border-zinc-800/60 bg-zinc-900/40 p-4 backdrop-blur-md">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-400">
                   <GitCommit className="h-3.5 w-3.5 text-indigo-400" />
                   <span>Total Commits</span>
                 </div>
-                <div className="text-2xl font-bold text-white mt-1 tabular-nums">
+                <div className="mt-1 text-2xl font-bold text-white tabular-nums">
                   {commitActivity.totalCommitContributions.toLocaleString()}
                 </div>
-                <div className="text-[11px] text-zinc-500 mt-0.5">In the past 12 months</div>
+                <div className="mt-0.5 text-[11px] text-zinc-500">In the past 12 months</div>
               </Card>
 
-              <Card className="p-4 border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md">
-                <div className="text-xs font-medium text-zinc-400 flex items-center gap-1.5">
+              <Card className="border-zinc-800/60 bg-zinc-900/40 p-4 backdrop-blur-md">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-400">
                   <Layers className="h-3.5 w-3.5 text-indigo-400" />
                   <span>Active Repos</span>
                 </div>
-                <div className="text-2xl font-bold text-white mt-1 tabular-nums">
+                <div className="mt-1 text-2xl font-bold text-white tabular-nums">
                   {commitActivity.totalRepositoriesWithContributedCommits ||
                     commitActivity.repoCommitContributions.length}
                 </div>
-                <div className="text-[11px] text-zinc-500 mt-0.5">Repositories pushed to</div>
+                <div className="mt-0.5 text-[11px] text-zinc-500">Repositories pushed to</div>
               </Card>
 
-              <Card className="p-4 border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md">
-                <div className="text-xs font-medium text-zinc-400 flex items-center gap-1.5">
+              <Card className="border-zinc-800/60 bg-zinc-900/40 p-4 backdrop-blur-md">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-400">
                   <Activity className="h-3.5 w-3.5 text-indigo-400" />
                   <span>Total Contributions</span>
                 </div>
-                <div className="text-2xl font-bold text-white mt-1 tabular-nums">
+                <div className="mt-1 text-2xl font-bold text-white tabular-nums">
                   {commitActivity.totalContributions.toLocaleString()}
                 </div>
-                <div className="text-[11px] text-zinc-500 mt-0.5">All activities combined</div>
+                <div className="mt-0.5 text-[11px] text-zinc-500">All activities combined</div>
               </Card>
 
-              <Card className="p-4 border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md">
-                <div className="text-xs font-medium text-zinc-400 flex items-center gap-1.5">
+              <Card className="border-zinc-800/60 bg-zinc-900/40 p-4 backdrop-blur-md">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-400">
                   <Calendar className="h-3.5 w-3.5 text-indigo-400" />
                   <span>Active Days</span>
                 </div>
-                <div className="text-2xl font-bold text-white mt-1 tabular-nums">
+                <div className="mt-1 text-2xl font-bold text-white tabular-nums">
                   {formattedContrDays.filter((d) => d.count > 0).length}
                 </div>
-                <div className="text-[11px] text-zinc-500 mt-0.5">Days with recorded activity</div>
+                <div className="mt-0.5 text-[11px] text-zinc-500">Days with recorded activity</div>
               </Card>
             </div>
 
@@ -235,12 +234,12 @@ export default async function UserCommitsPage({ searchParams }: Props) {
             />
 
             {/* ── Commit Activity & Heatmap ──────────────────────────────── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               {/* Heatmap Card */}
-              <Card className="p-5 border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md">
-                <div className="flex items-center justify-between mb-4">
+              <Card className="border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
+                <div className="mb-4 flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-white">Annual Contribution Heatmap</h2>
-                  <span className="text-[11px] text-zinc-500 bg-zinc-800/60 rounded-full px-2.5 py-0.5 border border-zinc-700/40">
+                  <span className="rounded-full border border-zinc-700/40 bg-zinc-800/60 px-2.5 py-0.5 text-[11px] text-zinc-500">
                     Past 365 Days
                   </span>
                 </div>
@@ -248,10 +247,10 @@ export default async function UserCommitsPage({ searchParams }: Props) {
               </Card>
 
               {/* Weekly Commit Activity */}
-              <Card className="p-5 border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md">
-                <div className="flex items-center justify-between mb-4">
+              <Card className="border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
+                <div className="mb-4 flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-white">Weekly Commit Pace</h2>
-                  <span className="text-[11px] text-zinc-500 bg-zinc-800/60 rounded-full px-2.5 py-0.5 border border-zinc-700/40">
+                  <span className="rounded-full border border-zinc-700/40 bg-zinc-800/60 px-2.5 py-0.5 text-[11px] text-zinc-500">
                     Last 12 weeks
                   </span>
                 </div>
@@ -260,14 +259,14 @@ export default async function UserCommitsPage({ searchParams }: Props) {
             </div>
 
             {/* ── Recent Activity Feed ───────────────────────────────────── */}
-            <Card className="p-5 border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md">
-              <div className="flex items-center justify-between mb-4">
+            <Card className="border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
+              <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-white">Recent Commit Log</h2>
                 <a
                   href={user.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors"
+                  className="text-xs text-indigo-400 transition-colors hover:text-indigo-300"
                 >
                   View GitHub profile →
                 </a>
@@ -285,11 +284,7 @@ export default async function UserCommitsPage({ searchParams }: Props) {
                       month: "short",
                       day: "numeric",
                     });
-                    const daysAgo = Math.round(
-                      (Date.now() - date.getTime()) / (1000 * 60 * 60 * 24),
-                    );
-                    const timeLabel =
-                      daysAgo === 0 ? "Today" : daysAgo === 1 ? "Yesterday" : `${daysAgo}d ago`;
+                    const timeLabel = daysAgoLabel(date);
 
                     return (
                       <div
@@ -297,7 +292,7 @@ export default async function UserCommitsPage({ searchParams }: Props) {
                         className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
                       >
                         <div className="flex items-center gap-3">
-                          <span className="h-2 w-2 rounded-full bg-indigo-500 shrink-0" />
+                          <span className="h-2 w-2 shrink-0 rounded-full bg-indigo-500" />
                           <div>
                             <div className="text-sm font-medium text-zinc-200">
                               {day.count} contribution{day.count !== 1 ? "s" : ""} pushed
@@ -305,7 +300,7 @@ export default async function UserCommitsPage({ searchParams }: Props) {
                             <div className="text-xs text-zinc-500">{formattedDate}</div>
                           </div>
                         </div>
-                        <span className="text-xs font-mono text-zinc-400 bg-zinc-800/60 px-2 py-0.5 rounded-md border border-zinc-700/40">
+                        <span className="rounded-md border border-zinc-700/40 bg-zinc-800/60 px-2 py-0.5 font-mono text-xs text-zinc-400">
                           {timeLabel}
                         </span>
                       </div>

@@ -23,8 +23,8 @@ export function ContributorsList({ contributors }: Props) {
   const maxCommits = top[0]?.contributions ?? 1;
 
   return (
-    <Card className="p-5 h-full border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md repo-card-anim">
-      <div className="flex items-center justify-between gap-2 mb-4">
+    <Card className="repo-card-anim h-full border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
+      <div className="mb-4 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <div className="inline-flex rounded-xl bg-emerald-500/10 p-2 text-emerald-400 ring-1 ring-emerald-500/20">
             <Users className="h-4 w-4" />
@@ -33,7 +33,7 @@ export function ContributorsList({ contributors }: Props) {
         </div>
         <a
           href={`https://github.com/${top[0]?.login ? "" : ""}`}
-          className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors"
+          className="text-xs text-indigo-400 transition-colors hover:text-indigo-300"
         >
           View all
         </a>
@@ -51,7 +51,7 @@ export function ContributorsList({ contributors }: Props) {
               href={c.html_url}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-3 group rounded-xl hover:bg-zinc-800/40 -mx-1 px-1 py-1.5 transition-colors"
+              className="group -mx-1 flex items-center gap-3 rounded-xl px-1 py-1.5 transition-colors hover:bg-zinc-800/40"
             >
               {/* Avatar */}
               <div className="relative h-9 w-9 shrink-0">
@@ -61,26 +61,28 @@ export function ContributorsList({ contributors }: Props) {
                     alt={c.login}
                     width={36}
                     height={36}
-                    className="h-9 w-9 rounded-full ring-2 ring-zinc-800 group-hover:ring-indigo-500/40 transition-all"
+                    className="h-9 w-9 rounded-full ring-2 ring-zinc-800 transition-all group-hover:ring-indigo-500/40"
                   />
                 ) : (
-                  <div className={`h-9 w-9 rounded-full ${colorClass} flex items-center justify-center text-white text-sm font-bold`}>
+                  <div
+                    className={`h-9 w-9 rounded-full ${colorClass} flex items-center justify-center text-sm font-bold text-white`}
+                  >
                     {initials}
                   </div>
                 )}
               </div>
 
               {/* Info */}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-xs font-medium text-zinc-200 truncate group-hover:text-white transition-colors">
+              <div className="min-w-0 flex-1">
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <span className="truncate text-xs font-medium text-zinc-200 transition-colors group-hover:text-white">
                     {c.login}
                   </span>
-                  <span className="text-[10px] tabular-nums text-zinc-500 shrink-0">
+                  <span className="shrink-0 text-[10px] text-zinc-500 tabular-nums">
                     {c.contributions.toLocaleString()} commits
                   </span>
                 </div>
-                <div className="h-1 w-full rounded-full bg-zinc-800 overflow-hidden">
+                <div className="h-1 w-full overflow-hidden rounded-full bg-zinc-800">
                   <div
                     className="h-full rounded-full bg-indigo-500 transition-all duration-700"
                     style={{ width: `${pct}%` }}

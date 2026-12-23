@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-import { motion } from "framer-motion";
 
 interface ContributionDay {
   date: string;
@@ -69,15 +68,10 @@ export function ContributionHeatmap({ contributions }: HeatmapProps) {
   }, [contributions]);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="w-full overflow-x-auto"
-    >
+    <div className="w-full overflow-x-auto">
       {/* Month labels */}
       <div className="relative" style={{ paddingLeft: 28 }}>
-        <div className="flex gap-[3px] mb-1 text-[10px] text-zinc-500">
+        <div className="mb-1 flex gap-[3px] text-[10px] text-zinc-500">
           {monthLabels.map(({ month, col }, i) => (
             <span
               key={`${month}-${i}`}
@@ -92,9 +86,13 @@ export function ContributionHeatmap({ contributions }: HeatmapProps) {
         {/* Grid */}
         <div className="flex gap-[3px]">
           {/* Day labels */}
-          <div className="flex flex-col gap-[3px] mr-1">
+          <div className="mr-1 flex flex-col gap-[3px]">
             {DAYS.map((day, i) => (
-              <span key={i} className="text-[9px] text-zinc-600 leading-none" style={{ height: 10, lineHeight: "10px" }}>
+              <span
+                key={i}
+                className="text-[9px] leading-none text-zinc-600"
+                style={{ height: 10, lineHeight: "10px" }}
+              >
                 {day}
               </span>
             ))}
@@ -103,16 +101,13 @@ export function ContributionHeatmap({ contributions }: HeatmapProps) {
           {/* Weeks */}
           {weeks.map((week, wi) => (
             <div key={wi} className="flex flex-col gap-[3px]">
-              {week.map(({ date, count }, di) => {
+              {week.map(({ date, count }) => {
                 const level = getLevel(count);
                 return (
-                  <motion.div
+                  <div
                     key={date}
                     title={`${date}: ${count} contribution${count !== 1 ? "s" : ""}`}
-                    initial={{ opacity: 0, scale: 0.5 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.2, delay: (wi * 7 + di) * 0.0008 }}
-                    className="rounded-[2px] cursor-pointer transition-all duration-100 hover:ring-1 hover:ring-white/30"
+                    className="cursor-pointer rounded-[2px] transition-all duration-100 hover:ring-1 hover:ring-white/30"
                     style={{
                       width: 10,
                       height: 10,
@@ -126,7 +121,7 @@ export function ContributionHeatmap({ contributions }: HeatmapProps) {
         </div>
 
         {/* Legend */}
-        <div className="flex items-center gap-1.5 mt-3">
+        <div className="mt-3 flex items-center gap-1.5">
           <span className="text-[10px] text-zinc-500">Less</span>
           {LEVELS.map((lvl, i) => (
             <div
@@ -138,6 +133,6 @@ export function ContributionHeatmap({ contributions }: HeatmapProps) {
           <span className="text-[10px] text-zinc-500">More</span>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

@@ -6,11 +6,7 @@ import {
 import { NotFoundError } from "@/lib/api/with-github-errors";
 import { cached } from "@/lib/cache";
 import { enforceLimit } from "@/lib/rate-limiter";
-import type {
-  ContributionCalendar,
-  RepoCommitContribution,
-  UserCommitActivity,
-} from "../types";
+import type { ContributionCalendar, RepoCommitContribution, UserCommitActivity } from "../types";
 
 interface ContributionsResponse {
   user: {
@@ -32,10 +28,7 @@ interface CommitContributionsResponse {
 export const getUserContributions = (username: string) =>
   cached(`gh:v1:contrib:${username.toLowerCase()}`, 3600, async () => {
     await enforceLimit("gh/contrib");
-    const data = await githubGraphQL<ContributionsResponse>(
-      GET_CONTRIBUTIONS_QUERY,
-      { username },
-    );
+    const data = await githubGraphQL<ContributionsResponse>(GET_CONTRIBUTIONS_QUERY, { username });
     if (!data.user) throw new NotFoundError(`User "${username}"`);
     const calendar = data.user.contributionsCollection.contributionCalendar;
     return {
@@ -44,9 +37,7 @@ export const getUserContributions = (username: string) =>
     };
   });
 
-export const getUserCommitActivity = (
-  username: string,
-): Promise<UserCommitActivity> =>
+export const getUserCommitActivity = (username: string): Promise<UserCommitActivity> =>
   cached(`gh:v1:commit-activity:${username.toLowerCase()}`, 3600, async () => {
     await enforceLimit("gh/commit-activity");
     const data = await githubGraphQL<CommitContributionsResponse>(
@@ -58,8 +49,7 @@ export const getUserCommitActivity = (
     const calendar = collection.contributionCalendar;
     return {
       totalCommitContributions: collection.totalCommitContributions,
-      totalRepositoriesWithContributedCommits:
-        collection.totalRepositoriesWithContributedCommits,
+      totalRepositoriesWithContributedCommits: collection.totalRepositoriesWithContributedCommits,
       totalContributions: calendar.totalContributions,
       contributions: calendar.weeks.flatMap((w) => w.contributionDays),
       repoCommitContributions: collection.commitContributionsByRepository || [],

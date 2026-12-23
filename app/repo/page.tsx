@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { AlertCircle, UserX } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { RepoLayout as RepoPageClient } from "@/components/repo/repo-layout";
@@ -13,15 +12,14 @@ import ErrorShell from "@/components/shared/Error";
 import {
   getCommitHistory,
   getRepoBundle,
+  getRepoCommitActivity,
+  getRepoContributors,
   NotFoundError,
   RateLimitError,
   ClientRateLimitError,
 } from "@/lib/api/github";
 import { RateLimited } from "@/components/shared/rate-limited";
-import type {
-  GitHubCommitActivityWeek,
-  GitHubContributor,
-} from "@/lib/api/github/types";
+import { ownerSchema, repoSchema } from "@/lib/validation";
 
 interface Props {
   searchParams: Promise<{ owner?: string; repo?: string; url?: string }>;
@@ -34,9 +32,7 @@ function parseRepoParams({ owner, repo, url }: Awaited<Props["searchParams"]>) {
   if (!url) return { owner: "", name: "" };
   try {
     const parsed = new URL(url.startsWith("http") ? url : `https://${url}`);
-    const [parsedOwner = "", parsedName = ""] = parsed.pathname
-      .split("/")
-      .filter(Boolean);
+    const [parsedOwner = "", parsedName = ""] = parsed.pathname.split("/").filter(Boolean);
     return { owner: parsedOwner, name: parsedName.replace(/\.git$/, "") };
   } catch {
     return { owner: "", name: "" };
@@ -47,7 +43,7 @@ export const dynamic = "force-dynamic";
 
 export default async function RepoPage({ searchParams }: Props) {
   const { owner, name } = parseRepoParams(await searchParams);
-  if (!owner || !name) {
+  if (!ownerSchema.safeParse(owner).success || !repoSchema.safeParse(name).success) {
     return (
       <ErrorShell
         icon={AlertCircle}
@@ -58,150 +54,14 @@ export default async function RepoPage({ searchParams }: Props) {
     );
   }
 
-  const headers = {
-    Accept: "application/vnd.github+json",
-    "User-Agent": "DevLens-Dashboard",
-    ...(process.env.GITHUB_TOKEN && {
-      Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
-    }),
-  };
-
+  let data;
   try {
-    const [
-      bundle,
-      commits,
-      contributorsResponse,
-      activityResponse,
-    ] = await Promise.all([
+    data = await Promise.all([
       getRepoBundle(owner, name),
       getCommitHistory(owner, name, 30),
-      fetch(
-        `https://api.github.com/repos/${owner}/${name}/contributors?per_page=10`,
-        { headers, next: { revalidate: 3600 } },
-      ),
-      fetch(
-        `https://api.github.com/repos/${owner}/${name}/stats/commit_activity`,
-        { headers, next: { revalidate: 1800 } },
-      ),
+      getRepoContributors(owner, name),
+      getRepoCommitActivity(owner, name),
     ]);
-
-    const { repo, languageEdges, readme } = bundle;
-
-    const [contributorData, activityData] = await Promise.all([
-      contributorsResponse.ok ? contributorsResponse.json() : [],
-      activityResponse.ok ? activityResponse.json() : [],
-    ]);
-
-    const contributors: GitHubContributor[] = Array.isArray(contributorData)
-      ? contributorData
-      : [];
-    const activity: GitHubCommitActivityWeek[] = Array.isArray(activityData)
-      ? activityData.slice(-13)
-      : [];
-    const languages = Object.fromEntries(
-      languageEdges.map(({ node, size }) => [node.name, size]),
-    );
-
-    return (
-      <RepoPageClient
-        owner={owner}
-        repoName={name}
-        repoUrl={repo.url}
-        homepage={repo.homepageUrl}
-        description={repo.description}
-        license={repo.licenseInfo?.spdxId ?? null}
-        createdAt={repo.createdAt}
-        pushedAt={repo.pushedAt}
-        defaultBranch={repo.defaultBranchRef?.name ?? null}
-      >
-        <div className="px-4 sm:px-6 py-6 space-y-5 max-w-5xl mx-auto">
-          {/* ── Overview ─────────────────────────────────────────────────── */}
-          <section
-            id="repo-section-overview"
-            className="space-y-5 scroll-mt-20"
-          >
-            <RepoHeader repo={repo} />
-            <RepoStats
-              repo={repo}
-              contributorCount={contributors.length}
-              pullRequestCount={repo.pullRequests?.totalCount}
-            />
-          </section>
-
-          {/* ── Activity ─────────────────────────────────────────────────── */}
-          <section id="repo-section-activity" className="scroll-mt-20">
-            <CommitActivity activity={activity} />
-          </section>
-
-          {/* ── Commits ──────────────────────────────────────────────────── */}
-          <section id="repo-section-commits" className="scroll-mt-20">
-            <CommitTimeline commits={commits} owner={owner} repoName={name} />
-          </section>
-
-          {/* ── People ───────────────────────────────────────────────────── */}
-          <section id="repo-section-people" className="scroll-mt-20">
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
-              <div className="lg:col-span-3">
-                <ContributorsList contributors={contributors} />
-              </div>
-              <div className="lg:col-span-2">
-                <LanguagePie languages={languages} />
-              </div>
-            </div>
-          </section>
-
-          {/* ── Releases placeholder ─────────────────────────────────────── */}
-          <section id="repo-section-releases" className="scroll-mt-20">
-            <Card className="p-5 border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md repo-card-anim">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-base font-semibold text-white">Releases</h2>
-                <a
-                  href={`${repo.url}/releases`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors"
-                >
-                  View all
-                </a>
-              </div>
-              <a
-                href={`${repo.url}/releases`}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-3 p-3 rounded-xl border border-zinc-800/60 hover:bg-zinc-800/30 transition-colors group"
-              >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 ring-1 ring-indigo-500/20">
-                  <span className="text-indigo-400 text-lg">🏷</span>
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-zinc-200 group-hover:text-white transition-colors">
-                    View all releases on GitHub
-                  </p>
-                  <p className="text-xs text-zinc-500">
-                    {owner}/{name}
-                  </p>
-                </div>
-              </a>
-            </Card>
-          </section>
-
-          {/* ── README ───────────────────────────────────────────────────── */}
-          <section id="repo-section-readme" className="scroll-mt-20 pb-8">
-            <ReadmeViewer
-              content={readme ?? ""}
-              owner={owner}
-              repoName={name}
-              branch={repo.defaultBranchRef?.name}
-            />
-          </section>
-
-          {/* Footer */}
-          <footer className="pb-6 text-center text-xs text-zinc-700">
-            Repository dashboard generated from public GitHub data · DevLens
-          </footer>
-        </div>
-      </RepoPageClient>
-    );
   } catch (error) {
     if (error instanceof NotFoundError) {
       return (
@@ -235,4 +95,106 @@ export default async function RepoPage({ searchParams }: Props) {
       />
     );
   }
+
+  const [bundle, commits, contributors, activity] = data;
+  const { repo, languageEdges, readme } = bundle;
+  const languages = Object.fromEntries(languageEdges.map(({ node, size }) => [node.name, size]));
+
+  return (
+    <RepoPageClient
+      owner={owner}
+      repoName={name}
+      repoUrl={repo.url}
+      homepage={repo.homepageUrl}
+      description={repo.description}
+      license={repo.licenseInfo?.spdxId ?? null}
+      createdAt={repo.createdAt}
+      pushedAt={repo.pushedAt}
+      defaultBranch={repo.defaultBranchRef?.name ?? null}
+    >
+      <div className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6">
+        {/* ── Overview ─────────────────────────────────────────────────── */}
+        <section id="repo-section-overview" className="scroll-mt-20 space-y-5">
+          <RepoHeader repo={repo} />
+          <RepoStats
+            repo={repo}
+            contributorCount={contributors.length}
+            pullRequestCount={repo.pullRequests?.totalCount}
+          />
+        </section>
+
+        {/* ── Activity ─────────────────────────────────────────────────── */}
+        <section id="repo-section-activity" className="scroll-mt-20">
+          <CommitActivity activity={activity} />
+        </section>
+
+        {/* ── Commits ──────────────────────────────────────────────────── */}
+        <section id="repo-section-commits" className="scroll-mt-20">
+          <CommitTimeline commits={commits} owner={owner} repoName={name} />
+        </section>
+
+        {/* ── People ───────────────────────────────────────────────────── */}
+        <section id="repo-section-people" className="scroll-mt-20">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
+            <div className="lg:col-span-3">
+              <ContributorsList contributors={contributors} />
+            </div>
+            <div className="lg:col-span-2">
+              <LanguagePie languages={languages} />
+            </div>
+          </div>
+        </section>
+
+        {/* ── Releases placeholder ─────────────────────────────────────── */}
+        <section id="repo-section-releases" className="scroll-mt-20">
+          <Card className="repo-card-anim border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-base font-semibold text-white">Releases</h2>
+              <a
+                href={`${repo.url}/releases`}
+                target="_blank"
+                rel="noreferrer"
+                className="text-xs text-indigo-400 transition-colors hover:text-indigo-300"
+              >
+                View all
+              </a>
+            </div>
+            <a
+              href={`${repo.url}/releases`}
+              target="_blank"
+              rel="noreferrer"
+              className="group flex items-center gap-3 rounded-xl border border-zinc-800/60 p-3 transition-colors hover:bg-zinc-800/30"
+            >
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 ring-1 ring-indigo-500/20">
+                <span className="text-lg text-indigo-400">🏷</span>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-zinc-200 transition-colors group-hover:text-white">
+                  View all releases on GitHub
+                </p>
+                <p className="text-xs text-zinc-500">
+                  {owner}/{name}
+                </p>
+              </div>
+            </a>
+          </Card>
+        </section>
+
+        {/* ── README ───────────────────────────────────────────────────── */}
+        <section id="repo-section-readme" className="scroll-mt-20 pb-8">
+          <ReadmeViewer
+            content={readme ?? ""}
+            owner={owner}
+            repoName={name}
+            branch={repo.defaultBranchRef?.name}
+          />
+        </section>
+
+        {/* Footer */}
+        <footer className="pb-6 text-center text-xs text-zinc-700">
+          Repository dashboard generated from public GitHub data · Slatex
+        </footer>
+      </div>
+    </RepoPageClient>
+  );
 }

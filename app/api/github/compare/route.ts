@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { compareGitHubUsers } from "@/lib/api/github/services/compare";
 import { withGithubErrors } from "@/lib/api/with-github-errors";
+import { ownerSchema } from "@/lib/validation";
 
 export const GET = withGithubErrors(async (req: Request) => {
   const { searchParams } = new URL(req.url);
@@ -13,6 +14,9 @@ export const GET = withGithubErrors(async (req: Request) => {
       { status: 400 },
     );
   }
+
+  ownerSchema.parse(user1);
+  ownerSchema.parse(user2);
 
   if (user1.toLowerCase() === user2.toLowerCase()) {
     return NextResponse.json(

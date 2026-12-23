@@ -15,7 +15,7 @@ interface SignalChipsProps {
 export function SignalChips({ signals, active, onToggle }: SignalChipsProps) {
   return (
     <div
-      className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1"
+      className="flex scrollbar-none items-center gap-2 overflow-x-auto py-1"
       role="group"
       aria-label="Filter by signal"
     >
@@ -27,19 +27,19 @@ export function SignalChips({ signals, active, onToggle }: SignalChipsProps) {
             type="button"
             onClick={() => onToggle(s.id)}
             aria-pressed={isOn}
-            className="shrink-0 px-3 py-1.5 rounded-[8px] text-[13px] font-medium border transition-colors duration-[120ms] focus-visible:outline-2 focus-visible:outline-offset-2 min-h-[44px] sm:min-h-0"
+            className="min-h-[44px] shrink-0 rounded-[8px] border px-3 py-1.5 text-[13px] font-medium transition-colors duration-[120ms] focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-0"
             style={
               isOn
                 ? {
-                  background: "var(--accent)",
-                  color: "#fff",
-                  borderColor: "var(--accent)",
-                }
+                    background: "var(--accent)",
+                    color: "#fff",
+                    borderColor: "var(--accent)",
+                  }
                 : {
-                  background: "var(--surface)",
-                  color: "var(--text-secondary)",
-                  borderColor: "var(--border)",
-                }
+                    background: "var(--surface)",
+                    color: "var(--text-secondary)",
+                    borderColor: "var(--border)",
+                  }
             }
           >
             {s.id}

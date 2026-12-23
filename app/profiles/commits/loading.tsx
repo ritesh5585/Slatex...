@@ -4,25 +4,23 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function CommitsLoading() {
   return (
-    <main className="h-screen bg-[#08090f] text-zinc-100 antialiased flex overflow-hidden">
-      <div className="hidden md:flex w-52 shrink-0 flex-col h-full">
+    <main className="flex h-screen overflow-hidden bg-[#08090f] text-zinc-100 antialiased">
+      <div className="hidden h-full w-52 shrink-0 flex-col md:flex">
         <DashboardSidebar activeTab="commits" />
       </div>
 
-      <div className="relative flex-1 flex flex-col min-w-0 overflow-hidden">
-        <div className="hero-glow" />
-        <div className="hero-grid absolute inset-0 opacity-[0.06] pointer-events-none" />
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
         <DashboardHeader activeTab="commits" />
 
         <div className="relative z-10 flex-1 overflow-y-auto">
-          <div className="px-4 sm:px-6 py-6 space-y-6 max-w-6xl mx-auto">
+          <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
             <Skeleton className="h-24 w-full rounded-2xl bg-zinc-900/60" />
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {[1, 2, 3, 4].map((i) => (
                 <Skeleton key={i} className="h-20 rounded-xl bg-zinc-900/60" />
               ))}
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {[1, 2, 3, 4].map((i) => (
                 <Skeleton key={i} className="h-40 rounded-2xl bg-zinc-900/60" />
               ))}

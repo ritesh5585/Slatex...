@@ -33,31 +33,24 @@ export interface RepoBundle {
 export const getRepoBundle = (
   owner: string,
   name: string,
+  skipRateLimit: boolean = false,
 ): Promise<RepoBundle> =>
   cached(`gh:v1:repo-bundle:${owner}/${name}`.toLowerCase(), 600, async () => {
-    await enforceLimit("gh/repo-bundle");
-    const data = await githubGraphQL<RepoBundleResponse>(
-      GET_REPO_BUNDLE_QUERY,
-      { owner, name },
-    );
+    if (!skipRateLimit) {
+      await enforceLimit("gh/repo-bundle");
+    }
+    const data = await githubGraphQL<RepoBundleResponse>(GET_REPO_BUNDLE_QUERY, { owner, name });
 
     const rl = data.rateLimit;
-    console.log(
-      `[rl] bundle=repo-bundle cost=${rl.cost} remaining=${rl.remaining}`,
-    );
+    console.log(`[rl] bundle=repo-bundle cost=${rl.cost} remaining=${rl.remaining}`);
 
-    if (!data.repository)
-      throw new NotFoundError(`Repository "${owner}/${name}"`);
+    if (!data.repository) throw new NotFoundError(`Repository "${owner}/${name}"`);
 
     const r = data.repository;
 
     // Pick first non-null README variant (MD preferred)
     const readme =
-      r.readmeMd?.text ??
-      r.readmeLower?.text ??
-      r.readmeRst?.text ??
-      r.readmeTxt?.text ??
-      null;
+      r.readmeMd?.text ?? r.readmeLower?.text ?? r.readmeRst?.text ?? r.readmeTxt?.text ?? null;
 
     return {
       repo: r,

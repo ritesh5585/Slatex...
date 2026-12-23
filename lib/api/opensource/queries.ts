@@ -1,5 +1,4 @@
-import type { Signal, SkillLevel, ScoredProject, StarterIssue } from "./types";
-import { LANG_COLORS } from "@/lib/language-colors";
+import type { Signal, SkillLevel, StarterIssue } from "./types";
 
 // ── REST API helpers ──────────────────────────────────────────────────────────
 
@@ -16,11 +15,6 @@ function ghHeaders(): HeadersInit {
 
 async function ghFetch(url: string): Promise<Response> {
   return fetch(url, { headers: ghHeaders(), next: { revalidate: 300 } });
-}
-
-export function getLangColor(lang: string | null): string | null {
-  if (!lang) return null;
-  return LANG_COLORS[lang] ?? null;
 }
 
 // ── Search repos via GitHub REST search ───────────────────────────────────────
@@ -45,9 +39,7 @@ interface SearchResponse {
 
 /** Build one GitHub search query string */
 function buildQuery(signal: Signal, level: SkillLevel): string {
-  const d30ago = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
-    .toISOString()
-    .slice(0, 10);
+  const d30ago = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
   const starRange = level === "beginner" ? "100..10000" : "500..50000";
   const base = `stars:${starRange} pushed:>${d30ago} archived:false`;
@@ -63,10 +55,7 @@ function buildQuery(signal: Signal, level: SkillLevel): string {
 }
 
 /** Search one signal, returns up to 10 items */
-async function searchOneSignal(
-  signal: Signal,
-  level: SkillLevel,
-): Promise<SearchItem[]> {
+async function searchOneSignal(signal: Signal, level: SkillLevel): Promise<SearchItem[]> {
   const q = encodeURIComponent(buildQuery(signal, level));
   const url = `${GITHUB_API}/search/repositories?q=${q}&sort=stars&per_page=15`;
   const res = await ghFetch(url);
@@ -79,9 +68,7 @@ async function searchOneSignal(
 }
 
 /** Fetch starter issues for one repo (up to 3) */
-export async function getStarterIssues(
-  fullName: string,
-): Promise<StarterIssue[]> {
+export async function getStarterIssues(fullName: string): Promise<StarterIssue[]> {
   const labels = encodeURIComponent("good first issue,help wanted");
   const url = `${GITHUB_API}/repos/${fullName}/issues?state=open&labels=${labels}&per_page=3`;
   const res = await ghFetch(url);
@@ -103,21 +90,13 @@ export async function getStarterIssues(
 }
 
 /** Search across top-3 language signals, merge + dedupe */
-export async function searchProjects(
-  signals: Signal[],
-  level: SkillLevel,
-): Promise<SearchItem[]> {
+export async function searchProjects(signals: Signal[], level: SkillLevel): Promise<SearchItem[]> {
   // Use top-3 language signals, fallback to first 3 signals
-  const languageSignals = signals
-    .filter((s) => s.kind === "language")
-    .slice(0, 3);
-  const toUse =
-    languageSignals.length > 0 ? languageSignals : signals.slice(0, 3);
+  const languageSignals = signals.filter((s) => s.kind === "language").slice(0, 3);
+  const toUse = languageSignals.length > 0 ? languageSignals : signals.slice(0, 3);
 
   // parallel fetch with rate-limit awareness
-  const batches = await Promise.all(
-    toUse.map((s) => searchOneSignal(s, level)),
-  );
+  const batches = await Promise.all(toUse.map((s) => searchOneSignal(s, level)));
 
   const seen = new Set<string>();
   const merged: SearchItem[] = [];

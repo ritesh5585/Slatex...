@@ -10,12 +10,7 @@ interface TooltipProps {
   className?: string;
 }
 
-export function Tooltip({
-  content,
-  children,
-  side = "top",
-  className,
-}: TooltipProps) {
+export function Tooltip({ content, children, side = "top", className }: TooltipProps) {
   const [isVisible, setIsVisible] = React.useState(false);
 
   const positionClasses = {
@@ -38,9 +33,9 @@ export function Tooltip({
         <div
           role="tooltip"
           className={cn(
-            "pointer-events-none absolute z-50 whitespace-nowrap rounded-lg border border-zinc-700/80 bg-zinc-900/95 px-2.5 py-1 text-xs font-medium text-zinc-200 shadow-xl backdrop-blur-md animate-in fade-in-0 zoom-in-95 duration-150",
+            "pointer-events-none absolute z-50 rounded-lg border border-zinc-700/80 bg-zinc-900/95 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-zinc-200 shadow-xl backdrop-blur-md",
             positionClasses[side],
-            className
+            className,
           )}
         >
           {content}

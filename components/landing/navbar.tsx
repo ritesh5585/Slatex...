@@ -9,13 +9,13 @@ interface NavbarProps {
 
 export function Navbar({ onGetStarted }: NavbarProps) {
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 w-full bg-[#08090f]/90 backdrop-blur-md border-b border-zinc-800/60">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+    <header className="fixed top-0 right-0 left-0 z-50 w-full border-b border-zinc-800/60 bg-[#08090f]/90 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
-          className="text-sm font-bold tracking-tight text-white flex items-center gap-2 hover:opacity-90 transition-opacity"
+          className="flex items-center gap-2 text-sm font-bold tracking-tight text-white transition-opacity hover:opacity-90"
         >
-          <span className="w-2 h-2 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.6)]" />
+          <span className="h-2 w-2 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.6)]" />
           Slatex
         </Link>
 
@@ -23,14 +23,14 @@ export function Navbar({ onGetStarted }: NavbarProps) {
           <button
             type="button"
             onClick={onGetStarted}
-            className="inline-flex items-center justify-center px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 active:scale-95 transition-all cursor-pointer shadow-sm shadow-indigo-600/30"
+            className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white shadow-sm shadow-indigo-600/30 transition-all hover:bg-indigo-500 active:scale-95 sm:text-sm"
           >
             Get started
           </button>
         ) : (
           <Link
             href="/"
-            className="inline-flex items-center justify-center px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 active:scale-95 transition-all cursor-pointer shadow-sm shadow-indigo-600/30"
+            className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white shadow-sm shadow-indigo-600/30 transition-all hover:bg-indigo-500 active:scale-95 sm:text-sm"
           >
             Get started
           </Link>

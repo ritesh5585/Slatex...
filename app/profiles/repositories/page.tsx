@@ -1,12 +1,6 @@
-import {
-  UserX,
-  AlertCircle,
-  RefreshCw,
-  Star,
-  GitFork,
-  ArrowLeft,
-} from "lucide-react";
+import { UserX, AlertCircle, RefreshCw, Star, GitFork, ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { DashboardSidebar } from "@/components/user/dashboard-sidebar";
 import { DashboardHeader } from "@/components/user/dashboard-header";
 import { RepoListView } from "@/components/user/repo-list-view";
@@ -58,10 +52,8 @@ export default async function UserReposPage({ searchParams }: Props) {
           description={
             <>
               Could not find GitHub user{" "}
-              <span className="font-semibold text-zinc-200">
-                @{cleanUsername}
-              </span>
-              . Please verify the username.
+              <span className="font-semibold text-zinc-200">@{cleanUsername}</span>. Please verify
+              the username.
             </>
           }
         />
@@ -116,9 +108,9 @@ export default async function UserReposPage({ searchParams }: Props) {
   const totalForks = repos.reduce((sum, r) => sum + r.forks_count, 0);
 
   return (
-    <main className="h-screen bg-[#08090f] text-zinc-100 antialiased flex overflow-hidden">
+    <main className="flex h-screen overflow-hidden bg-[#08090f] text-zinc-100 antialiased">
       {/* ── Desktop Sidebar ──────────────────────────────────────────────── */}
-      <div className="hidden md:flex w-52 shrink-0 flex-col h-full">
+      <div className="hidden h-full w-52 shrink-0 flex-col md:flex">
         <DashboardSidebar
           username={cleanUsername}
           activeTab="repos"
@@ -127,9 +119,7 @@ export default async function UserReposPage({ searchParams }: Props) {
       </div>
 
       {/* ── Main Content Area ────────────────────────────────────────────── */}
-      <div className="relative flex-1 flex flex-col min-w-0 overflow-hidden">
-        <div className="hero-glow" />
-        <div className="hero-grid absolute inset-0 opacity-[0.06] pointer-events-none" />
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
         {/* Top Bar with Mobile Nav & Search */}
         <DashboardHeader
           username={cleanUsername}
@@ -140,55 +130,56 @@ export default async function UserReposPage({ searchParams }: Props) {
 
         {/* Scrollable Container */}
         <div className="relative z-10 flex-1 overflow-y-auto">
-          <div className="px-4 sm:px-6 py-6 space-y-6 max-w-6xl mx-auto">
+          <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
             {/* Page Header Card - Mobile-First Responsive */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-zinc-900/40 border border-zinc-800/60 backdrop-blur-md">
-              <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
+            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-800/60 bg-zinc-900/40 p-4 backdrop-blur-md sm:flex-row sm:items-center sm:p-5">
+              <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
                 <Link
                   href={`/profiles?username=${encodeURIComponent(cleanUsername)}`}
-                  className="relative group shrink-0 mt-0.5 sm:mt-0"
+                  className="group relative mt-0.5 shrink-0 sm:mt-0"
                 >
-                  <img
+                  <Image
                     src={user.avatarUrl}
                     alt={user.name || user.login}
-                    className="h-11 w-11 sm:h-12 sm:w-12 rounded-full ring-2 ring-zinc-700 shadow-md group-hover:ring-indigo-500 transition-all"
+                    width={48}
+                    height={48}
+                    className="h-11 w-11 rounded-full shadow-md ring-2 ring-zinc-700 transition-all group-hover:ring-indigo-500 sm:h-12 sm:w-12"
                   />
-                  <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 border-2 border-zinc-900" />
+                  <span className="absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 border-zinc-900 bg-emerald-500" />
                 </Link>
 
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h1 className="text-lg sm:text-2xl font-bold text-white tracking-tight">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h1 className="text-lg font-bold tracking-tight text-white sm:text-2xl">
                       All Repositories
                     </h1>
-                    <span className="rounded-full bg-indigo-500/20 border border-indigo-500/30 px-2 py-0.5 text-xs font-semibold text-indigo-400 shrink-0">
+                    <span className="shrink-0 rounded-full border border-indigo-500/30 bg-indigo-500/20 px-2 py-0.5 text-xs font-semibold text-indigo-400">
                       {user.repositories.totalCount}
                     </span>
                   </div>
-                  <div className="text-xs text-zinc-400 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-400">
                     <span>
-                      Created by{" "}
-                      <strong className="text-zinc-200">@{user.login}</strong>
+                      Created by <strong className="text-zinc-200">@{user.login}</strong>
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
-                      <Star className="h-3 w-3 text-amber-400" />{" "}
-                      {totalStars.toLocaleString()} stars
+                      <Star className="h-3 w-3 text-amber-400" /> {totalStars.toLocaleString()}{" "}
+                      stars
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
-                      <GitFork className="h-3 w-3 text-zinc-400" />{" "}
-                      {totalForks.toLocaleString()} forks
+                      <GitFork className="h-3 w-3 text-zinc-400" /> {totalForks.toLocaleString()}{" "}
+                      forks
                     </span>
                   </div>
                 </div>
               </div>
 
               {/* Navigation Back Button */}
-              <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+              <div className="flex shrink-0 items-center gap-2 self-start sm:self-auto">
                 <Link
                   href={`/profiles?username=${encodeURIComponent(cleanUsername)}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-800 bg-[#0e111c] text-xs font-medium text-zinc-300 hover:text-white hover:border-zinc-700 hover:bg-[#141829] transition-all cursor-pointer shadow-sm active:scale-95"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0e111c] px-3 py-1.5 text-xs font-medium text-zinc-300 shadow-sm transition-all hover:border-zinc-700 hover:bg-[#141829] hover:text-white active:scale-95"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Back to Overview</span>
@@ -197,17 +188,11 @@ export default async function UserReposPage({ searchParams }: Props) {
             </div>
 
             {/* Repositories Interactive Grid View */}
-            <RepoListView
-              repos={repos}
-              username={cleanUsername}
-              totalCount={user.repositories.totalCount}
-            />
+            <RepoListView repos={repos} />
 
             {/* Footer */}
             <footer className="pt-6 pb-12 text-center text-xs text-zinc-700">
-              <p>
-                Slatex... repository explorer · Powered by public GitHub API
-              </p>
+              <p>Slatex... repository explorer · Powered by public GitHub API</p>
             </footer>
           </div>
         </div>

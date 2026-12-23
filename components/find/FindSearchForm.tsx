@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
@@ -21,21 +22,21 @@ export function FindSearchForm({ defaultValue = "" }: FindSearchFormProps) {
     const clean = value.trim().replace(/^@/, "");
     if (!clean) return;
     setLoading(true);
-    router.push(`/find/${encodeURIComponent(clean)}` as any);
+    router.push(`/find/${encodeURIComponent(clean)}` as Route);
   };
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full"
+      className="flex w-full flex-col items-stretch gap-2 sm:flex-row sm:items-center"
     >
       {/* Prefix + input */}
       <div
-        className="flex items-center flex-1 rounded-[8px] border overflow-hidden"
+        className="flex flex-1 items-center overflow-hidden rounded-[8px] border"
         style={{ background: "var(--surface)", borderColor: "var(--border)" }}
       >
         <span
-          className="pl-3 pr-1 text-[13px] shrink-0 select-none"
+          className="shrink-0 pr-1 pl-3 text-[13px] select-none"
           style={{ color: "var(--text-tertiary)" }}
         >
           github.com/
@@ -48,7 +49,7 @@ export function FindSearchForm({ defaultValue = "" }: FindSearchFormProps) {
           placeholder="username"
           autoComplete="off"
           spellCheck={false}
-          className="flex-1 bg-transparent py-2 pr-3 text-[14px] outline-none min-h-[44px]"
+          className="min-h-[44px] flex-1 bg-transparent py-2 pr-3 text-[14px] outline-none"
           style={{ color: "var(--text-primary)" }}
           aria-label="GitHub username to analyze"
         />
@@ -57,7 +58,7 @@ export function FindSearchForm({ defaultValue = "" }: FindSearchFormProps) {
       <Button
         type="submit"
         disabled={!value.trim() || loading}
-        className="min-h-[44px] px-5 text-[14px] shrink-0"
+        className="min-h-[44px] shrink-0 px-5 text-[14px]"
         aria-label="Analyze GitHub profile"
       >
         {loading ? "Analyzing…" : "Analyze"}

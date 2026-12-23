@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import type { Route } from "next";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import {
   LayoutDashboard,
@@ -80,9 +81,7 @@ export function DashboardSidebar({
       id: "overview",
       label: "Overview",
       icon: LayoutDashboard,
-      href: cleanUser
-        ? `/profiles?username=${encodeURIComponent(cleanUser)}`
-        : "/profiles",
+      href: cleanUser ? `/profiles?username=${encodeURIComponent(cleanUser)}` : "/profiles",
     },
     {
       id: "repos",
@@ -96,18 +95,14 @@ export function DashboardSidebar({
       id: "commits",
       label: "Commits",
       icon: BarChart2,
-      href: cleanUser
-        ? `/profiles/commits?username=${encodeURIComponent(cleanUser)}`
-        : "/profiles",
+      href: cleanUser ? `/profiles/commits?username=${encodeURIComponent(cleanUser)}` : "/profiles",
     },
     {
       id: "compare",
       label: "Compare",
       icon: GitCompare,
       badge: "Live",
-      href: cleanUser
-        ? `/compare?user1=${encodeURIComponent(cleanUser)}`
-        : "/compare",
+      href: cleanUser ? `/compare?user1=${encodeURIComponent(cleanUser)}` : "/compare",
       isCompare: true,
     },
     {
@@ -115,26 +110,24 @@ export function DashboardSidebar({
       label: "Find projects",
       icon: GitFork,
       badge: "beta",
-      href: cleanUser
-        ? `/find/${encodeURIComponent(cleanUser)}`
-        : "/find",
+      href: cleanUser ? `/find/${encodeURIComponent(cleanUser)}` : "/find",
     },
   ];
 
   return (
     <>
-      <aside className="flex flex-col h-full w-full bg-[#0d0e17] border-r border-zinc-800/60 py-5 px-2 select-none">
+      <aside className="flex h-full w-full flex-col border-r border-zinc-800/60 bg-[#0d0e17] px-2 py-5 select-none">
         {/* Logo */}
         <Link
           href="/"
-          className="flex items-center gap-2.5 px-3 mb-7 group cursor-pointer transition-opacity hover:opacity-90"
+          className="group mb-7 flex cursor-pointer items-center gap-2.5 px-3 transition-opacity hover:opacity-90"
           onClick={onItemClick}
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-blue-600 shadow-lg shadow-indigo-500/30 font-bold text-white text-sm shrink-0 group-hover:scale-105 transition-transform">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-blue-600 text-sm font-bold text-white shadow-lg shadow-indigo-500/30 transition-transform group-hover:scale-105">
             S
           </div>
           <div className="flex flex-col">
-            <span className="text-[15px] font-bold text-white tracking-tight leading-none">
+            <span className="text-[15px] leading-none font-bold tracking-tight text-white">
               Slatex...
             </span>
           </div>
@@ -147,7 +140,7 @@ export function DashboardSidebar({
             return (
               <Link
                 key={id}
-                href={href as any}
+                href={href as Route}
                 onClick={(e) => {
                   if (isCompare && cleanUser) {
                     handleCompareClick(e);
@@ -155,24 +148,25 @@ export function DashboardSidebar({
                     onItemClick?.();
                   }
                 }}
-                className={`group w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 cursor-pointer ${isActive
-                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-700/25 ring-1 ring-indigo-400/30"
-                  : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60"
-                  }`}
+                className={`group flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 ${
+                  isActive
+                    ? "bg-indigo-600 text-white shadow-md ring-1 shadow-indigo-700/25 ring-indigo-400/30"
+                    : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100"
+                }`}
               >
                 <Icon
-                  className={`h-4 w-4 shrink-0 transition-colors ${isActive
-                    ? "text-white"
-                    : "text-zinc-500 group-hover:text-zinc-300"
-                    }`}
+                  className={`h-4 w-4 shrink-0 transition-colors ${
+                    isActive ? "text-white" : "text-zinc-500 group-hover:text-zinc-300"
+                  }`}
                 />
-                <span className="flex-1 text-left truncate">{label}</span>
+                <span className="flex-1 truncate text-left">{label}</span>
                 {badge && (
                   <span
-                    className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none ${isActive
-                      ? "bg-white/20 text-white"
-                      : "bg-indigo-500/20 border border-indigo-500/30 text-indigo-400"
-                      }`}
+                    className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] leading-none font-semibold ${
+                      isActive
+                        ? "bg-white/20 text-white"
+                        : "border border-indigo-500/30 bg-indigo-500/20 text-indigo-400"
+                    }`}
                   >
                     {badge}
                   </span>
@@ -185,18 +179,18 @@ export function DashboardSidebar({
         {/* Recently viewed */}
         {recentlyViewed.length > 0 && (
           <div className="mt-7">
-            <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+            <p className="mb-2 px-3 text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
               Recently viewed
             </p>
             <div className="flex flex-col gap-0.5">
               {recentlyViewed.map(({ label, href }) => (
                 <Link
                   key={label}
-                  href={href as any}
+                  href={href as Route}
                   onClick={onItemClick}
-                  className="px-3 py-1.5 text-xs text-zinc-400 hover:text-zinc-200 rounded-lg hover:bg-zinc-800/50 transition-all duration-150 truncate flex items-center gap-1.5 group"
+                  className="group flex items-center gap-1.5 truncate rounded-lg px-3 py-1.5 text-xs text-zinc-400 transition-all duration-150 hover:bg-zinc-800/50 hover:text-zinc-200"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-zinc-600 group-hover:bg-indigo-400 transition-colors shrink-0" />
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-600 transition-colors group-hover:bg-indigo-400" />
                   <span className="truncate">{label}</span>
                 </Link>
               ))}
@@ -205,11 +199,11 @@ export function DashboardSidebar({
         )}
 
         {/* Bottom Actions */}
-        <div className="mt-auto pt-6 px-1 flex flex-col gap-2">
+        <div className="mt-auto flex flex-col gap-2 px-1 pt-6">
           <Link
             href="/"
             onClick={onItemClick}
-            className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/40 border border-transparent hover:border-zinc-800 transition-all"
+            className="flex items-center gap-2 rounded-lg border border-transparent px-2.5 py-2 text-xs font-medium text-zinc-400 transition-all hover:border-zinc-800 hover:bg-zinc-800/40 hover:text-zinc-200"
           >
             <Search className="h-3.5 w-3.5 text-zinc-500" />
             <span>New Search</span>
@@ -219,8 +213,8 @@ export function DashboardSidebar({
 
       {/* Compare Second User Prompt Modal */}
       {showPromptModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="relative w-full max-w-md rounded-2xl border border-zinc-800 bg-[#0d0f17] p-6 shadow-2xl text-left ring-1 ring-white/10">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
+          <div className="relative w-full max-w-md rounded-2xl border border-zinc-800 bg-[#0d0f17] p-6 text-left shadow-2xl ring-1 ring-white/10">
             {/* Close Button */}
             <button
               type="button"
@@ -228,20 +222,18 @@ export function DashboardSidebar({
                 setShowPromptModal(false);
                 setInputError("");
               }}
-              className="absolute top-4 right-4 text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-800 transition-colors cursor-pointer"
+              className="absolute top-4 right-4 cursor-pointer rounded-lg p-1 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
             >
-              <X className="w-5 h-5" />
+              <X className="h-5 w-5" />
             </button>
 
             {/* Header */}
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
-                <GitCompare className="w-5 h-5" />
+            <div className="mb-4 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-500/20 bg-indigo-500/10 text-indigo-400">
+                <GitCompare className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white tracking-tight">
-                  Compare developer
-                </h3>
+                <h3 className="text-lg font-bold tracking-tight text-white">Compare developer</h3>
                 <p className="text-xs text-zinc-400">
                   Select a second developer to compare against @{cleanUser}
                 </p>
@@ -249,17 +241,17 @@ export function DashboardSidebar({
             </div>
 
             {/* Current Developer Chip */}
-            <div className="p-3 rounded-xl bg-[#121522] border border-zinc-800 flex items-center justify-between mb-4">
+            <div className="mb-4 flex items-center justify-between rounded-xl border border-zinc-800 bg-[#121522] p-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-full bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-xs font-bold">
+                <div className="flex h-7 w-7 items-center justify-center rounded-full border border-indigo-500/30 bg-indigo-600/20 text-xs font-bold text-indigo-400">
                   {cleanUser[0]?.toUpperCase() || "U"}
                 </div>
                 <div>
-                  <div className="text-xs text-zinc-500 font-medium">Developer 1</div>
+                  <div className="text-xs font-medium text-zinc-500">Developer 1</div>
                   <div className="text-sm font-semibold text-white">@{cleanUser}</div>
                 </div>
               </div>
-              <span className="text-[11px] text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-full border border-indigo-500/20">
+              <span className="rounded-full border border-indigo-500/20 bg-indigo-500/10 px-2 py-0.5 text-[11px] text-indigo-400">
                 Selected
               </span>
             </div>
@@ -267,7 +259,7 @@ export function DashboardSidebar({
             {/* Second Developer Form */}
             <form onSubmit={handleStartComparison} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
+                <label className="mb-2 block text-xs font-semibold tracking-wider text-zinc-400 uppercase">
                   Developer 2 (Username)
                 </label>
                 <div className="relative">
@@ -280,12 +272,10 @@ export function DashboardSidebar({
                       setInputError("");
                     }}
                     placeholder="e.g. Gautam"
-                    className="w-full rounded-xl border border-zinc-800 bg-[#121522] px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-indigo-500/60 focus:ring-1 focus:ring-indigo-500/50 transition-colors"
+                    className="w-full rounded-xl border border-zinc-800 bg-[#121522] px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 transition-colors outline-none focus:border-indigo-500/60 focus:ring-1 focus:ring-indigo-500/50"
                   />
                 </div>
-                {inputError && (
-                  <p className="mt-1.5 text-xs text-rose-400">{inputError}</p>
-                )}
+                {inputError && <p className="mt-1.5 text-xs text-rose-400">{inputError}</p>}
               </div>
 
               {/* Quick Presets */}
@@ -299,7 +289,7 @@ export function DashboardSidebar({
                       setSecondUser(p);
                       setInputError("");
                     }}
-                    className="px-2 py-0.5 rounded-md bg-zinc-800/70 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-colors cursor-pointer text-xs"
+                    className="cursor-pointer rounded-md bg-zinc-800/70 px-2 py-0.5 text-xs text-zinc-300 transition-colors hover:bg-zinc-700 hover:text-white"
                   >
                     {p}
                   </button>
@@ -314,17 +304,17 @@ export function DashboardSidebar({
                     setShowPromptModal(false);
                     setInputError("");
                   }}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+                  className="cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-semibold shadow-lg shadow-indigo-600/30 transition-all cursor-pointer"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-indigo-600/30 transition-all hover:from-indigo-500 hover:to-purple-500"
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Sparkles className="h-3.5 w-3.5" />
                   <span>Compare Now</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             </form>

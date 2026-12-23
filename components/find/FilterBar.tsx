@@ -32,7 +32,7 @@ export function FilterBar({
   };
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 py-3">
+    <div className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
       {/* Count */}
       <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
         <span className="font-medium" style={{ color: "var(--text-primary)" }}>

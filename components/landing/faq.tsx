@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown, HelpCircle } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 export function Faq() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
@@ -30,15 +30,15 @@ export function Faq() {
   ];
 
   return (
-    <section className="w-full max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-14">
-      <div className="text-left sm:text-center mb-6 sm:mb-10 space-y-1.5">
-        <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-indigo-400">
+    <section className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-14">
+      <div className="mb-6 space-y-1.5 text-left sm:mb-10 sm:text-center">
+        <span className="text-[11px] font-bold tracking-wider text-indigo-400 uppercase sm:text-xs">
           FAQ
         </span>
-        <h2 className="text-xl sm:text-3xl font-extrabold text-white tracking-tight">
+        <h2 className="text-xl font-extrabold tracking-tight text-white sm:text-3xl">
           Frequently asked questions
         </h2>
-        <p className="text-zinc-400 text-xs sm:text-sm">
+        <p className="text-xs text-zinc-400 sm:text-sm">
           Everything you need to know about Slatex data and performance.
         </p>
       </div>
@@ -58,20 +58,18 @@ export function Faq() {
               <button
                 type="button"
                 onClick={() => setOpenIdx(isOpen ? null : idx)}
-                className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer"
+                className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left sm:px-5"
               >
-                <span className="text-xs sm:text-sm font-semibold text-white">
-                  {faq.q}
-                </span>
+                <span className="text-xs font-semibold text-white sm:text-sm">{faq.q}</span>
                 <ChevronDown
-                  className={`w-4 h-4 text-zinc-400 shrink-0 transition-transform ${
+                  className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform ${
                     isOpen ? "rotate-180 text-indigo-400" : ""
                   }`}
                   suppressHydrationWarning
                 />
               </button>
               {isOpen && (
-                <div className="px-4 sm:px-5 pb-4 pt-1 text-xs text-zinc-300 leading-relaxed border-t border-zinc-800/40">
+                <div className="border-t border-zinc-800/40 px-4 pt-1 pb-4 text-xs leading-relaxed text-zinc-300 sm:px-5">
                   {faq.a}
                 </div>
               )}

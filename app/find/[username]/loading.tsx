@@ -35,20 +35,20 @@ function CardSkeleton() {
       {/* Reasons list */}
       <div className="flex flex-col gap-1.5 py-1">
         <div className="flex items-center gap-2">
-          <Skeleton className="h-1.5 w-1.5 rounded-full shrink-0" />
+          <Skeleton className="h-1.5 w-1.5 shrink-0 rounded-full" />
           <Skeleton className="h-3 w-11/12 rounded-[4px]" />
         </div>
         <div className="flex items-center gap-2">
-          <Skeleton className="h-1.5 w-1.5 rounded-full shrink-0" />
+          <Skeleton className="h-1.5 w-1.5 shrink-0 rounded-full" />
           <Skeleton className="h-3 w-4/5 rounded-[4px]" />
         </div>
       </div>
 
       {/* Footer meta info */}
-      <Skeleton className="h-2.5 w-32 rounded-[4px] mt-0.5" />
+      <Skeleton className="mt-0.5 h-2.5 w-32 rounded-[4px]" />
 
       {/* Actions */}
-      <div className="flex items-center gap-2 mt-1">
+      <div className="mt-1 flex items-center gap-2">
         <Skeleton className="h-9 flex-1 rounded-[8px]" />
         <Skeleton className="h-9 w-10 shrink-0 rounded-[8px]" />
       </div>
@@ -66,30 +66,30 @@ export default function Loading() {
       {/* Page header */}
       <div>
         <h1
-          className="text-[20px] font-semibold leading-tight"
+          className="text-[20px] leading-tight font-semibold"
           style={{ color: "var(--text-primary)" }}
         >
           Find projects to contribute to
         </h1>
         <p className="mt-1 text-[14px]" style={{ color: "var(--text-secondary)" }}>
-          Enter a GitHub username. We read the public profile and suggest open
-          source projects that fit.
+          Enter a GitHub username. We read the public profile and suggest open source projects that
+          fit.
         </p>
       </div>
 
       {/* Search form skeleton */}
-      <div className="flex flex-col sm:flex-row gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row">
         <Skeleton className="h-10 flex-1 rounded-[8px]" />
-        <Skeleton className="h-10 sm:w-28 rounded-[8px]" />
+        <Skeleton className="h-10 rounded-[8px] sm:w-28" />
       </div>
 
       {/* Profile row skeleton */}
       <div
-        className="flex items-center gap-3 py-4 border-b"
+        className="flex items-center gap-3 border-b py-4"
         style={{ borderColor: "var(--border)" }}
       >
-        <Skeleton className="h-10 w-10 rounded-full shrink-0" />
-        <div className="flex flex-col gap-1.5 flex-1 min-w-0">
+        <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <Skeleton className="h-4 w-32 rounded-[6px]" />
           <Skeleton className="h-3 w-72 max-w-full rounded-[4px]" />
         </div>
@@ -103,7 +103,7 @@ export default function Loading() {
       </div>
 
       {/* Filter bar skeleton */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <Skeleton className="h-4 w-28 rounded-[6px]" />
         <div className="flex items-center gap-2">
           <Skeleton className="h-9 w-32 rounded-[8px]" />
@@ -112,7 +112,7 @@ export default function Loading() {
       </div>
 
       {/* Cards grid */}
-      <div className="grid grid-cols-1 min-[860px]:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 min-[860px]:grid-cols-2">
         {Array.from({ length: 4 }).map((_, i) => (
           <CardSkeleton key={i} />
         ))}

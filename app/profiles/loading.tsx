@@ -4,14 +4,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
   return (
-    <main className="h-screen overflow-hidden bg-[#08090f] text-zinc-100 antialiased flex">
-      <div className="hidden md:flex w-52 shrink-0 flex-col h-full">
+    <main className="flex h-screen overflow-hidden bg-[#08090f] text-zinc-100 antialiased">
+      <div className="hidden h-full w-52 shrink-0 flex-col md:flex">
         <DashboardSidebar activeTab="overview" />
       </div>
 
       <section className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[#08090f]">
-        <div className="hero-glow" />
-        <div className="hero-grid pointer-events-none absolute inset-0 opacity-[0.06]" />
         <DashboardHeader activeTab="overview" />
 
         <div className="relative z-10 flex-1 overflow-y-auto">
@@ -87,14 +85,21 @@ export default function Loading() {
 
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               {[0, 1].map((panel) => (
-                <section key={panel} className="rounded-xl border border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
+                <section
+                  key={panel}
+                  className="rounded-xl border border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md"
+                >
                   <div className="mb-5 flex items-center justify-between">
                     <Skeleton className="h-4 w-32 rounded-md" />
                     <Skeleton className="h-5 w-24 rounded-full" />
                   </div>
                   <div className="flex h-32 items-end gap-2">
                     {[40, 68, 50, 86, 58, 74, 44, 92, 62, 78, 48, 66].map((height, item) => (
-                      <Skeleton key={item} className="flex-1 rounded-t-sm rounded-b-none" style={{ height: `${height}%` }} />
+                      <Skeleton
+                        key={item}
+                        className="flex-1 rounded-t-sm rounded-b-none"
+                        style={{ height: `${height}%` }}
+                      />
                     ))}
                   </div>
                 </section>

@@ -1,11 +1,6 @@
-// lib/cache.ts
 import { redis } from "./redis";
 
-export async function cached<T>(
-  key: string,
-  ttl: number,
-  loader: () => Promise<T>,
-): Promise<T> {
+export async function cached<T>(key: string, ttl: number, loader: () => Promise<T>): Promise<T> {
   if (redis) {
     try {
       const hit = await redis.get<{ v: T }>(key);

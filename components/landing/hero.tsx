@@ -1,8 +1,37 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, ArrowRight, Search } from "lucide-react";
+import { gsap, useGSAP } from "@/lib/gsap";
+
+const HEADLINE_LEAD = "Understand any developer in ";
+const HEADLINE_ACCENT = "one search.";
+
+function renderAnimatedWords(text: string, prefix: string, trailing?: React.ReactNode) {
+  const tokens = text.split(/(\s+)/);
+  return tokens.map((token, tIdx) => {
+    if (/^\s+$/.test(token)) {
+      return <React.Fragment key={`${prefix}-sp-${tIdx}`}> </React.Fragment>;
+    }
+    const isLast = tIdx === tokens.length - 1;
+    return (
+      <span key={`${prefix}-w-${tIdx}`} className="inline-block whitespace-nowrap">
+        {token.split("").map((char, cIdx) => (
+          <span
+            key={`${prefix}-${tIdx}-${cIdx}`}
+            data-hero-char
+            aria-hidden="true"
+            className="inline-block"
+          >
+            {char}
+          </span>
+        ))}
+        {isLast ? trailing : null}
+      </span>
+    );
+  });
+}
 
 interface HeroProps {
   searchInputRef?: React.RefObject<HTMLInputElement | null>;
@@ -11,7 +40,50 @@ interface HeroProps {
 export function Hero({ searchInputRef }: HeroProps) {
   const [query, setQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
   const router = useRouter();
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        gsap.set("[data-hero-caret]", { opacity: 0 });
+      });
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.set("[data-hero-caret]", { opacity: 1 });
+
+        const caretBlink = gsap.to("[data-hero-caret]", {
+          opacity: 0,
+          duration: 0.4,
+          repeat: -1,
+          yoyo: true,
+          ease: "steps(1)",
+        });
+
+        const tl = gsap.timeline();
+        tl.fromTo(
+          "[data-hero-char]",
+          { opacity: 0, y: 14, scale: 0.75 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.38,
+            stagger: 0.032,
+            ease: "back.out(1.8)",
+            clearProps: "transform",
+          },
+        )
+          .add(() => {
+            caretBlink.kill();
+          })
+          .set("[data-hero-caret]", { opacity: 0 });
+      });
+    },
+    { scope: sectionRef },
+  );
 
   const handleSearch = (searchVal: string) => {
     const term = searchVal.trim();
@@ -28,7 +100,7 @@ export function Hero({ searchInputRef }: HeroProps) {
 
       if (parts.length >= 2) {
         router.push(
-          `/repo?owner=${encodeURIComponent(parts[0])}&repo=${encodeURIComponent(parts[1])}`
+          `/repo?owner=${encodeURIComponent(parts[0])}&repo=${encodeURIComponent(parts[1])}`,
         );
         return;
       } else if (parts.length === 1) {
@@ -41,7 +113,7 @@ export function Hero({ searchInputRef }: HeroProps) {
       const [owner, repoName] = term.split("/").map((s) => s.trim());
       if (owner && repoName) {
         router.push(
-          `/repo?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repoName.replace(/\.git$/, ""))}`
+          `/repo?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repoName.replace(/\.git$/, ""))}`,
         );
         return;
       }
@@ -62,54 +134,67 @@ export function Hero({ searchInputRef }: HeroProps) {
   };
 
   return (
-    <section className="relative w-full max-w-4xl mx-auto pt-10 sm:pt-16 pb-12 sm:pb-16 flex flex-col items-center justify-center text-center px-4">
-      {/* Ambient background glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[500px] h-[250px] bg-indigo-600/10 rounded-full blur-[100px] pointer-events-none -z-10" />
-
+    <section
+      ref={sectionRef}
+      className="relative mx-auto flex w-full max-w-4xl flex-col items-center justify-center px-4 pt-8 pb-10 text-center sm:px-6 sm:pt-16 sm:pb-16"
+    >
       {/* Headline */}
-      <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white leading-tight">
-        Understand any developer in{" "}
-        <span className="text-indigo-400">one search.</span>
+      <h1
+        aria-label={`${HEADLINE_LEAD}${HEADLINE_ACCENT}`}
+        className="text-[28px] leading-[1.15] font-extrabold tracking-tight text-white sm:text-5xl md:text-6xl"
+      >
+        {renderAnimatedWords(HEADLINE_LEAD, "lead")}
+        <span className="text-indigo-400">
+          {renderAnimatedWords(
+            HEADLINE_ACCENT,
+            "acc",
+            <span
+              data-hero-caret
+              aria-hidden="true"
+              className="ml-0.5 inline-block h-[0.85em] w-[2px] translate-y-[0.08em] bg-indigo-400 align-baseline opacity-0"
+            />,
+          )}
+        </span>
       </h1>
 
       {/* Subtitle */}
-      <p className="text-zinc-400 text-sm sm:text-base md:text-lg max-w-xl mt-3 sm:mt-4 leading-relaxed font-normal">
-        Look up a GitHub profile or repository to see languages, activity, and
-        top projects. Compare two developers side by side.
+      <p className="mt-3 max-w-md text-[13px] leading-relaxed font-normal text-zinc-400 sm:mt-4 sm:max-w-xl sm:text-base md:text-lg">
+        Look up a GitHub profile or repository to see languages, activity, and top projects. Compare
+        two developers side by side.
       </p>
 
       {/* Search Box - Fast, mobile-first responsive */}
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-2xl mt-6 sm:mt-8 rounded-xl border border-zinc-700/80 bg-[#0e111c] p-1.5 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 transition-all shadow-lg"
+        className="mt-5 w-full max-w-2xl rounded-xl border border-zinc-700/80 bg-[#0e111c] p-1.5 shadow-lg transition-all focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 sm:mt-8"
       >
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          <div className="flex items-center flex-1 px-3 py-1">
-            <Search className="w-4 h-4 text-zinc-400 shrink-0 mr-2" suppressHydrationWarning />
+        <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
+          <div className="flex flex-1 items-center px-3 py-1.5 sm:py-1">
+            <Search className="mr-2 h-4 w-4 shrink-0 text-zinc-400" suppressHydrationWarning />
             <input
               ref={searchInputRef as React.RefObject<HTMLInputElement>}
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Enter GitHub username or repo (e.g. facebook/react)"
-              className="landing-search-input w-full bg-transparent py-1 text-sm sm:text-base text-white placeholder-zinc-500 outline-none font-medium"
+              placeholder="GitHub username or owner/repo"
+              className="landing-search-input w-full bg-transparent py-0.5 text-sm font-medium text-white placeholder-zinc-500 outline-none sm:py-1 sm:text-base"
               disabled={isLoading}
             />
           </div>
           <button
             type="submit"
             disabled={isLoading || !query.trim()}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 transition-all cursor-pointer shrink-0"
+            className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-indigo-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isLoading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" suppressHydrationWarning />
+                <Loader2 className="h-4 w-4 animate-spin" suppressHydrationWarning />
                 <span>Searching...</span>
               </>
             ) : (
               <>
                 <span>Analyze</span>
-                <ArrowRight className="w-4 h-4 hidden sm:inline-block" suppressHydrationWarning />
+                <ArrowRight className="hidden h-4 w-4 sm:inline-block" suppressHydrationWarning />
               </>
             )}
           </button>
@@ -117,26 +202,26 @@ export function Hero({ searchInputRef }: HeroProps) {
       </form>
 
       {/* Try Chips */}
-      <div className="flex flex-wrap items-center justify-center gap-2 mt-4 sm:mt-5 text-xs text-zinc-400">
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-zinc-400 sm:mt-5">
         <span className="font-medium text-zinc-500">Try:</span>
         <button
           type="button"
           onClick={() => handleChipClick("ritesh5585")}
-          className="px-2.5 py-1 rounded-md border border-zinc-800 bg-zinc-900/80 hover:bg-zinc-800 hover:text-white text-zinc-300 font-mono transition-colors cursor-pointer"
+          className="cursor-pointer rounded-md border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 font-mono text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
         >
           ritesh5585
         </button>
         <button
           type="button"
           onClick={() => handleChipClick("callmegautam")}
-          className="px-2.5 py-1 rounded-md border border-zinc-800 bg-zinc-900/80 hover:bg-zinc-800 hover:text-white text-zinc-300 font-mono transition-colors cursor-pointer"
+          className="cursor-pointer rounded-md border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 font-mono text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
         >
           callmegautam
         </button>
         <button
           type="button"
           onClick={() => handleChipClick("alex/what-happens-when")}
-          className="px-2.5 py-1 rounded-md border border-zinc-800 bg-zinc-900/80 hover:bg-zinc-800 hover:text-white text-zinc-300 font-mono transition-colors cursor-pointer"
+          className="cursor-pointer rounded-md border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 font-mono text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
         >
           alex/what-happens-when
         </button>

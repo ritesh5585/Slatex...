@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import {
   LayoutDashboard,
@@ -62,17 +61,17 @@ export function RepoSidebar({
   onSectionChange,
 }: RepoSidebarProps) {
   return (
-    <aside className="flex flex-col h-full w-full bg-[#0d0e17] border-r border-zinc-800/60 py-5 px-2 select-none overflow-y-auto">
+    <aside className="flex h-full w-full flex-col overflow-y-auto border-r border-zinc-800/60 bg-[#0d0e17] px-2 py-5 select-none">
       {/* Logo */}
       <Link
         href="/"
-        className="flex items-center gap-2.5 px-3 mb-7 group cursor-pointer transition-opacity hover:opacity-90"
+        className="group mb-7 flex cursor-pointer items-center gap-2.5 px-3 transition-opacity hover:opacity-90"
       >
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-blue-600 shadow-lg shadow-indigo-500/30 font-bold text-white text-sm shrink-0 group-hover:scale-105 transition-transform">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-blue-600 text-sm font-bold text-white shadow-lg shadow-indigo-500/30 transition-transform group-hover:scale-105">
           S
         </div>
         <div className="flex flex-col">
-          <span className="text-[15px] font-bold text-white tracking-tight leading-none">
+          <span className="text-[15px] leading-none font-bold tracking-tight text-white">
             Slatex...
           </span>
         </div>
@@ -87,18 +86,18 @@ export function RepoSidebar({
               key={id}
               type="button"
               onClick={() => onSectionChange?.(id)}
-              className={`group w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 cursor-pointer text-left ${isActive
-                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-700/25 ring-1 ring-indigo-400/30"
-                  : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60"
-                }`}
+              className={`group flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium transition-all duration-200 ${
+                isActive
+                  ? "bg-indigo-600 text-white shadow-md ring-1 shadow-indigo-700/25 ring-indigo-400/30"
+                  : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100"
+              }`}
             >
               <Icon
-                className={`h-4 w-4 shrink-0 transition-colors ${isActive
-                    ? "text-white"
-                    : "text-zinc-500 group-hover:text-zinc-300"
-                  }`}
+                className={`h-4 w-4 shrink-0 transition-colors ${
+                  isActive ? "text-white" : "text-zinc-500 group-hover:text-zinc-300"
+                }`}
               />
-              <span className="flex-1 text-left truncate">{label}</span>
+              <span className="flex-1 truncate text-left">{label}</span>
             </button>
           );
         })}
@@ -106,20 +105,16 @@ export function RepoSidebar({
 
       {/* About */}
       <div className="mt-7 px-2">
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+        <p className="mb-3 text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
           About
         </p>
-        {description && (
-          <p className="text-xs text-zinc-400 leading-relaxed mb-3">
-            {description}
-          </p>
-        )}
+        {description && <p className="mb-3 text-xs leading-relaxed text-zinc-400">{description}</p>}
         {homepage && (
           <a
             href={homepage}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300 mb-1.5 truncate"
+            className="mb-1.5 flex items-center gap-1.5 truncate text-xs text-indigo-400 hover:text-indigo-300"
           >
             <ExternalLink className="h-3 w-3 shrink-0" />
             <span className="truncate">{homepage.replace(/^https?:\/\//, "")}</span>
@@ -129,10 +124,12 @@ export function RepoSidebar({
           href={repoUrl}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300 mb-4 truncate"
+          className="mb-4 flex items-center gap-1.5 truncate text-xs text-indigo-400 hover:text-indigo-300"
         >
           <ExternalLink className="h-3 w-3 shrink-0" />
-          <span className="truncate">github.com/{owner}/{repoName}</span>
+          <span className="truncate">
+            github.com/{owner}/{repoName}
+          </span>
         </a>
 
         <div className="space-y-2.5 text-xs">
@@ -141,7 +138,7 @@ export function RepoSidebar({
               <span className="flex items-center gap-1.5 text-zinc-500">
                 <Scale className="h-3 w-3" /> License
               </span>
-              <span className="text-zinc-300 font-medium">{license}</span>
+              <span className="font-medium text-zinc-300">{license}</span>
             </div>
           )}
           {createdAt && (
@@ -149,7 +146,7 @@ export function RepoSidebar({
               <span className="flex items-center gap-1.5 text-zinc-500">
                 <Calendar className="h-3 w-3" /> Created
               </span>
-              <span className="text-zinc-300 font-medium">{formatDate(createdAt)}</span>
+              <span className="font-medium text-zinc-300">{formatDate(createdAt)}</span>
             </div>
           )}
           {pushedAt && (
@@ -157,7 +154,7 @@ export function RepoSidebar({
               <span className="flex items-center gap-1.5 text-zinc-500">
                 <Activity className="h-3 w-3" /> Last pushed
               </span>
-              <span className="text-zinc-300 font-medium">{formatDate(pushedAt)}</span>
+              <span className="font-medium text-zinc-300">{formatDate(pushedAt)}</span>
             </div>
           )}
           {defaultBranch && (
@@ -165,19 +162,21 @@ export function RepoSidebar({
               <span className="flex items-center gap-1.5 text-zinc-500">
                 <GitBranch className="h-3 w-3" /> Default branch
               </span>
-              <span className="text-zinc-300 font-medium font-mono text-[10px]">{defaultBranch}</span>
+              <span className="font-mono text-[10px] font-medium text-zinc-300">
+                {defaultBranch}
+              </span>
             </div>
           )}
         </div>
       </div>
 
       {/* Bottom share */}
-      <div className="mt-auto pt-6 px-1 flex flex-col gap-2">
+      <div className="mt-auto flex flex-col gap-2 px-1 pt-6">
         <a
           href={repoUrl}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/40 border border-transparent hover:border-zinc-800 transition-all"
+          className="flex items-center gap-2 rounded-lg border border-transparent px-2.5 py-2 text-xs font-medium text-zinc-400 transition-all hover:border-zinc-800 hover:bg-zinc-800/40 hover:text-zinc-200"
         >
           <Share2 className="h-3.5 w-3.5 text-zinc-500" />
           <span>View on GitHub</span>

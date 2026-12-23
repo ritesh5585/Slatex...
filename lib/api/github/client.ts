@@ -20,9 +20,7 @@ export async function githubGraphQL<T>(
   const token = process.env.GITHUB_TOKEN;
 
   if (!token) {
-    throw new AuthError(
-      "GITHUB_TOKEN missing — please set it in your environment variables",
-    );
+    throw new AuthError("GITHUB_TOKEN missing — please set it in your environment variables");
   }
 
   let res: Response;
@@ -45,25 +43,19 @@ export async function githubGraphQL<T>(
     if (remaining === "0") throw new RateLimitError();
     throw new GitHubGraphQLError("Access forbidden", 403);
   }
-  if (!res.ok)
-    throw new GitHubGraphQLError(`GraphQL HTTP ${res.status}`, res.status);
+  if (!res.ok) throw new GitHubGraphQLError(`GraphQL HTTP ${res.status}`, res.status);
 
   const json: GraphQLResponse<T> = await res.json();
 
   if (json.errors?.length) {
     const notFound = json.errors.some((e) => e.type === "NOT_FOUND");
     if (notFound) throw new NotFoundError("Requested resource");
-    throw new GitHubGraphQLError(
-      json.errors.map((e) => e.message).join(", "),
-      400,
-    );
+    throw new GitHubGraphQLError(json.errors.map((e) => e.message).join(", "), 400);
   }
 
-  if (!json.data)
-    throw new GitHubGraphQLError("Empty response from GitHub", 500);
+  if (!json.data) throw new GitHubGraphQLError("Empty response from GitHub", 500);
 
-  const rl = (json.data as { rateLimit?: { cost: number; remaining: number } })
-    .rateLimit;
+  const rl = (json.data as { rateLimit?: { cost: number; remaining: number } }).rateLimit;
   if (rl) {
     console.log(
       JSON.stringify({

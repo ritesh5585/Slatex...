@@ -46,4 +46,4 @@ export const GET_USER_COMMIT_CONTRIBUTIONS_QUERY = `
       }
     }
   }
-`;
+`;

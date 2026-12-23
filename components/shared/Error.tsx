@@ -13,20 +13,18 @@ function ErrorPage({
   description: React.ReactNode;
 }) {
   return (
-    <main className="min-h-screen bg-[#08090f] text-zinc-100 flex items-center justify-center p-4">
-      <Card className="max-w-md w-full p-8 text-center border-zinc-800 bg-zinc-900/60 backdrop-blur-xl space-y-4">
+    <main className="flex min-h-screen items-center justify-center bg-[#08090f] p-4 text-zinc-100">
+      <Card className="w-full max-w-md space-y-4 border-zinc-800 bg-zinc-900/60 p-8 text-center backdrop-blur-xl">
         <div
           className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl ring-1 ${iconClass}`}
         >
           <Icon className="h-7 w-7" />
         </div>
         <div className="space-y-1">
-          <h1 className="text-xl font-bold tracking-tight text-white">
-            {title}
-          </h1>
+          <h1 className="text-xl font-bold tracking-tight text-white">{title}</h1>
           <p className="text-sm text-zinc-400">{description}</p>
         </div>
-        <div className="pt-2 flex justify-center">
+        <div className="flex justify-center pt-2">
           <BackButton />
         </div>
       </Card>

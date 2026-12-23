@@ -4,8 +4,8 @@ import React from "react";
 
 export function Footer() {
   return (
-    <footer className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 border-t border-zinc-900/80">
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-zinc-500 font-normal">
+    <footer className="mx-auto w-full max-w-7xl border-t border-zinc-900/80 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <div className="flex flex-col items-center justify-between gap-4 text-xs font-normal text-zinc-500 sm:flex-row sm:text-sm">
         <div>© 2026 Slatex...</div>
         <div>Not affiliated with GitHub</div>
       </div>

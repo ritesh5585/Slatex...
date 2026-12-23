@@ -50,12 +50,12 @@ export default function Home() {
   };
 
   return (
-    <main className="relative min-h-screen bg-[#08090f] text-zinc-100 flex flex-col justify-between overflow-x-hidden selection:bg-indigo-500/30 selection:text-indigo-200 pt-14">
+    <main className="relative flex min-h-screen flex-col justify-between overflow-x-hidden bg-[#08090f] pt-14 text-zinc-100 selection:bg-indigo-500/30 selection:text-indigo-200">
       {/* Fixed top navbar with Get started button */}
       <Navbar onGetStarted={handleFocusSearch} />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col items-center w-full">
+      <div className="flex w-full flex-1 flex-col items-center">
         {/* Search Hero */}
         <Hero searchInputRef={searchInputRef} />
 
@@ -89,18 +89,9 @@ export default function Home() {
       <Footer />
 
       {/* Feature Modals */}
-      <CompareModal
-        isOpen={isCompareOpen}
-        onClose={() => setIsCompareOpen(false)}
-      />
-      <OpenSourceModal
-        isOpen={isOpenSourceOpen}
-        onClose={() => setIsOpenSourceOpen(false)}
-      />
-      <ResumeModal
-        isOpen={isResumeOpen}
-        onClose={() => setIsResumeOpen(false)}
-      />
+      <CompareModal isOpen={isCompareOpen} onClose={() => setIsCompareOpen(false)} />
+      <OpenSourceModal isOpen={isOpenSourceOpen} onClose={() => setIsOpenSourceOpen(false)} />
+      <ResumeModal isOpen={isResumeOpen} onClose={() => setIsResumeOpen(false)} />
       <ProfilePromptModal
         isOpen={isProfilePromptOpen}
         onClose={() => setIsProfilePromptOpen(false)}
