@@ -33,7 +33,7 @@ export function Tooltip({ content, children, side = "top", className }: TooltipP
         <div
           role="tooltip"
           className={cn(
-            "animate-in fade-in-0 zoom-in-95 pointer-events-none absolute z-50 rounded-lg border border-zinc-700/80 bg-zinc-900/95 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-zinc-200 shadow-xl backdrop-blur-md duration-150",
+            "pointer-events-none absolute z-50 rounded-lg border border-zinc-700/80 bg-zinc-900/95 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-zinc-200 shadow-xl backdrop-blur-md",
             positionClasses[side],
             className,
           )}

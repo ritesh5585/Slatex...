@@ -213,7 +213,7 @@ export function DashboardSidebar({
 
       {/* Compare Second User Prompt Modal */}
       {showPromptModal && (
-        <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
           <div className="relative w-full max-w-md rounded-2xl border border-zinc-800 bg-[#0d0f17] p-6 text-left shadow-2xl ring-1 ring-white/10">
             {/* Close Button */}
             <button

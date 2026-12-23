@@ -8,6 +8,31 @@ import { gsap, useGSAP } from "@/lib/gsap";
 const HEADLINE_LEAD = "Understand any developer in ";
 const HEADLINE_ACCENT = "one search.";
 
+function renderAnimatedWords(text: string, prefix: string, trailing?: React.ReactNode) {
+  const tokens = text.split(/(\s+)/);
+  return tokens.map((token, tIdx) => {
+    if (/^\s+$/.test(token)) {
+      return <React.Fragment key={`${prefix}-sp-${tIdx}`}> </React.Fragment>;
+    }
+    const isLast = tIdx === tokens.length - 1;
+    return (
+      <span key={`${prefix}-w-${tIdx}`} className="inline-block whitespace-nowrap">
+        {token.split("").map((char, cIdx) => (
+          <span
+            key={`${prefix}-${tIdx}-${cIdx}`}
+            data-hero-char
+            aria-hidden="true"
+            className="inline-block"
+          >
+            {char}
+          </span>
+        ))}
+        {isLast ? trailing : null}
+      </span>
+    );
+  });
+}
+
 interface HeroProps {
   searchInputRef?: React.RefObject<HTMLInputElement | null>;
 }
@@ -27,8 +52,6 @@ export function Hero({ searchInputRef }: HeroProps) {
       });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.set("[data-hero-char]", { opacity: 0 });
-        gsap.set("[data-hero-rest]", { opacity: 0, y: 16 });
         gsap.set("[data-hero-caret]", { opacity: 1 });
 
         const caretBlink = gsap.to("[data-hero-caret]", {
@@ -40,28 +63,23 @@ export function Hero({ searchInputRef }: HeroProps) {
         });
 
         const tl = gsap.timeline();
-        tl.to("[data-hero-char]", {
-          opacity: 1,
-          duration: 0.01,
-          stagger: 0.03,
-          ease: "none",
-        })
+        tl.fromTo(
+          "[data-hero-char]",
+          { opacity: 0, y: 14, scale: 0.75 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.38,
+            stagger: 0.032,
+            ease: "back.out(1.8)",
+            clearProps: "transform",
+          },
+        )
           .add(() => {
             caretBlink.kill();
           })
-          .to("[data-hero-caret]", { opacity: 0, duration: 0.2, ease: "power2.out" })
-          .to(
-            "[data-hero-rest]",
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.55,
-              stagger: 0.08,
-              ease: "power2.out",
-              clearProps: "transform",
-            },
-            "<",
-          );
+          .set("[data-hero-caret]", { opacity: 0 });
       });
     },
     { scope: sectionRef },
@@ -118,60 +136,48 @@ export function Hero({ searchInputRef }: HeroProps) {
   return (
     <section
       ref={sectionRef}
-      className="relative mx-auto flex w-full max-w-4xl flex-col items-center justify-center px-4 pt-10 pb-12 text-center sm:pt-16 sm:pb-16"
+      className="relative mx-auto flex w-full max-w-4xl flex-col items-center justify-center px-4 pt-8 pb-10 text-center sm:px-6 sm:pt-16 sm:pb-16"
     >
-      {/* Ambient background glow */}
-      <div className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[250px] w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-600/10 blur-[100px] sm:w-[500px]" />
-
       {/* Headline */}
       <h1
         aria-label={`${HEADLINE_LEAD}${HEADLINE_ACCENT}`}
-        className="text-3xl leading-tight font-extrabold tracking-tight text-white sm:text-5xl md:text-6xl"
+        className="text-[28px] leading-[1.15] font-extrabold tracking-tight text-white sm:text-5xl md:text-6xl"
       >
-        {HEADLINE_LEAD.split("").map((char, idx) => (
-          <span key={`lead-${idx}`} data-hero-char aria-hidden="true">
-            {char}
-          </span>
-        ))}
+        {renderAnimatedWords(HEADLINE_LEAD, "lead")}
         <span className="text-indigo-400">
-          {HEADLINE_ACCENT.split("").map((char, idx) => (
-            <span key={`acc-${idx}`} data-hero-char aria-hidden="true">
-              {char}
-            </span>
-          ))}
+          {renderAnimatedWords(
+            HEADLINE_ACCENT,
+            "acc",
+            <span
+              data-hero-caret
+              aria-hidden="true"
+              className="ml-0.5 inline-block h-[0.85em] w-[2px] translate-y-[0.08em] bg-indigo-400 align-baseline opacity-0"
+            />,
+          )}
         </span>
-        <span
-          data-hero-caret
-          aria-hidden="true"
-          className="ml-0.5 inline-block h-[0.85em] w-[2px] translate-y-[0.08em] bg-indigo-400 align-baseline opacity-0"
-        />
       </h1>
 
       {/* Subtitle */}
-      <p
-        data-hero-rest
-        className="mt-3 max-w-xl text-sm leading-relaxed font-normal text-zinc-400 sm:mt-4 sm:text-base md:text-lg"
-      >
+      <p className="mt-3 max-w-md text-[13px] leading-relaxed font-normal text-zinc-400 sm:mt-4 sm:max-w-xl sm:text-base md:text-lg">
         Look up a GitHub profile or repository to see languages, activity, and top projects. Compare
         two developers side by side.
       </p>
 
       {/* Search Box - Fast, mobile-first responsive */}
       <form
-        data-hero-rest
         onSubmit={handleSubmit}
-        className="mt-6 w-full max-w-2xl rounded-xl border border-zinc-700/80 bg-[#0e111c] p-1.5 shadow-lg transition-all focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 sm:mt-8"
+        className="mt-5 w-full max-w-2xl rounded-xl border border-zinc-700/80 bg-[#0e111c] p-1.5 shadow-lg transition-all focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 sm:mt-8"
       >
         <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
-          <div className="flex flex-1 items-center px-3 py-1">
+          <div className="flex flex-1 items-center px-3 py-1.5 sm:py-1">
             <Search className="mr-2 h-4 w-4 shrink-0 text-zinc-400" suppressHydrationWarning />
             <input
               ref={searchInputRef as React.RefObject<HTMLInputElement>}
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Enter GitHub username or repo (e.g. facebook/react)"
-              className="landing-search-input w-full bg-transparent py-1 text-sm font-medium text-white placeholder-zinc-500 outline-none sm:text-base"
+              placeholder="GitHub username or owner/repo"
+              className="landing-search-input w-full bg-transparent py-0.5 text-sm font-medium text-white placeholder-zinc-500 outline-none sm:py-1 sm:text-base"
               disabled={isLoading}
             />
           </div>
@@ -196,10 +202,7 @@ export function Hero({ searchInputRef }: HeroProps) {
       </form>
 
       {/* Try Chips */}
-      <div
-        data-hero-rest
-        className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-zinc-400 sm:mt-5"
-      >
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-zinc-400 sm:mt-5">
         <span className="font-medium text-zinc-500">Try:</span>
         <button
           type="button"

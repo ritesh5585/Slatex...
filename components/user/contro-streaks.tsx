@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-import { motion } from "framer-motion";
 import { Flame } from "lucide-react";
 import { Card } from "@/components/ui/card";
 
@@ -166,65 +165,37 @@ export function ContributionStreaks({ contributions, totalContributions }: Props
   const totalRange = `${fmtMonthYear(stats.firstDate)} – Present`;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className="w-full"
-    >
+    <div className="w-full">
       <Card className="overflow-hidden border-zinc-800/80 bg-zinc-900/50 backdrop-blur-md">
         <div className="grid grid-cols-1 divide-y divide-zinc-800/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {/* ── Total Contributions ── */}
-          <Stat value={total} label="Total Contributions" sub={totalRange} delay={0.05} />
+          <Stat value={total} label="Total Contributions" sub={totalRange} />
 
           {/* ── Current Streak (featured) ── */}
-          <CurrentStreakStat value={stats.current} range={currentRange} delay={0.15} />
+          <CurrentStreakStat value={stats.current} range={currentRange} />
 
           {/* ── Longest Streak ── */}
-          <Stat value={stats.longest} label="Longest Streak" sub={longestRange} delay={0.25} />
+          <Stat value={stats.longest} label="Longest Streak" sub={longestRange} />
         </div>
       </Card>
-    </motion.div>
+    </div>
   );
 }
 
 // ─── Simple stat cell ───
-function Stat({
-  value,
-  label,
-  sub,
-  delay,
-}: {
-  value: number;
-  label: string;
-  sub: string;
-  delay: number;
-}) {
+function Stat({ value, label, sub }: { value: number; label: string; sub: string }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay, ease: [0.16, 1, 0.3, 1] }}
-      className="flex flex-col items-center justify-center gap-1.5 px-6 py-6 sm:py-8"
-    >
+    <div className="flex flex-col items-center justify-center gap-1.5 px-6 py-6 sm:py-8">
       <div className="text-3xl leading-none font-bold text-white tabular-nums sm:text-4xl">
         {value.toLocaleString()}
       </div>
       <div className="text-[13px] font-medium text-zinc-400 sm:text-sm">{label}</div>
       <div className="text-[11px] text-zinc-600 tabular-nums sm:text-xs">{sub}</div>
-    </motion.div>
+    </div>
   );
 }
 
-function CurrentStreakStat({
-  value,
-  range,
-  delay,
-}: {
-  value: number;
-  range: string;
-  delay: number;
-}) {
+function CurrentStreakStat({ value, range }: { value: number; range: string }) {
   const RING_SIZE = 92;
   const STROKE = 4;
   const RADIUS = (RING_SIZE - STROKE) / 2;
@@ -234,12 +205,7 @@ function CurrentStreakStat({
   const dashOffset = CIRCUMFERENCE * (1 - progress);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay, ease: [0.16, 1, 0.3, 1] }}
-      className="relative flex flex-col items-center justify-center gap-2 px-6 py-6 sm:py-8"
-    >
+    <div className="relative flex flex-col items-center justify-center gap-2 px-6 py-6 sm:py-8">
       {/* Ring + flame + number */}
       <div
         className="relative flex items-center justify-center"
@@ -267,7 +233,7 @@ function CurrentStreakStat({
             strokeWidth={STROKE}
           />
           {/* Progress */}
-          <motion.circle
+          <circle
             cx={RING_SIZE / 2}
             cy={RING_SIZE / 2}
             r={RADIUS}
@@ -276,13 +242,7 @@ function CurrentStreakStat({
             strokeWidth={STROKE}
             strokeLinecap="round"
             strokeDasharray={CIRCUMFERENCE}
-            initial={{ strokeDashoffset: CIRCUMFERENCE }}
-            animate={{ strokeDashoffset: dashOffset }}
-            transition={{
-              duration: 1.1,
-              delay: delay + 0.2,
-              ease: [0.16, 1, 0.3, 1],
-            }}
+            strokeDashoffset={dashOffset}
             style={{
               filter: "drop-shadow(0 0 6px rgba(16,185,129,0.5))",
             }}
@@ -302,6 +262,6 @@ function CurrentStreakStat({
 
       {/* Date range */}
       <div className="text-[11px] text-zinc-500 tabular-nums sm:text-xs">{range}</div>
-    </motion.div>
+    </div>
   );
 }

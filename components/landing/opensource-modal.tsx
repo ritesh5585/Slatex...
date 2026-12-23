@@ -27,7 +27,7 @@ export function OpenSourceModal({ isOpen, onClose }: OpenSourceModalProps) {
   };
 
   return (
-    <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-md duration-150 sm:p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-md sm:p-4">
       <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-zinc-800 bg-[#0d0f17] p-4 text-left shadow-2xl sm:p-6">
         {/* Collision-free flex header */}
         <div className="flex items-start justify-between gap-3 border-b border-zinc-800/80 pb-3">

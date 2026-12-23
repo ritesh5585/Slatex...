@@ -1,12 +1,8 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { RepoSidebar } from "./repo-sidebar";
 import { RepoPageHeader } from "./repo-page-header";
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface RepoLayoutProps {
   owner: string;
@@ -93,26 +89,6 @@ export function RepoLayout({
 
     return () => observers.forEach((o) => o.disconnect());
   }, [sections]);
-
-  // GSAP Entrance Animation
-  useEffect(() => {
-    if (!scrollRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".repo-card-anim",
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.6,
-          stagger: 0.07,
-          ease: "power3.out",
-          delay: 0.1,
-        },
-      );
-    }, scrollRef);
-    return () => ctx.revert();
-  }, []);
 
   return (
     <main className="flex h-screen overflow-hidden bg-[#08090f] text-zinc-100 antialiased">

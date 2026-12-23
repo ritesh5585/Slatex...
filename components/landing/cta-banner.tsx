@@ -1,22 +1,15 @@
 "use client";
 
-import React, { useRef } from "react";
-import { useReveal } from "@/lib/gsap";
+import React from "react";
 
 interface CtaBannerProps {
   onAnalyzeProfile: () => void;
 }
 
 export function CtaBanner({ onAnalyzeProfile }: CtaBannerProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-  useReveal(sectionRef);
-
   return (
-    <section ref={sectionRef} className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
-      <div
-        data-reveal
-        className="flex w-full flex-col items-center justify-center rounded-2xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-4 py-8 text-center shadow-lg sm:px-8 sm:py-10"
-      >
+    <section className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+      <div className="flex w-full flex-col items-center justify-center rounded-2xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-4 py-8 text-center shadow-lg sm:px-8 sm:py-10">
         <h3 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl md:text-3xl">
           Analyze your own GitHub profile
         </h3>

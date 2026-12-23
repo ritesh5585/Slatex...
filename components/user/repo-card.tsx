@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { Star, GitFork, ExternalLink } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -15,23 +14,12 @@ interface RepoCardProps {
   index: number;
 }
 
-export function RepoCard({ repo, index }: RepoCardProps) {
+export function RepoCard({ repo }: RepoCardProps) {
   const languageColor = getLanguageColor(repo.language);
   const displayTopics = repo.topics?.slice(0, 3) || [];
 
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{
-        duration: 0.35,
-        delay: Math.min(index * 0.05, 0.4),
-        ease: [0.16, 1, 0.3, 1],
-      }}
-      className="h-full"
-    >
+    <div className="h-full">
       <Link
         href={`/repo?owner=${repo.owner.login}&repo=${repo.name}`}
         className="group block h-full select-none"
@@ -107,6 +95,6 @@ export function RepoCard({ repo, index }: RepoCardProps) {
           </div>
         </Card>
       </Link>
-    </motion.div>
+    </div>
   );
 }

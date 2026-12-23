@@ -113,13 +113,7 @@ export function Showcase({ onSelectUser }: ShowcaseProps) {
       const mm = gsap.matchMedia();
 
       mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
-        const panels = gsap.utils.toArray<HTMLElement>("[data-showcase-panel]");
         const indicator = sectionRef.current?.querySelector<HTMLElement>("[data-tab-indicator]");
-        if (panels.length < 3) return;
-
-        const [pProfile, pCompare, pRepo] = panels;
-        gsap.set(pProfile, { opacity: 1, y: 0, pointerEvents: "auto" });
-        gsap.set([pCompare, pRepo], { opacity: 0, y: 16, pointerEvents: "none" });
         if (indicator) gsap.set(indicator, { xPercent: 0 });
 
         const tl = gsap.timeline({
@@ -140,27 +134,7 @@ export function Showcase({ onSelectUser }: ShowcaseProps) {
 
         stRef.current = tl.scrollTrigger ?? null;
 
-        tl.to(
-          pProfile,
-          { opacity: 0, y: -16, pointerEvents: "none", duration: 0.4, ease: "power2.out" },
-          0.15,
-        )
-          .to(
-            pCompare,
-            { opacity: 1, y: 0, pointerEvents: "auto", duration: 0.4, ease: "power2.out" },
-            0.25,
-          )
-          .to(indicator ?? {}, { xPercent: 100, duration: 0.4, ease: "power2.out" }, 0.25)
-          .to(
-            pCompare,
-            { opacity: 0, y: -16, pointerEvents: "none", duration: 0.4, ease: "power2.out" },
-            0.65,
-          )
-          .to(
-            pRepo,
-            { opacity: 1, y: 0, pointerEvents: "auto", duration: 0.4, ease: "power2.out" },
-            0.75,
-          )
+        tl.to(indicator ?? {}, { xPercent: 100, duration: 0.4, ease: "power2.out" }, 0.25)
           .to(indicator ?? {}, { xPercent: 200, duration: 0.4, ease: "power2.out" }, 0.75)
           .to({}, { duration: 0.25 });
 
@@ -293,13 +267,11 @@ export function Showcase({ onSelectUser }: ShowcaseProps) {
             </button>
           </div>
         ) : (
-          <div className="md:grid md:grid-cols-1">
+          <div>
             {/* TAB 1: Profile Analytics */}
             <div
               data-showcase-panel="profile"
-              className={`space-y-4 sm:space-y-6 md:col-start-1 md:row-start-1 ${
-                activeTab === "profile" ? "block" : "hidden md:block"
-              }`}
+              className={`space-y-4 sm:space-y-6 ${activeTab === "profile" ? "block" : "hidden"}`}
             >
               <div className="flex flex-col justify-between gap-3 border-b border-zinc-800/80 pb-4 sm:flex-row sm:items-center">
                 <div className="flex items-center gap-3">
@@ -416,9 +388,7 @@ export function Showcase({ onSelectUser }: ShowcaseProps) {
             {/* TAB 2: Versus Compare */}
             <div
               data-showcase-panel="compare"
-              className={`space-y-4 md:col-start-1 md:row-start-1 ${
-                activeTab === "compare" ? "block" : "hidden md:block"
-              }`}
+              className={`space-y-4 ${activeTab === "compare" ? "block" : "hidden"}`}
             >
               <div className="flex flex-col justify-between gap-3 border-b border-zinc-800/80 pb-4 sm:flex-row sm:items-center">
                 <div>
@@ -515,9 +485,7 @@ export function Showcase({ onSelectUser }: ShowcaseProps) {
             {/* TAB 3: Repo Deep Dive */}
             <div
               data-showcase-panel="repo"
-              className={`space-y-4 md:col-start-1 md:row-start-1 ${
-                activeTab === "repo" ? "block" : "hidden md:block"
-              }`}
+              className={`space-y-4 ${activeTab === "repo" ? "block" : "hidden"}`}
             >
               <div className="flex flex-col justify-between gap-3 border-b border-zinc-800/80 pb-4 sm:flex-row sm:items-center">
                 <div className="flex items-center gap-3">
