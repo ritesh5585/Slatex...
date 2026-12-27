@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { AlertCircle, UserX } from "lucide-react";
+import { recordLookup } from "@/lib/db/queries/lookups";
 import { Card } from "@/components/ui/card";
 import { RepoLayout as RepoPageClient } from "@/components/repo/repo-layout";
 import { CommitActivity } from "@/components/repo/commit-activity";
@@ -95,6 +97,8 @@ export default async function RepoPage({ searchParams }: Props) {
       />
     );
   }
+
+  after(() => recordLookup("repo", `${owner}/${name}`));
 
   const [bundle, commits, contributors, activity] = data;
   const { repo, languageEdges, readme } = bundle;

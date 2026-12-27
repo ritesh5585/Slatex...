@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { UserX, AlertCircle, RefreshCw, MapPin, Calendar } from "lucide-react";
+import { recordLookup } from "@/lib/db/queries/lookups";
 import { type GitHubRepo } from "@/components/user/repo-card";
 import { Card } from "@/components/ui/card";
 import { ContributionStreaks } from "@/components/user/contro-streaks";
@@ -89,6 +91,8 @@ export default async function ResultPage({ searchParams }: Props) {
       />
     );
   }
+
+  after(() => recordLookup("user", user.login));
 
   // ── Data preparation ───────────────────────────────────────────────────────
   const repos: GitHubRepo[] = userRepos.map((repo) => ({
