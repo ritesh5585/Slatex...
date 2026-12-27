@@ -15,6 +15,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { RepoSidebar } from "./repo-sidebar";
+import { OpenInEditorButton } from "@/components/shared/open-in-editor-button";
 
 interface RepoPageHeaderProps {
   owner: string;
@@ -114,14 +115,15 @@ export function RepoPageHeader({
         </form>
 
         {/* Right side */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
+          {defaultBranch && <OpenInEditorButton owner={owner} repo={repoName} />}
           <a
             href={repoUrl}
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-white shadow-md shadow-indigo-700/20 transition-all hover:bg-indigo-500 active:scale-95 sm:px-3"
           >
-            <ExternalLink className="h-3 w-3" />
+            <ExternalLink className="h-3 w-3 shrink-0" />
             <span className="hidden sm:inline">View on GitHub</span>
             <span className="sm:hidden">GitHub</span>
           </a>
