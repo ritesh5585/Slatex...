@@ -17,6 +17,7 @@ Try `ritesh5585`, `vercel/next.js`, or just paste a full GitHub URL.
 - Commits view: the repositories a user has actively pushed to, with a live filter
 - Compare two developers side by side (followers, contributions, top repos, languages, monthly activity). Both profiles come back in a single GraphQL query, and the comparison page has a shareable URL
 - README rendered directly in the page so you don't have to tab over
+- Open any repo in the browser editor (`github.dev`) with one click
 - Redis caching and per-IP rate limiting, so repeat visits are fast and one visitor can't use up the shared GitHub quota (see below)
 
 It also tries not to fall over when data is incomplete, which happens more than you'd think: empty repos have no languages, some users have no public repos, and commit stats can be missing or still loading. There's an explicit fallback or empty state for most of that instead of a blank screen or a stack trace. Route-level `loading.tsx` skeletons cover the loading side.
