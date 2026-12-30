@@ -25,3 +25,7 @@ jobs:
         env:
           GITHUB_TOKEN: dummy
           DATABASE_URL: postgres://dummy:dummy@localhost:5432/dummy
+          BETTER_AUTH_SECRET: dummy_secret_at_least_32_characters_long
+          BETTER_AUTH_URL: http://localhost:3000
+          GITHUB_CLIENT_ID: dummy_client_id
+          GITHUB_CLIENT_SECRET: dummy_client_secret
