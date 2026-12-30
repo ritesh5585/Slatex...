@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { AuthButton } from "@/components/shared/auth-button";
 
 interface NavbarProps {
   onGetStarted?: () => void;
@@ -19,22 +20,25 @@ export function Navbar({ onGetStarted }: NavbarProps) {
           Slatex
         </Link>
 
-        {onGetStarted ? (
-          <button
-            type="button"
-            onClick={onGetStarted}
-            className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white shadow-sm shadow-indigo-600/30 transition-all hover:bg-indigo-500 active:scale-95 sm:text-sm"
-          >
-            Get started
-          </button>
-        ) : (
-          <Link
-            href="/"
-            className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white shadow-sm shadow-indigo-600/30 transition-all hover:bg-indigo-500 active:scale-95 sm:text-sm"
-          >
-            Get started
-          </Link>
-        )}
+        <div className="flex items-center gap-2">
+          <AuthButton />
+          {onGetStarted ? (
+            <button
+              type="button"
+              onClick={onGetStarted}
+              className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white shadow-sm shadow-indigo-600/30 transition-all hover:bg-indigo-500 active:scale-95 sm:text-sm"
+            >
+              Get started
+            </button>
+          ) : (
+            <Link
+              href="/"
+              className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white shadow-sm shadow-indigo-600/30 transition-all hover:bg-indigo-500 active:scale-95 sm:text-sm"
+            >
+              Get started
+            </Link>
+          )}
+        </div>
       </div>
     </header>
   );
