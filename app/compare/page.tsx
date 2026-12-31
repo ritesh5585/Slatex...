@@ -20,6 +20,8 @@ import {
   ComparedUser,
   GitHubGraphQLError,
   ClientRateLimitError,
+  RateLimitError,
+  formatRateLimitMessage,
 } from "@/lib/github";
 import { MonthlyContributionChart } from "@/components/compare/monthly-chart";
 import { CompareSearchBar } from "@/components/compare/compare-search-bar";
@@ -255,13 +257,15 @@ export default async function ComparePage({ searchParams }: Props) {
     comparisonData = await compareGitHubUsers(user1, user2);
   } catch (err) {
     if (err instanceof ClientRateLimitError) {
-      return <RateLimited retryAfter={err.retryAfter} />;
+      return <RateLimited retryAfter={err.retryAfter} isAnonymous={err.isAnonymous} />;
     }
 
     const message =
-      err instanceof GitHubGraphQLError
-        ? err.message
-        : "Failed to load real comparison from GitHub";
+      err instanceof RateLimitError
+        ? formatRateLimitMessage(err)
+        : err instanceof GitHubGraphQLError
+          ? err.message
+          : "Failed to load real comparison from GitHub";
 
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#08090f] p-4 text-zinc-100">

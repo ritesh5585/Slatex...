@@ -16,7 +16,7 @@ function parseResetAt(header: string | null): number | undefined {
 }
 
 export async function githubRest<T>(path: string, options: GitHubRestOptions = {}): Promise<T> {
-  const token = options.token ?? process.env.GITHUB_TOKEN;
+  const token = options.token;
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const url = `${GITHUB_REST_ENDPOINT}${normalizedPath}`;
 

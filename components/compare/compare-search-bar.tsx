@@ -48,7 +48,7 @@ export function CompareSearchBar({ initialU1 = "", initialU2 = "" }: CompareSear
         onSubmit={handleCompare}
         className="flex w-full flex-col items-center gap-2.5 sm:flex-row"
       >
-        <div className="flex w-full flex-1 items-center gap-2 rounded-xl border border-zinc-800 bg-[#0e111c] px-3 py-1.5 transition-colors focus-within:border-zinc-700">
+        <div className="flex w-full flex-1 items-center gap-2 rounded-xl border border-zinc-800 bg-[#0e111c] px-3 py-1.5 transition-colors">
           {/* User 1 */}
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-blue-500 shadow-sm shadow-blue-500/50" />

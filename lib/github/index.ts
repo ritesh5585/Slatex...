@@ -1,4 +1,4 @@
-export { resolveGitHubAuth } from "./auth";
+export { resolveGitHubAuth, getNeedsReconnect } from "./auth";
 export * from "./with-github-errors";
 export * from "./types";
 export * from "./services/users";

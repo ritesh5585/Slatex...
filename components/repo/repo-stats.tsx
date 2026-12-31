@@ -54,23 +54,23 @@ export function RepoStats({ repo, contributorCount = 0, pullRequestCount = 0 }: 
 
   return (
     <section className="repo-card-anim overflow-hidden rounded-2xl border border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md">
-      <div className="grid grid-cols-2 divide-x-0 divide-y divide-zinc-800/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-px bg-zinc-800/60 sm:grid-cols-3 lg:grid-cols-5">
         {stats.map(({ label, value, icon: Icon, color, iconBg }, idx) => (
           <div
             key={label}
-            className={`group flex flex-col gap-1 p-5 transition-colors hover:bg-zinc-800/20 sm:p-6 ${
-              idx >= 2 && idx < 4 ? "border-t border-zinc-800/60 sm:border-t-0" : ""
-            } ${idx === 4 ? "col-span-2 sm:col-span-1" : ""}`}
+            className={`group flex min-w-0 flex-col gap-1 bg-[#10121b] p-4 transition-colors hover:bg-zinc-800/30 sm:p-5 lg:p-6 ${
+              idx === 4 ? "col-span-2 sm:col-span-1" : ""
+            }`}
           >
             <div
-              className={`flex h-8 w-8 items-center justify-center rounded-lg ring-1 ${iconBg} mb-1`}
+              className={`mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1 ${iconBg}`}
             >
               <Icon className={`h-4 w-4 ${color}`} />
             </div>
-            <div className="glow-text-on-hover origin-left text-2xl font-bold tracking-tight text-white tabular-nums transition-transform group-hover:scale-105 sm:text-3xl">
+            <div className="truncate text-2xl font-bold tracking-tight text-white tabular-nums sm:text-3xl">
               {formatCompact(value)}
             </div>
-            <div className="text-[11px] font-medium tracking-wider text-zinc-500 uppercase">
+            <div className="truncate text-[11px] font-medium tracking-wider text-zinc-500 uppercase">
               {label}
             </div>
           </div>

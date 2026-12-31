@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { headers } from "next/headers";
 import { getAuth } from "@/lib/auth/server";
 import { AuthError, RateLimitError } from "./with-github-errors";
@@ -16,12 +17,30 @@ export interface GitHubTokenExecutionResult<T> {
   needsReconnect: boolean;
 }
 
+const getRequestAuthState = cache(() => ({
+  needsReconnect: false,
+}));
+
+export function getNeedsReconnect(): boolean {
+  return getRequestAuthState().needsReconnect;
+}
+
+export interface ResolveGitHubAuthOptions {
+  forceServerToken?: boolean;
+}
+
 /**
- * Resolves the GitHub API token for the current server request.
+ * Only place in the codebase that chooses a GitHub token.
  * Signed-in users use their decrypted GitHub OAuth token; anonymous requests use GITHUB_TOKEN.
  */
-export async function resolveGitHubAuth(): Promise<GitHubAuthContext> {
+export async function resolveGitHubAuth(
+  options: ResolveGitHubAuthOptions = {},
+): Promise<GitHubAuthContext> {
   const serverToken = process.env.GITHUB_TOKEN;
+
+  if (options.forceServerToken) {
+    return { token: serverToken, serverToken, source: "server", userId: null };
+  }
 
   try {
     const reqHeaders = await headers();
@@ -77,6 +96,7 @@ export async function executeWithGitHubToken<T>(
     }
 
     if (err instanceof AuthError && authCtx.source === "user" && authCtx.serverToken) {
+      getRequestAuthState().needsReconnect = true;
       const data = await fn(authCtx.serverToken);
       return { data, needsReconnect: true };
     }

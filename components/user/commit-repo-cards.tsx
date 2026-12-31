@@ -70,7 +70,7 @@ export function CommitRepoCards({ repoContributions, username }: CommitRepoCards
             placeholder="Filter active repos..."
             value={filterQuery}
             onChange={(e) => setFilterQuery(e.target.value)}
-            className="w-full rounded-xl border border-zinc-800/80 bg-zinc-950/70 py-1.5 pr-3 pl-8 text-xs text-zinc-200 transition-all placeholder:text-zinc-600 focus:border-indigo-500/70 focus:outline-none"
+            className="w-full rounded-xl border border-zinc-800/80 bg-zinc-950/70 py-1.5 pr-3 pl-8 text-xs text-zinc-200 transition-all outline-none placeholder:text-zinc-600 focus:outline-none"
           />
         </div>
       </div>

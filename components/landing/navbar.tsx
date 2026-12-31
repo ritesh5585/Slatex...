@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { Rocket } from "lucide-react";
 import { AuthButton } from "@/components/shared/auth-button";
 
 interface NavbarProps {
@@ -26,16 +27,22 @@ export function Navbar({ onGetStarted }: NavbarProps) {
             <button
               type="button"
               onClick={onGetStarted}
-              className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white shadow-sm shadow-indigo-600/30 transition-all hover:bg-indigo-500 active:scale-95 sm:text-sm"
+              aria-label="Get started"
+              title="Get started"
+              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-indigo-600 p-2 text-xs font-medium text-white shadow-sm shadow-indigo-600/30 transition-all hover:bg-indigo-500 active:scale-95 sm:px-4 sm:py-1.5 sm:text-sm"
             >
-              Get started
+              <Rocket className="h-4 w-4 sm:hidden" />
+              <span className="hidden sm:inline">Get started</span>
             </button>
           ) : (
             <Link
               href="/"
-              className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white shadow-sm shadow-indigo-600/30 transition-all hover:bg-indigo-500 active:scale-95 sm:text-sm"
+              aria-label="Get started"
+              title="Get started"
+              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-indigo-600 p-2 text-xs font-medium text-white shadow-sm shadow-indigo-600/30 transition-all hover:bg-indigo-500 active:scale-95 sm:px-4 sm:py-1.5 sm:text-sm"
             >
-              Get started
+              <Rocket className="h-4 w-4 sm:hidden" />
+              <span className="hidden sm:inline">Get started</span>
             </Link>
           )}
         </div>

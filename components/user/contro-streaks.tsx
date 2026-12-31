@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { Flame } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { gsap, useGSAP } from "@/lib/shared/gsap";
 
 type ContributionDay = {
   date: string;
@@ -149,8 +150,58 @@ function fmtMonthYear(d: Date | null) {
 }
 
 export function ContributionStreaks({ contributions, totalContributions }: Props) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const stats = useMemo(() => computeStreaks(contributions), [contributions]);
   const total = totalContributions ?? stats.total;
+
+  useGSAP(
+    () => {
+      const root = containerRef.current;
+      if (!root) return;
+
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: root,
+            start: "top 85%",
+            once: true,
+          },
+        });
+
+        root.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => {
+          const target = Number(el.dataset.count ?? 0);
+          const counter = { val: 0 };
+          el.textContent = "0";
+          tl.to(
+            counter,
+            {
+              val: target,
+              duration: 1,
+              ease: "power2.out",
+              onUpdate: () => {
+                el.textContent = Math.round(counter.val).toLocaleString();
+              },
+            },
+            0,
+          );
+        });
+
+        const ring = root.querySelector<SVGCircleElement>("[data-ring]");
+        if (ring) {
+          const circumference = Number(ring.dataset.circumference ?? 0);
+          const targetOffset = Number(ring.dataset.offset ?? 0);
+          tl.fromTo(
+            ring,
+            { strokeDashoffset: circumference },
+            { strokeDashoffset: targetOffset, duration: 1, ease: "power2.out" },
+            0,
+          );
+        }
+      });
+    },
+    { scope: containerRef, dependencies: [total, stats.current, stats.longest] },
+  );
 
   const currentRange =
     stats.current > 0
@@ -165,17 +216,23 @@ export function ContributionStreaks({ contributions, totalContributions }: Props
   const totalRange = `${fmtMonthYear(stats.firstDate)} – Present`;
 
   return (
-    <div className="w-full">
+    <div ref={containerRef} className="w-full">
       <Card className="overflow-hidden border-zinc-800/80 bg-zinc-900/50 backdrop-blur-md">
-        <div className="grid grid-cols-1 divide-y divide-zinc-800/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="grid grid-cols-2 divide-y divide-zinc-800/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {/* ── Total Contributions ── */}
-          <Stat value={total} label="Total Contributions" sub={totalRange} />
+          <div className="col-span-2 sm:col-span-1">
+            <Stat value={total} label="Total Contributions" sub={totalRange} />
+          </div>
 
           {/* ── Current Streak (featured) ── */}
-          <CurrentStreakStat value={stats.current} range={currentRange} />
+          <div className="border-r border-zinc-800/60 sm:border-r-0">
+            <CurrentStreakStat value={stats.current} range={currentRange} />
+          </div>
 
           {/* ── Longest Streak ── */}
-          <Stat value={stats.longest} label="Longest Streak" sub={longestRange} />
+          <div>
+            <Stat value={stats.longest} label="Longest Streak" sub={longestRange} />
+          </div>
         </div>
       </Card>
     </div>
@@ -185,11 +242,14 @@ export function ContributionStreaks({ contributions, totalContributions }: Props
 // ─── Simple stat cell ───
 function Stat({ value, label, sub }: { value: number; label: string; sub: string }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-1.5 px-6 py-6 sm:py-8">
-      <div className="text-3xl leading-none font-bold text-white tabular-nums sm:text-4xl">
+    <div className="flex h-full min-w-0 flex-col items-center justify-center gap-1.5 px-3 py-5 text-center sm:px-6 sm:py-8">
+      <div
+        data-count={value}
+        className="text-2xl leading-none font-bold text-white tabular-nums sm:text-4xl"
+      >
         {value.toLocaleString()}
       </div>
-      <div className="text-[13px] font-medium text-zinc-400 sm:text-sm">{label}</div>
+      <div className="text-xs font-medium text-zinc-400 sm:text-sm">{label}</div>
       <div className="text-[11px] text-zinc-600 tabular-nums sm:text-xs">{sub}</div>
     </div>
   );
@@ -205,7 +265,7 @@ function CurrentStreakStat({ value, range }: { value: number; range: string }) {
   const dashOffset = CIRCUMFERENCE * (1 - progress);
 
   return (
-    <div className="relative flex flex-col items-center justify-center gap-2 px-6 py-6 sm:py-8">
+    <div className="relative flex h-full min-w-0 flex-col items-center justify-center gap-2 px-3 py-5 text-center sm:px-6 sm:py-8">
       {/* Ring + flame + number */}
       <div
         className="relative flex items-center justify-center"
@@ -234,6 +294,9 @@ function CurrentStreakStat({ value, range }: { value: number; range: string }) {
           />
           {/* Progress */}
           <circle
+            data-ring
+            data-circumference={CIRCUMFERENCE}
+            data-offset={dashOffset}
             cx={RING_SIZE / 2}
             cy={RING_SIZE / 2}
             r={RADIUS}
@@ -251,7 +314,12 @@ function CurrentStreakStat({ value, range }: { value: number; range: string }) {
 
         {/* Number inside ring */}
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-2xl font-bold text-white tabular-nums sm:text-3xl">{value}</span>
+          <span
+            data-count={value}
+            className="text-2xl font-bold text-white tabular-nums sm:text-3xl"
+          >
+            {value}
+          </span>
         </div>
       </div>
 

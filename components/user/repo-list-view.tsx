@@ -132,7 +132,7 @@ export function RepoListView({ repos }: RepoListViewProps) {
               placeholder="Find a repository by name, topic, or description..."
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950/70 py-2 pr-9 pl-10 text-sm text-zinc-200 transition-all placeholder:text-zinc-500 focus:border-indigo-500/70 focus:ring-1 focus:ring-indigo-500/30 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950/70 py-2 pr-9 pl-10 text-sm text-zinc-200 transition-all outline-none placeholder:text-zinc-500 focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -152,7 +152,7 @@ export function RepoListView({ repos }: RepoListViewProps) {
             <select
               value={sortBy}
               onChange={(e) => handleSortChange(e.target.value as SortOption)}
-              className="cursor-pointer rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-xs font-medium text-zinc-300 transition-all focus:border-indigo-500/70 focus:outline-none"
+              className="cursor-pointer rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-xs font-medium text-zinc-300 transition-all outline-none focus:outline-none"
             >
               <option value="updated">Recently Updated</option>
               <option value="stars">Most Stars</option>

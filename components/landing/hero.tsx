@@ -166,7 +166,7 @@ export function Hero({ searchInputRef }: HeroProps) {
       {/* Search Box - Fast, mobile-first responsive */}
       <form
         onSubmit={handleSubmit}
-        className="mt-5 w-full max-w-2xl rounded-xl border border-zinc-700/80 bg-[#0e111c] p-1.5 shadow-lg transition-all focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 sm:mt-8"
+        className="mt-5 w-full max-w-2xl rounded-xl border border-zinc-700/80 bg-[#0e111c] p-1.5 shadow-lg transition-all sm:mt-8"
       >
         <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
           <div className="flex flex-1 items-center px-3 py-1.5 sm:py-1">

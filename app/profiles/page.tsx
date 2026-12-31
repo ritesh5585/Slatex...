@@ -15,11 +15,14 @@ import ErrorPage from "@/components/shared/Error";
 
 import {
   getProfileBundle,
+  getNeedsReconnect,
+  formatRateLimitMessage,
   NotFoundError,
   RateLimitError,
   ClientRateLimitError,
 } from "@/lib/github";
 import { RateLimited } from "@/components/shared/rate-limited";
+import { ReconnectBanner } from "@/components/shared/reconnect-banner";
 import { hoursAgoLabel } from "@/lib/shared/time";
 
 interface Props {
@@ -70,7 +73,7 @@ export default async function ResultPage({ searchParams }: Props) {
       );
     }
     if (err instanceof ClientRateLimitError) {
-      return <RateLimited retryAfter={err.retryAfter} />;
+      return <RateLimited retryAfter={err.retryAfter} isAnonymous={err.isAnonymous} />;
     }
     if (err instanceof RateLimitError) {
       return (
@@ -78,7 +81,7 @@ export default async function ResultPage({ searchParams }: Props) {
           icon={RefreshCw}
           iconClass="bg-amber-500/10 text-amber-400 ring-amber-500/20"
           title="API Rate Limit Reached"
-          description="GitHub hourly limit reached. Please wait a minute and reload."
+          description={formatRateLimitMessage(err)}
         />
       );
     }
@@ -162,9 +165,10 @@ export default async function ResultPage({ searchParams }: Props) {
         {/* Scrollable Content */}
         <div className="relative z-10 flex-1 overflow-y-auto">
           <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
+            {getNeedsReconnect() && <ReconnectBanner />}
             {/* ── Profile Hero Card ──────────────────────────────────────── */}
-            <Card className="border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
-              <div className="flex items-start gap-4">
+            <Card className="overflow-hidden border-zinc-800/60 bg-zinc-900/40 p-4 backdrop-blur-md sm:p-5">
+              <div className="flex items-center gap-3.5 sm:items-start sm:gap-4">
                 {/* Avatar */}
                 <div className="relative shrink-0">
                   <Image
@@ -172,7 +176,7 @@ export default async function ResultPage({ searchParams }: Props) {
                     alt={user.name || user.login}
                     width={64}
                     height={64}
-                    className="h-16 w-16 rounded-full shadow-xl ring-2 ring-zinc-700"
+                    className="h-14 w-14 rounded-full shadow-xl ring-2 ring-zinc-700 sm:h-16 sm:w-16"
                   />
                   <span className="absolute right-0.5 bottom-0.5 flex h-3.5 w-3.5">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-50" />
@@ -183,21 +187,23 @@ export default async function ResultPage({ searchParams }: Props) {
                 {/* Info */}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                    <h1 className="text-xl font-bold tracking-tight text-white">
+                    <h1 className="text-lg font-bold tracking-tight break-words text-white sm:text-xl">
                       {user.name || user.login}
                     </h1>
-                    <span className="font-mono text-sm text-zinc-500">@{user.login}</span>
+                    <span className="font-mono text-xs break-all text-zinc-500 sm:text-sm">
+                      @{user.login}
+                    </span>
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-zinc-500">
                     {user.location && (
-                      <span className="flex items-center gap-1">
-                        <MapPin className="h-3 w-3" />
-                        {user.location}
+                      <span className="flex min-w-0 items-center gap-1 break-words">
+                        <MapPin className="h-3 w-3 shrink-0" />
+                        <span className="truncate">{user.location}</span>
                       </span>
                     )}
                     {formattedJoinDate && (
-                      <span className="flex items-center gap-1">
-                        <Calendar className="h-3 w-3" />
+                      <span className="flex items-center gap-1 whitespace-nowrap">
+                        <Calendar className="h-3 w-3 shrink-0" />
                         Joined {formattedJoinDate}
                       </span>
                     )}
@@ -205,16 +211,24 @@ export default async function ResultPage({ searchParams }: Props) {
                       href={user.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="transition-colors hover:text-zinc-300"
+                      className="break-all transition-colors hover:text-zinc-300"
                     >
                       github.com/{user.login}
                     </a>
                   </div>
                   {user.bio && (
-                    <p className="mt-2 text-sm leading-relaxed text-zinc-300">{user.bio}</p>
+                    <p className="mt-2 hidden text-sm leading-relaxed break-words text-zinc-300 sm:block">
+                      {user.bio}
+                    </p>
                   )}
                 </div>
               </div>
+
+              {user.bio && (
+                <p className="mt-3 text-xs leading-relaxed break-words text-zinc-300 sm:hidden">
+                  {user.bio}
+                </p>
+              )}
 
               {/* Stats Row */}
               <div className="mt-5 grid grid-cols-2 gap-4 border-t border-zinc-800/60 pt-4 sm:grid-cols-4">

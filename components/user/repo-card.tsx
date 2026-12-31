@@ -24,17 +24,17 @@ export function RepoCard({ repo }: RepoCardProps) {
         href={`/repo?owner=${repo.owner.login}&repo=${repo.name}`}
         className="group block h-full select-none"
       >
-        <Card className="flex h-full flex-col justify-between border-zinc-800/80 bg-zinc-900/50 p-5 backdrop-blur-md transition-all duration-300 hover:border-zinc-500/60">
+        <Card className="flex h-full min-w-0 flex-col justify-between border-zinc-800/80 bg-zinc-900/50 p-4 backdrop-blur-md transition-all duration-300 hover:border-zinc-500/60 sm:p-5">
           {/* Top Section: Title & External Link & Description */}
-          <div className="space-y-2.5">
-            <div className="flex items-start justify-between gap-2">
-              <h3 className="line-clamp-1 text-base font-semibold tracking-tight text-white transition-colors group-hover:text-blue-400">
+          <div className="min-w-0 space-y-2.5">
+            <div className="flex min-w-0 items-start justify-between gap-2">
+              <h3 className="line-clamp-1 min-w-0 text-base font-semibold tracking-tight break-words text-white transition-colors group-hover:text-blue-400">
                 {repo.name}
               </h3>
               <ExternalLink className="h-4 w-4 shrink-0 -translate-x-1 text-zinc-500 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:text-blue-300 group-hover:opacity-100" />
             </div>
 
-            <p className="line-clamp-2 min-h-10 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+            <p className="line-clamp-2 min-h-10 text-xs leading-relaxed break-words text-zinc-400 sm:text-sm">
               {repo.description || "No description provided."}
             </p>
 
@@ -60,7 +60,7 @@ export function RepoCard({ repo }: RepoCardProps) {
           </div>
 
           {/* Bottom Section: Language & Stats */}
-          <div className="mt-4 flex items-center justify-between border-t border-zinc-800/70 pt-3 text-xs text-zinc-400">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/70 pt-3 text-xs text-zinc-400">
             {/* Left: Language Dot + Name */}
             <div className="flex min-w-0 items-center gap-2">
               {repo.language ? (

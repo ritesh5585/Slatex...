@@ -14,6 +14,7 @@ import {
   X,
   ArrowRight,
   Sparkles,
+  Home,
 } from "lucide-react";
 
 interface SidebarProps {
@@ -21,6 +22,7 @@ interface SidebarProps {
   activeTab?: string;
   recentlyViewed?: { label: string; href: string }[];
   onItemClick?: () => void;
+  isOpen?: boolean;
 }
 
 export function DashboardSidebar({
@@ -28,6 +30,7 @@ export function DashboardSidebar({
   activeTab,
   recentlyViewed = [],
   onItemClick,
+  isOpen = true,
 }: SidebarProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -123,8 +126,12 @@ export function DashboardSidebar({
           className="group mb-7 flex cursor-pointer items-center gap-2.5 px-3 transition-opacity hover:opacity-90"
           onClick={onItemClick}
         >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-blue-600 text-sm font-bold text-white shadow-lg shadow-indigo-500/30 transition-transform group-hover:scale-105">
-            S
+          <div
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-blue-600 text-white shadow-lg shadow-indigo-500/30 transition-all delay-75 duration-300 group-hover:scale-105 ${
+              isOpen ? "scale-100 rotate-0 opacity-100" : "scale-75 -rotate-12 opacity-0"
+            }`}
+          >
+            <Home className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
           </div>
           <div className="flex flex-col">
             <span className="text-[15px] leading-none font-bold tracking-tight text-white">
@@ -272,7 +279,7 @@ export function DashboardSidebar({
                       setInputError("");
                     }}
                     placeholder="e.g. Gautam"
-                    className="w-full rounded-xl border border-zinc-800 bg-[#121522] px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 transition-colors outline-none focus:border-indigo-500/60 focus:ring-1 focus:ring-indigo-500/50"
+                    className="w-full rounded-xl border border-zinc-800 bg-[#121522] px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 transition-colors outline-none"
                   />
                 </div>
                 {inputError && <p className="mt-1.5 text-xs text-rose-400">{inputError}</p>}

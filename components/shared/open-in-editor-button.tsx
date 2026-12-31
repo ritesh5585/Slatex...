@@ -18,7 +18,6 @@ export function OpenInEditorButton({ owner, repo, className = "" }: Props) {
     >
       <Code2 className="h-3 w-3 shrink-0" />
       <span className="hidden sm:inline">Open in editor</span>
-      <span className="sm:hidden">Editor</span>
     </a>
   );
 }

@@ -21,11 +21,14 @@ import ErrorPage from "@/components/shared/Error";
 import {
   getUserByUsername,
   getUserCommitActivity,
+  getNeedsReconnect,
+  formatRateLimitMessage,
   NotFoundError,
   RateLimitError,
   ClientRateLimitError,
 } from "@/lib/github";
 import { RateLimited } from "@/components/shared/rate-limited";
+import { ReconnectBanner } from "@/components/shared/reconnect-banner";
 import { daysAgoLabel } from "@/lib/shared/time";
 
 interface Props {
@@ -83,7 +86,7 @@ export default async function UserCommitsPage({ searchParams }: Props) {
       );
     }
     if (err instanceof ClientRateLimitError) {
-      return <RateLimited retryAfter={err.retryAfter} />;
+      return <RateLimited retryAfter={err.retryAfter} isAnonymous={err.isAnonymous} />;
     }
     if (err instanceof RateLimitError) {
       return (
@@ -91,7 +94,7 @@ export default async function UserCommitsPage({ searchParams }: Props) {
           icon={RefreshCw}
           iconClass="bg-amber-500/10 text-amber-400 ring-amber-500/20"
           title="API Rate Limit Reached"
-          description="GitHub rate limit reached. Please wait a minute and reload."
+          description={formatRateLimitMessage(err)}
         />
       );
     }
@@ -140,6 +143,7 @@ export default async function UserCommitsPage({ searchParams }: Props) {
         {/* Scrollable Container */}
         <div className="relative z-10 flex-1 overflow-y-auto">
           <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
+            {getNeedsReconnect() && <ReconnectBanner />}
             {/* Page Header Card - Mobile-First Responsive */}
             <div className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-800/60 bg-zinc-900/40 p-4 backdrop-blur-md sm:flex-row sm:items-center sm:p-5">
               <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
