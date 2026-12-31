@@ -1,3 +1,4 @@
+import { executeWithGitHubToken, resolveGitHubAuth } from "../auth";
 import { githubGraphQL } from "../client";
 import {
   GET_CONTRIBUTIONS_QUERY,
@@ -31,10 +32,11 @@ export const getUserContributions = (username: string) =>
     `gh:v1:contrib:${username.toLowerCase()}`,
     3600,
     async () => {
-      await enforceLimit("gh/contrib");
-      const data = await githubGraphQL<ContributionsResponse>(GET_CONTRIBUTIONS_QUERY, {
-        username,
-      });
+      const authCtx = await resolveGitHubAuth();
+      await enforceLimit("gh/contrib", authCtx.userId);
+      const { data } = await executeWithGitHubToken(authCtx, (token) =>
+        githubGraphQL<ContributionsResponse>(GET_CONTRIBUTIONS_QUERY, { username }, { token }),
+      );
       if (!data.user) throw new NotFoundError(`User "${username}"`);
       const calendar = data.user.contributionsCollection.contributionCalendar;
       return {
@@ -50,10 +52,14 @@ export const getUserCommitActivity = (username: string): Promise<UserCommitActiv
     `gh:v1:commit-activity:${username.toLowerCase()}`,
     3600,
     async () => {
-      await enforceLimit("gh/commit-activity");
-      const data = await githubGraphQL<CommitContributionsResponse>(
-        GET_USER_COMMIT_CONTRIBUTIONS_QUERY,
-        { username },
+      const authCtx = await resolveGitHubAuth();
+      await enforceLimit("gh/commit-activity", authCtx.userId);
+      const { data } = await executeWithGitHubToken(authCtx, (token) =>
+        githubGraphQL<CommitContributionsResponse>(
+          GET_USER_COMMIT_CONTRIBUTIONS_QUERY,
+          { username },
+          { token },
+        ),
       );
       if (!data.user) throw new NotFoundError(`User "${username}"`);
       const collection = data.user.contributionsCollection;

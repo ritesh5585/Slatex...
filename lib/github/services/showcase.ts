@@ -32,8 +32,8 @@ export async function getShowcaseData(requestedIndex?: number): Promise<Showcase
 
   return cached(`gh:v1:showcase:${primaryUser}:${opponentUser}`, 1800, async () => {
     const [primaryBundle, opponentBundle] = await Promise.all([
-      getProfileBundle(primaryUser, 100, true),
-      getProfileBundle(opponentUser, 100, true),
+      getProfileBundle(primaryUser, 100, true, true),
+      getProfileBundle(opponentUser, 100, true, true),
     ]);
 
     const profile = summarizeShowcaseProfile(primaryBundle);
@@ -43,8 +43,8 @@ export async function getShowcaseData(requestedIndex?: number): Promise<Showcase
     const targetRepoName = profile.topRepo?.name ?? "linux";
 
     const [repoBundle, activity] = await Promise.all([
-      getRepoBundle(targetRepoOwner, targetRepoName, true).catch(() => null),
-      getRepoCommitActivity(targetRepoOwner, targetRepoName),
+      getRepoBundle(targetRepoOwner, targetRepoName, true, true).catch(() => null),
+      getRepoCommitActivity(targetRepoOwner, targetRepoName, true),
     ]);
 
     const rawPulse = activity.slice(-16).map((w) => w.total ?? 0);

@@ -1,3 +1,4 @@
+export { resolveGitHubAuth, type GitHubAuthContext } from "./auth";
 export * from "./with-github-errors";
 export * from "./types";
 export * from "./services/users";

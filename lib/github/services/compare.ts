@@ -1,15 +1,16 @@
+import { executeWithGitHubToken, resolveGitHubAuth } from "../auth";
 import { githubGraphQL } from "../client";
 import { COMPARE_QUERY } from "../queries/compare.query";
 import { GitHubAPIError, NotFoundError } from "../with-github-errors";
 import { cached } from "@/lib/infra/cache";
 import { enforceLimit } from "@/lib/infra/rate-limiter";
-import { isTransientFallbackError } from "../mappers/rest-fallback";
 import {
   computeMonthlyContributions,
   generateComparisonAnalysis,
   normalizeComparedUser,
   type RawUserNode,
 } from "../mappers/compare";
+import { isTransientFallbackError } from "../mappers/rest-fallback";
 import type { ComparedUser, MonthlyPoint, ComparisonResult } from "../types";
 
 export type { ComparedUser, MonthlyPoint, ComparisonResult };
@@ -31,11 +32,15 @@ export const compareGitHubUsers = (
     cacheKey,
     900,
     async () => {
-      await enforceLimit("gh/compare");
-      const raw = await githubGraphQL<{
-        user1: RawUserNode | null;
-        user2: RawUserNode | null;
-      }>(COMPARE_QUERY, { u1, u2 });
+      const authCtx = await resolveGitHubAuth();
+      await enforceLimit("gh/compare", authCtx.userId);
+      const { data: raw } = await executeWithGitHubToken(authCtx, (token) =>
+        githubGraphQL<{ user1: RawUserNode | null; user2: RawUserNode | null }>(
+          COMPARE_QUERY,
+          { u1, u2 },
+          { token },
+        ),
+      );
 
       if (!raw.user1 && !raw.user2) {
         throw new NotFoundError(`Neither "${u1}" nor "${u2}"`);
