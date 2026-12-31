@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { motion } from "framer-motion";
+import { AnimateMetrics } from "@/components/shared/animate-metrics";
 
 interface ContributionDay {
   date: string;
@@ -69,7 +69,7 @@ export function CommitActivity({ contributions = [] }: CommitActivityProps) {
   }, [weeks]);
 
   return (
-    <div className="w-full">
+    <AnimateMetrics className="w-full">
       {/* Bars container */}
       <div className="flex h-28 items-end gap-1.5 pt-2 sm:h-32 sm:gap-2">
         {weeks.map((week, i) => {
@@ -82,16 +82,14 @@ export function CommitActivity({ contributions = [] }: CommitActivityProps) {
               className="group relative flex h-full flex-1 cursor-pointer flex-col justify-end"
               title={`${week.label}: ${week.total} commits`}
             >
-              <motion.div
-                initial={{ height: 0 }}
-                animate={{ height: `${heightPercent}%` }}
-                transition={{ duration: 0.4, delay: i * 0.02, ease: "easeOut" }}
-                className={`w-full rounded-sm transition-all duration-150 ${
+              <div
+                data-bar-y
+                className={`w-full rounded-sm transition-colors duration-150 ${
                   hasActivity
                     ? "bg-indigo-500 shadow-[0_0_6px_rgba(99,102,241,0.3)] hover:bg-indigo-400"
                     : "bg-zinc-800/80 hover:bg-zinc-700"
                 }`}
-                style={{ minHeight: hasActivity ? 6 : 3 }}
+                style={{ height: `${heightPercent}%`, minHeight: hasActivity ? 6 : 3 }}
               />
 
               {/* Tooltip */}
@@ -115,6 +113,6 @@ export function CommitActivity({ contributions = [] }: CommitActivityProps) {
           </div>
         ))}
       </div>
-    </div>
+    </AnimateMetrics>
   );
 }

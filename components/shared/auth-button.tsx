@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
@@ -30,9 +31,10 @@ export function AuthButton() {
       <button
         type="button"
         disabled
-        className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-zinc-400 opacity-50 sm:px-3 sm:text-sm"
+        aria-label="Loading authentication"
+        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg px-2.5 text-xs font-medium text-zinc-400 opacity-50 sm:px-3 sm:text-sm"
       >
-        Loading...
+        ...
       </button>
     );
   }
@@ -71,9 +73,9 @@ export function AuthButton() {
           onClick={handleSignIn}
           aria-label="Sign in with GitHub"
           title="Sign in with GitHub"
-          className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 p-2 text-xs font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-50 sm:px-3 sm:py-1.5 sm:text-sm"
+          className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-zinc-800 px-3 text-xs font-medium text-white transition-colors hover:bg-zinc-700 active:scale-95 disabled:opacity-50 sm:text-sm"
         >
-          <GitHubMark className="h-4 w-4 sm:hidden" />
+          <GitHubMark className="h-4 w-4 shrink-0" />
           <span className="hidden sm:inline">
             {signingIn ? "Redirecting..." : "Sign in with GitHub"}
           </span>
@@ -87,19 +89,40 @@ export function AuthButton() {
     );
   }
 
+  const avatarSrc = session.user?.image;
+  const userName = session.user?.name || session.user?.email || "GitHub user";
+
   return (
-    <button
-      type="button"
-      aria-label="Sign out"
-      title="Sign out"
-      onClick={async () => {
-        await authClient.signOut();
-        router.refresh();
-      }}
-      className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-zinc-700 p-2 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800 sm:px-3 sm:py-1.5 sm:text-sm"
-    >
-      <LogOut className="h-4 w-4 sm:hidden" />
-      <span className="hidden sm:inline">Sign out</span>
-    </button>
+    <div className="flex items-center gap-2">
+      {avatarSrc ? (
+        <Image
+          src={avatarSrc}
+          alt={userName}
+          width={32}
+          height={32}
+          className="h-8 w-8 shrink-0 rounded-full border border-zinc-700 object-cover"
+        />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-700 bg-zinc-800 text-xs font-semibold text-white"
+        >
+          {userName.slice(0, 1).toUpperCase()}
+        </span>
+      )}
+      <button
+        type="button"
+        aria-label="Sign out"
+        title="Sign out"
+        onClick={async () => {
+          await authClient.signOut();
+          router.refresh();
+        }}
+        className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-zinc-700 px-3 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800 active:scale-95 sm:text-sm"
+      >
+        <LogOut className="h-4 w-4 sm:hidden" />
+        <span className="hidden sm:inline">Sign out</span>
+      </button>
+    </div>
   );
 }

@@ -14,6 +14,8 @@ import {
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { BackButton } from "@/components/shared/back-button";
+import { AnimateMetrics } from "@/components/shared/animate-metrics";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { DashboardSidebar } from "@/components/user/dashboard-sidebar";
 import {
   compareGitHubUsers,
@@ -48,6 +50,8 @@ function StatRow({ label, v1, v2 }: { label: string; v1: number; v2: number }) {
     <div className="border-b border-zinc-800/40 py-2 last:border-0 sm:py-2.5">
       <div className="mb-1.5 grid grid-cols-[55px_1fr_55px] items-center gap-2 text-xs sm:grid-cols-[80px_1fr_80px] sm:text-sm">
         <span
+          data-count={v1}
+          data-format="compact"
           className={`text-left tabular-nums ${
             isV1Winner ? "font-bold text-blue-400" : "font-medium text-zinc-400"
           }`}
@@ -58,6 +62,8 @@ function StatRow({ label, v1, v2 }: { label: string; v1: number; v2: number }) {
           {label}
         </span>
         <span
+          data-count={v2}
+          data-format="compact"
           className={`text-right tabular-nums ${
             isV2Winner ? "font-bold text-amber-400" : "font-medium text-zinc-400"
           }`}
@@ -68,7 +74,8 @@ function StatRow({ label, v1, v2 }: { label: string; v1: number; v2: number }) {
       <div className="grid h-1.5 w-full grid-cols-2 gap-1.5 overflow-hidden rounded-full bg-zinc-800/40 p-0.5">
         <div className="flex w-full justify-end">
           <div
-            className={`h-full rounded-full transition-all duration-500 ${
+            data-bar
+            className={`h-full rounded-full ${
               isV1Winner ? "bg-blue-500 shadow-[0_0_6px_rgba(59,130,246,0.5)]" : "bg-blue-500/40"
             }`}
             style={{ width: `${Math.max(4, p1)}%` }}
@@ -76,7 +83,8 @@ function StatRow({ label, v1, v2 }: { label: string; v1: number; v2: number }) {
         </div>
         <div className="flex w-full justify-start">
           <div
-            className={`h-full rounded-full transition-all duration-500 ${
+            data-bar
+            className={`h-full rounded-full ${
               isV2Winner ? "bg-amber-500 shadow-[0_0_6px_rgba(245,158,11,0.5)]" : "bg-amber-500/40"
             }`}
             style={{ width: `${Math.max(4, p2)}%` }}
@@ -300,13 +308,7 @@ export default async function ComparePage({ searchParams }: Props) {
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[#08090f]">
         {/* Mobile Fixed Top Bar */}
         <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-zinc-800/60 bg-[#08090f]/90 px-4 backdrop-blur-md md:hidden">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-sm font-bold tracking-tight text-white"
-          >
-            <span className="h-2 w-2 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.6)]" />
-            Slatex
-          </Link>
+          <BrandLogo />
           <Link
             href="/"
             className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-xs text-zinc-400 transition-colors hover:text-white"
@@ -443,12 +445,18 @@ export default async function ComparePage({ searchParams }: Props) {
           <div className="space-y-3 pt-2">
             <h2 className="text-base font-bold tracking-tight text-white">Numbers</h2>
             <div className="space-y-1 rounded-2xl border border-zinc-800/80 bg-[#0e111c]/60 p-4 backdrop-blur-md sm:p-5">
-              <StatRow label="Followers" v1={a.followers} v2={b.followers} />
-              <StatRow label="Following" v1={a.following} v2={b.following} />
-              <StatRow label="Public repos" v1={a.publicRepos} v2={b.publicRepos} />
-              <StatRow label="Stars received" v1={a.totalStars} v2={b.totalStars} />
-              <StatRow label="Contributions" v1={a.totalContributions} v2={b.totalContributions} />
-              <StatRow label="Commits" v1={a.totalCommits} v2={b.totalCommits} />
+              <AnimateMetrics>
+                <StatRow label="Followers" v1={a.followers} v2={b.followers} />
+                <StatRow label="Following" v1={a.following} v2={b.following} />
+                <StatRow label="Public repos" v1={a.publicRepos} v2={b.publicRepos} />
+                <StatRow label="Stars received" v1={a.totalStars} v2={b.totalStars} />
+                <StatRow
+                  label="Contributions"
+                  v1={a.totalContributions}
+                  v2={b.totalContributions}
+                />
+                <StatRow label="Commits" v1={a.totalCommits} v2={b.totalCommits} />
+              </AnimateMetrics>
             </div>
           </div>
 

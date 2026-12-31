@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Compass, GitCompare, FileText, GitFork, ArrowUpRight } from "lucide-react";
+import { ScrollReveal } from "@/components/shared/scroll-reveal";
 
 interface FeaturesProps {
   onExploreClick?: () => void;
@@ -91,10 +92,11 @@ export function Features({
         </p>
       </div>
 
-      <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+      <ScrollReveal className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         {features.map((feature) => (
           <div
             key={feature.id}
+            data-reveal
             onClick={feature.onClick}
             className="group relative flex cursor-pointer flex-col justify-between rounded-xl border border-zinc-800 bg-[#0e111c] p-4 transition-all duration-200 hover:border-zinc-700 hover:bg-[#121524] sm:p-5"
           >
@@ -137,7 +139,7 @@ export function Features({
             </div>
           </div>
         ))}
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

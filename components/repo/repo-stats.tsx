@@ -1,4 +1,7 @@
+"use client";
+
 import { Star, GitFork, AlertCircle, GitPullRequest, Users2 } from "lucide-react";
+import { AnimateMetrics } from "@/components/shared/animate-metrics";
 import type { GitHubRepoGQL } from "@/lib/github/types";
 
 interface Props {
@@ -54,7 +57,7 @@ export function RepoStats({ repo, contributorCount = 0, pullRequestCount = 0 }: 
 
   return (
     <section className="repo-card-anim overflow-hidden rounded-2xl border border-zinc-800/60 bg-zinc-900/40 backdrop-blur-md">
-      <div className="grid grid-cols-2 gap-px bg-zinc-800/60 sm:grid-cols-3 lg:grid-cols-5">
+      <AnimateMetrics className="grid grid-cols-2 gap-px bg-zinc-800/60 sm:grid-cols-3 lg:grid-cols-5">
         {stats.map(({ label, value, icon: Icon, color, iconBg }, idx) => (
           <div
             key={label}
@@ -67,7 +70,11 @@ export function RepoStats({ repo, contributorCount = 0, pullRequestCount = 0 }: 
             >
               <Icon className={`h-4 w-4 ${color}`} />
             </div>
-            <div className="truncate text-2xl font-bold tracking-tight text-white tabular-nums sm:text-3xl">
+            <div
+              data-count={value}
+              data-format="compact"
+              className="truncate text-2xl font-bold tracking-tight text-white tabular-nums sm:text-3xl"
+            >
               {formatCompact(value)}
             </div>
             <div className="truncate text-[11px] font-medium tracking-wider text-zinc-500 uppercase">
@@ -75,7 +82,7 @@ export function RepoStats({ repo, contributorCount = 0, pullRequestCount = 0 }: 
             </div>
           </div>
         ))}
-      </div>
+      </AnimateMetrics>
     </section>
   );
 }

@@ -16,6 +16,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/shared/gsap";
+import { AnimateMetrics } from "@/components/shared/animate-metrics";
 import type { ShowcaseData } from "@/lib/github/mappers/showcase";
 
 interface ShowcaseProps {
@@ -44,12 +45,13 @@ export function Showcase({ onSelectUser }: ShowcaseProps) {
 
     try {
       const qs = typeof nextIndex === "number" ? `?index=${nextIndex}` : "";
-      const res = await fetch(`/api/github/showcase${qs}`);
+      const res = await fetch(`/api/github/showcase${qs}`, { cache: "no-store" });
       if (!res.ok) {
         throw new Error("Failed to load live GitHub preview");
       }
       const json: ShowcaseData = await res.json();
       setData(json);
+      window.sessionStorage.setItem("slatex:last-showcase-user", json.profile.login);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load live preview");
     } finally {
@@ -60,13 +62,18 @@ export function Showcase({ onSelectUser }: ShowcaseProps) {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/github/showcase")
+    const prev = window.sessionStorage.getItem("slatex:last-showcase-user");
+    const qs = prev ? `?exclude=${encodeURIComponent(prev)}` : "";
+    fetch(`/api/github/showcase${qs}`, { cache: "no-store" })
       .then(async (res) => {
         if (!res.ok) throw new Error("Failed to load live GitHub preview");
         return (await res.json()) as ShowcaseData;
       })
       .then((json) => {
-        if (active) setData(json);
+        if (active) {
+          setData(json);
+          window.sessionStorage.setItem("slatex:last-showcase-user", json.profile.login);
+        }
       })
       .catch((err: unknown) => {
         if (active) {
@@ -269,7 +276,9 @@ export function Showcase({ onSelectUser }: ShowcaseProps) {
         ) : (
           <div>
             {/* TAB 1: Profile Analytics */}
-            <div
+            <AnimateMetrics
+              key={data.profile.login}
+              triggerKey={data.profile.login}
               data-showcase-panel="profile"
               className={`space-y-4 sm:space-y-6 ${activeTab === "profile" ? "block" : "hidden"}`}
             >
@@ -312,7 +321,10 @@ export function Showcase({ onSelectUser }: ShowcaseProps) {
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5">
                 <div className="rounded-xl border border-zinc-800/80 bg-[#131626] p-3 sm:p-4">
                   <span className="text-[11px] text-zinc-400">Public Repos</span>
-                  <p className="mt-0.5 text-lg font-bold text-white tabular-nums sm:text-2xl">
+                  <p
+                    data-count={data.profile.publicRepos}
+                    className="mt-0.5 text-lg font-bold text-white tabular-nums sm:text-2xl"
+                  >
                     {data.profile.publicRepos.toLocaleString()}
                   </p>
                   <span className="mt-0.5 flex items-center gap-1 text-[10px] text-emerald-400">
@@ -322,7 +334,10 @@ export function Showcase({ onSelectUser }: ShowcaseProps) {
                 </div>
                 <div className="rounded-xl border border-zinc-800/80 bg-[#131626] p-3 sm:p-4">
                   <span className="text-[11px] text-zinc-400">Annual Contributions</span>
-                  <p className="mt-0.5 text-lg font-bold text-white tabular-nums sm:text-2xl">
+                  <p
+                    data-count={data.profile.annualContributions}
+                    className="mt-0.5 text-lg font-bold text-white tabular-nums sm:text-2xl"
+                  >
                     {data.profile.annualContributions.toLocaleString()}
                   </p>
                   <span className="mt-0.5 block text-[10px] text-indigo-400">
@@ -331,7 +346,11 @@ export function Showcase({ onSelectUser }: ShowcaseProps) {
                 </div>
                 <div className="rounded-xl border border-zinc-800/80 bg-[#131626] p-3 sm:p-4">
                   <span className="text-[11px] text-zinc-400">Total Stars</span>
-                  <p className="mt-0.5 text-lg font-bold text-white tabular-nums sm:text-2xl">
+                  <p
+                    data-count={data.profile.totalStars}
+                    data-format="compact"
+                    className="mt-0.5 text-lg font-bold text-white tabular-nums sm:text-2xl"
+                  >
                     {formatCompact(data.profile.totalStars)}
                   </p>
                   <span className="mt-0.5 flex items-center gap-1 text-[10px] text-amber-400">
@@ -365,6 +384,7 @@ export function Showcase({ onSelectUser }: ShowcaseProps) {
                   {data.profile.languages.map((lang) => (
                     <div
                       key={lang.name}
+                      data-bar
                       style={{ width: `${lang.percent}%`, backgroundColor: lang.color }}
                       className="h-full"
                       title={`${lang.name} ${lang.percent}%`}
@@ -383,7 +403,7 @@ export function Showcase({ onSelectUser }: ShowcaseProps) {
                   ))}
                 </div>
               </div>
-            </div>
+            </AnimateMetrics>
 
             {/* TAB 2: Versus Compare */}
             <div

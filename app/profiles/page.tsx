@@ -4,6 +4,7 @@ import { recordLookup } from "@/lib/db/queries/lookups";
 import { type GitHubRepo } from "@/components/user/repo-card";
 import { Card } from "@/components/ui/card";
 import { ContributionStreaks } from "@/components/user/contro-streaks";
+import { AnimateMetrics } from "@/components/shared/animate-metrics";
 import { DashboardSidebar } from "@/components/user/dashboard-sidebar";
 import { DashboardHeader } from "@/components/user/dashboard-header";
 import { ContributionHeatmap } from "@/components/user/contribution-heatmap";
@@ -231,7 +232,7 @@ export default async function ResultPage({ searchParams }: Props) {
               )}
 
               {/* Stats Row */}
-              <div className="mt-5 grid grid-cols-2 gap-4 border-t border-zinc-800/60 pt-4 sm:grid-cols-4">
+              <AnimateMetrics className="mt-5 grid grid-cols-2 gap-4 border-t border-zinc-800/60 pt-4 sm:grid-cols-4">
                 {[
                   {
                     label: "Public repos",
@@ -242,13 +243,13 @@ export default async function ResultPage({ searchParams }: Props) {
                   { label: "Contributions", value: totalContributions },
                 ].map(({ label, value }) => (
                   <div key={label} className="text-center">
-                    <div className="text-2xl font-bold text-white tabular-nums">
+                    <div data-count={value} className="text-2xl font-bold text-white tabular-nums">
                       {value.toLocaleString()}
                     </div>
                     <div className="mt-0.5 text-xs text-zinc-500">{label}</div>
                   </div>
                 ))}
-              </div>
+              </AnimateMetrics>
             </Card>
 
             {/* ── Streaks Row ───────────────────────────────────────────── */}
@@ -273,7 +274,7 @@ export default async function ResultPage({ searchParams }: Props) {
               {/* Top Languages */}
               <Card className="border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
                 <h2 className="mb-4 text-sm font-semibold text-white">Top languages</h2>
-                <div className="space-y-3">
+                <AnimateMetrics className="space-y-3">
                   {topLanguages.map(([name, count]) => {
                     const pct = totalLangCount > 0 ? Math.round((count / totalLangCount) * 100) : 0;
                     const color = getLanguageColor(name);
@@ -289,21 +290,26 @@ export default async function ResultPage({ searchParams }: Props) {
                         <div className="flex shrink-0 items-center gap-2">
                           <div className="h-1.5 w-20 overflow-hidden rounded-full bg-zinc-800">
                             <div
-                              className="h-full rounded-full transition-all duration-700"
+                              data-bar
+                              className="h-full rounded-full"
                               style={{
                                 width: `${pct}%`,
                                 backgroundColor: color,
                               }}
                             />
                           </div>
-                          <span className="w-8 text-right text-xs text-zinc-500 tabular-nums">
+                          <span
+                            data-count={pct}
+                            data-suffix="%"
+                            className="w-8 text-right text-xs text-zinc-500 tabular-nums"
+                          >
                             {pct}%
                           </span>
                         </div>
                       </div>
                     );
                   })}
-                </div>
+                </AnimateMetrics>
               </Card>
             </div>
 

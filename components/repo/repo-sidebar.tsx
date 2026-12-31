@@ -179,6 +179,12 @@ export function RepoSidebar({
 
       {/* Bottom share */}
       <div className="mt-auto flex flex-col gap-2 px-1 pt-6">
+        <Link
+          href="/"
+          className="flex min-h-[44px] items-center justify-center rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-indigo-500"
+        >
+          Get started
+        </Link>
         <a
           href={repoUrl}
           target="_blank"

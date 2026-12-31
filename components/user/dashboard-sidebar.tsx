@@ -210,6 +210,13 @@ export function DashboardSidebar({
           <Link
             href="/"
             onClick={onItemClick}
+            className="flex min-h-[44px] items-center justify-center rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-indigo-500"
+          >
+            Get started
+          </Link>
+          <Link
+            href="/"
+            onClick={onItemClick}
             className="flex items-center gap-2 rounded-lg border border-transparent px-2.5 py-2 text-xs font-medium text-zinc-400 transition-all hover:border-zinc-800 hover:bg-zinc-800/40 hover:text-zinc-200"
           >
             <Search className="h-3.5 w-3.5 text-zinc-500" />

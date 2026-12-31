@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, ArrowRight, Search } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
 import { gsap, useGSAP } from "@/lib/shared/gsap";
 
 const HEADLINE_LEAD = "Understand any developer in ";
@@ -63,19 +63,50 @@ export function Hero({ searchInputRef }: HeroProps) {
         });
 
         const tl = gsap.timeline();
-        tl.fromTo(
-          "[data-hero-char]",
-          { opacity: 0, y: 14, scale: 0.75 },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.38,
-            stagger: 0.032,
-            ease: "back.out(1.8)",
-            clearProps: "transform",
-          },
-        )
+        tl.from("[data-hero-search]", {
+          y: 18,
+          opacity: 0,
+          scale: 0.96,
+          duration: 0.45,
+          ease: "back.out(1.7)",
+          clearProps: "transform",
+        })
+          .from(
+            "[data-hero-terminal]",
+            {
+              y: 12,
+              opacity: 0,
+              duration: 0.4,
+              ease: "power2.out",
+              clearProps: "transform",
+            },
+            "-=0.25",
+          )
+          .from(
+            "[data-matrix-cell]",
+            {
+              scale: 0.4,
+              opacity: 0,
+              duration: 0.3,
+              stagger: { amount: 0.65, from: "start" },
+              ease: "power2.out",
+              clearProps: "transform",
+            },
+            "-=0.2",
+          )
+          .fromTo(
+            "[data-hero-char]",
+            { opacity: 0, y: 14, scale: 0.75 },
+            {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.35,
+              stagger: 0.028,
+              ease: "back.out(1.8)",
+              clearProps: "transform",
+            },
+          )
           .add(() => {
             caretBlink.kill();
           })
@@ -133,98 +164,150 @@ export function Hero({ searchInputRef }: HeroProps) {
     handleSearch(sample);
   };
 
+  const matrixLevels = [
+    [0, 1, 2, 0, 1, 3, 2, 1, 0, 2, 3, 1, 0, 1, 2, 1],
+    [1, 2, 3, 1, 0, 2, 1, 2, 3, 1, 2, 0, 1, 3, 2, 0],
+    [0, 0, 2, 3, 2, 1, 0, 1, 2, 3, 1, 2, 2, 1, 0, 1],
+    [1, 2, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 0, 2, 2],
+    [0, 1, 0, 1, 2, 3, 2, 2, 1, 0, 1, 2, 3, 2, 1, 0],
+  ];
+
+  const cellColors = [
+    "bg-zinc-900/80",
+    "bg-emerald-950/70",
+    "bg-emerald-800/45",
+    "bg-emerald-500/45",
+  ];
+
   return (
     <section
       ref={sectionRef}
-      className="relative mx-auto flex w-full max-w-4xl flex-col items-center justify-center px-4 pt-8 pb-10 text-center sm:px-6 sm:pt-16 sm:pb-16"
+      className="relative mx-auto flex w-full max-w-4xl flex-col items-center justify-between gap-5 px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center max-sm:min-h-[calc(100dvh-3.5rem)] sm:justify-center sm:gap-0 sm:px-6 sm:pt-16 sm:pb-16"
     >
-      {/* Headline */}
-      <h1
-        aria-label={`${HEADLINE_LEAD}${HEADLINE_ACCENT}`}
-        className="text-[28px] leading-[1.15] font-extrabold tracking-tight text-white sm:text-5xl md:text-6xl"
+      <div className="w-full">
+        {/* Headline */}
+        <h1
+          aria-label={`${HEADLINE_LEAD}${HEADLINE_ACCENT}`}
+          className="text-[28px] leading-[1.15] font-extrabold tracking-tight text-white sm:text-5xl md:text-6xl"
+        >
+          {renderAnimatedWords(HEADLINE_LEAD, "lead")}
+          <span className="text-indigo-400">
+            {renderAnimatedWords(
+              HEADLINE_ACCENT,
+              "acc",
+              <span
+                data-hero-caret
+                aria-hidden="true"
+                className="ml-0.5 inline-block h-[0.85em] w-[2px] translate-y-[0.08em] bg-indigo-400 align-baseline opacity-0"
+              />,
+            )}
+          </span>
+        </h1>
+      </div>
+
+      {/* Subtle dark-faded developer terminal & commit matrix (mobile + desktop) */}
+      <div
+        data-hero-terminal
+        aria-hidden="true"
+        className="w-full max-w-sm overflow-hidden rounded-xl border border-zinc-800/60 bg-[#0b0d15]/90 p-3.5 text-left sm:mt-7 sm:max-w-md sm:p-4"
+        style={{
+          maskImage: "linear-gradient(to bottom, black 65%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(to bottom, black 65%, transparent 100%)",
+        }}
       >
-        {renderAnimatedWords(HEADLINE_LEAD, "lead")}
-        <span className="text-indigo-400">
-          {renderAnimatedWords(
-            HEADLINE_ACCENT,
-            "acc",
-            <span
-              data-hero-caret
-              aria-hidden="true"
-              className="ml-0.5 inline-block h-[0.85em] w-[2px] translate-y-[0.08em] bg-indigo-400 align-baseline opacity-0"
-            />,
+        <div className="mb-2.5 flex items-center justify-between border-b border-zinc-800/60 pb-2 font-mono text-[10px] text-zinc-500">
+          <span className="flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/70" />
+            ~/slatex/inspect
+          </span>
+          <span>github.graphql</span>
+        </div>
+
+        <div className="space-y-1 font-mono text-[11px] leading-relaxed">
+          <div className="text-zinc-300">
+            <span className="text-indigo-400">$</span> slatex analyze @developer
+          </div>
+          <div className="text-zinc-500">
+            → commits: <span className="text-zinc-300">1,482</span> · streak:{" "}
+            <span className="text-emerald-400/90">30d</span>
+          </div>
+          <div className="text-zinc-500">
+            → stack: <span className="text-zinc-300">TypeScript</span> ·{" "}
+            <span className="text-zinc-400">Rust</span>
+          </div>
+        </div>
+
+        <div className="mt-3 grid grid-cols-16 gap-1">
+          {matrixLevels.flatMap((row, rIdx) =>
+            row.map((lvl, cIdx) => (
+              <span
+                key={`${rIdx}-${cIdx}`}
+                data-matrix-cell
+                className={`aspect-square rounded-[2px] ${cellColors[lvl]}`}
+              />
+            )),
           )}
-        </span>
-      </h1>
+        </div>
+      </div>
 
-      {/* Subtitle */}
-      <p className="mt-3 max-w-md text-[13px] leading-relaxed font-normal text-zinc-400 sm:mt-4 sm:max-w-xl sm:text-base md:text-lg">
-        Look up a GitHub profile or repository to see languages, activity, and top projects. Compare
-        two developers side by side.
-      </p>
-
-      {/* Search Box - Fast, mobile-first responsive */}
-      <form
-        onSubmit={handleSubmit}
-        className="mt-5 w-full max-w-2xl rounded-xl border border-zinc-700/80 bg-[#0e111c] p-1.5 shadow-lg transition-all sm:mt-8"
-      >
-        <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
-          <div className="flex flex-1 items-center px-3 py-1.5 sm:py-1">
-            <Search className="mr-2 h-4 w-4 shrink-0 text-zinc-400" suppressHydrationWarning />
+      <div className="w-full sm:mt-8">
+        {/* Search Box - Fast, mobile-first responsive */}
+        <form
+          data-hero-search
+          onSubmit={handleSubmit}
+          className="mx-auto w-full max-w-2xl rounded-xl border border-zinc-700/80 bg-[#0e111c] p-1.5 shadow-lg transition-all"
+        >
+          <div className="flex items-center gap-2 pl-3">
             <input
               ref={searchInputRef as React.RefObject<HTMLInputElement>}
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="GitHub username or owner/repo"
-              className="landing-search-input w-full bg-transparent py-0.5 text-sm font-medium text-white placeholder-zinc-500 outline-none sm:py-1 sm:text-base"
+              aria-label="GitHub username or repository"
+              className="landing-search-input min-h-[44px] w-full bg-transparent py-1 text-sm font-medium text-white placeholder-zinc-500 outline-none sm:text-base"
               disabled={isLoading}
             />
-          </div>
-          <button
-            type="submit"
-            disabled={isLoading || !query.trim()}
-            className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-indigo-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {isLoading ? (
-              <>
+            <button
+              type="submit"
+              aria-label="Search GitHub"
+              disabled={isLoading || !query.trim()}
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-lg bg-indigo-600 text-white transition-all hover:bg-indigo-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" suppressHydrationWarning />
-                <span>Searching...</span>
-              </>
-            ) : (
-              <>
-                <span>Analyze</span>
-                <ArrowRight className="hidden h-4 w-4 sm:inline-block" suppressHydrationWarning />
-              </>
-            )}
+              ) : (
+                <Search className="h-4 w-4" suppressHydrationWarning />
+              )}
+            </button>
+          </div>
+        </form>
+
+        {/* Try Chips */}
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-zinc-400 sm:mt-5">
+          <span className="font-medium text-zinc-500">Try:</span>
+          <button
+            type="button"
+            onClick={() => handleChipClick("ritesh5585")}
+            className="min-h-[36px] cursor-pointer rounded-md border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 font-mono text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
+          >
+            ritesh5585
+          </button>
+          <button
+            type="button"
+            onClick={() => handleChipClick("callmegautam")}
+            className="min-h-[36px] cursor-pointer rounded-md border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 font-mono text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
+          >
+            callmegautam
+          </button>
+          <button
+            type="button"
+            onClick={() => handleChipClick("alex/what-happens-when")}
+            className="min-h-[36px] cursor-pointer rounded-md border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 font-mono text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
+          >
+            alex/what-happens-when
           </button>
         </div>
-      </form>
-
-      {/* Try Chips */}
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-zinc-400 sm:mt-5">
-        <span className="font-medium text-zinc-500">Try:</span>
-        <button
-          type="button"
-          onClick={() => handleChipClick("ritesh5585")}
-          className="cursor-pointer rounded-md border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 font-mono text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
-        >
-          ritesh5585
-        </button>
-        <button
-          type="button"
-          onClick={() => handleChipClick("callmegautam")}
-          className="cursor-pointer rounded-md border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 font-mono text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
-        >
-          callmegautam
-        </button>
-        <button
-          type="button"
-          onClick={() => handleChipClick("alex/what-happens-when")}
-          className="cursor-pointer rounded-md border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 font-mono text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
-        >
-          alex/what-happens-when
-        </button>
       </div>
     </section>
   );

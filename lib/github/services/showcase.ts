@@ -20,12 +20,22 @@ const ACTIVE_SHOWCASE_USERS = [
   "torvalds",
 ] as const;
 
-export async function getShowcaseData(requestedIndex?: number): Promise<ShowcaseData> {
+export async function getShowcaseData(
+  requestedIndex?: number,
+  excludeLogin?: string,
+): Promise<ShowcaseData> {
   const total = ACTIVE_SHOWCASE_USERS.length;
-  const idx =
-    typeof requestedIndex === "number" && Number.isFinite(requestedIndex)
-      ? ((Math.trunc(requestedIndex) % total) + total) % total
-      : Math.floor(Math.random() * total);
+  let idx: number;
+  if (typeof requestedIndex === "number" && Number.isFinite(requestedIndex)) {
+    idx = ((Math.trunc(requestedIndex) % total) + total) % total;
+  } else {
+    const normalizedExclude = excludeLogin?.trim().toLowerCase();
+    const candidates = ACTIVE_SHOWCASE_USERS.map((_, i) => i).filter(
+      (i) => ACTIVE_SHOWCASE_USERS[i].toLowerCase() !== normalizedExclude,
+    );
+    const pool = candidates.length > 0 ? candidates : [0];
+    idx = pool[Math.floor(Math.random() * pool.length)];
+  }
 
   const primaryUser = ACTIVE_SHOWCASE_USERS[idx];
   const opponentUser = ACTIVE_SHOWCASE_USERS[(idx + 1) % total];

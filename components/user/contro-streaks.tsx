@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { Flame } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { gsap, useGSAP } from "@/lib/shared/gsap";
+import { AnimateMetrics } from "@/components/shared/animate-metrics";
 
 type ContributionDay = {
   date: string;
@@ -150,58 +150,8 @@ function fmtMonthYear(d: Date | null) {
 }
 
 export function ContributionStreaks({ contributions, totalContributions }: Props) {
-  const containerRef = useRef<HTMLDivElement>(null);
   const stats = useMemo(() => computeStreaks(contributions), [contributions]);
   const total = totalContributions ?? stats.total;
-
-  useGSAP(
-    () => {
-      const root = containerRef.current;
-      if (!root) return;
-
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: root,
-            start: "top 85%",
-            once: true,
-          },
-        });
-
-        root.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => {
-          const target = Number(el.dataset.count ?? 0);
-          const counter = { val: 0 };
-          el.textContent = "0";
-          tl.to(
-            counter,
-            {
-              val: target,
-              duration: 1,
-              ease: "power2.out",
-              onUpdate: () => {
-                el.textContent = Math.round(counter.val).toLocaleString();
-              },
-            },
-            0,
-          );
-        });
-
-        const ring = root.querySelector<SVGCircleElement>("[data-ring]");
-        if (ring) {
-          const circumference = Number(ring.dataset.circumference ?? 0);
-          const targetOffset = Number(ring.dataset.offset ?? 0);
-          tl.fromTo(
-            ring,
-            { strokeDashoffset: circumference },
-            { strokeDashoffset: targetOffset, duration: 1, ease: "power2.out" },
-            0,
-          );
-        }
-      });
-    },
-    { scope: containerRef, dependencies: [total, stats.current, stats.longest] },
-  );
 
   const currentRange =
     stats.current > 0
@@ -216,7 +166,7 @@ export function ContributionStreaks({ contributions, totalContributions }: Props
   const totalRange = `${fmtMonthYear(stats.firstDate)} – Present`;
 
   return (
-    <div ref={containerRef} className="w-full">
+    <AnimateMetrics className="w-full" triggerKey={`${total}-${stats.current}-${stats.longest}`}>
       <Card className="overflow-hidden border-zinc-800/80 bg-zinc-900/50 backdrop-blur-md">
         <div className="grid grid-cols-2 divide-y divide-zinc-800/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {/* ── Total Contributions ── */}
@@ -235,7 +185,7 @@ export function ContributionStreaks({ contributions, totalContributions }: Props
           </div>
         </div>
       </Card>
-    </div>
+    </AnimateMetrics>
   );
 }
 
