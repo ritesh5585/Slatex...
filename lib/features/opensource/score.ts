@@ -1,7 +1,7 @@
 import type { Signal, UserSignals, ScoredProject, FitLabel } from "./types";
 import type { SearchItem } from "./queries";
 import { getStarterIssues } from "./queries";
-import { getLanguageColor } from "@/lib/language-colors";
+import { getLanguageColor } from "@/lib/shared/language-colors";
 
 // Scoring rules as described in spec:
 // +3 language match, +2 topic/keyword match, +2 has ≥3 good-first-issues,

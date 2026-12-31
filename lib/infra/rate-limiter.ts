@@ -1,7 +1,7 @@
 import { Ratelimit } from "@upstash/ratelimit";
 import { headers } from "next/headers";
 import { redis } from "./redis";
-import { ClientRateLimitError } from "./github/with-github-errors";
+import { ClientRateLimitError } from "@/lib/github/with-github-errors";
 
 // Standard limiter for GitHub data lookups (60 req/hr per IP)
 const limiter = redis

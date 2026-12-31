@@ -1,9 +1,9 @@
 import { githubGraphQL } from "../client";
 import { COMPARE_QUERY } from "../queries/compare.query";
 import { GitHubAPIError, NotFoundError } from "../with-github-errors";
-import { getLanguageColor } from "@/lib/language-colors";
-import { cached } from "@/lib/cache";
-import { enforceLimit } from "@/lib/rate-limiter";
+import { getLanguageColor } from "@/lib/shared/language-colors";
+import { cached } from "@/lib/infra/cache";
+import { enforceLimit } from "@/lib/infra/rate-limiter";
 import type { ComparedUser, MonthlyPoint, ComparisonInsight, ComparisonResult } from "../types";
 
 export type { ComparedUser, MonthlyPoint, ComparisonResult };

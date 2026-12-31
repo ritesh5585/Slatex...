@@ -15,7 +15,7 @@ import {
   Award,
   RefreshCw,
 } from "lucide-react";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/shared/gsap";
 import type { ShowcaseData } from "@/lib/github/services/showcase";
 
 interface ShowcaseProps {

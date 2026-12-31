@@ -2,8 +2,8 @@ import { getProfileBundle } from "@/lib/github";
 import { getUserSignals } from "./skills";
 import { searchProjects } from "./queries";
 import { scoreAllProjects } from "./score";
-import { cached } from "@/lib/cache";
-import { enforceFindRepoLimit } from "@/lib/rate-limiter";
+import { cached } from "@/lib/infra/cache";
+import { enforceFindRepoLimit } from "@/lib/infra/rate-limiter";
 import type { FindProjectsResult } from "./types";
 
 export async function findProjectsForUser(username: string): Promise<FindProjectsResult> {

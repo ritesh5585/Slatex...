@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import type { ScoredProject } from "@/lib/api/opensource/types";
+import type { ScoredProject } from "@/lib/features/opensource/types";
 import { Button } from "@/components/ui/button";
 
 interface ProjectCardProps {

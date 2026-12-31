@@ -1,5 +1,5 @@
-import { cached } from "@/lib/cache";
-import { getLanguageColor } from "@/lib/language-colors";
+import { cached } from "@/lib/infra/cache";
+import { getLanguageColor } from "@/lib/shared/language-colors";
 import { getProfileBundle, type ProfileBundle } from "./profile-bundle";
 import { getRepoBundle } from "./repo-bundle";
 import { getRepoCommitActivity } from "./repo-insights";

@@ -13,7 +13,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import type { GitHubCommitActivityWeek } from "@/lib/github/types";
-import { buildActivityChartData } from "@/lib/commit-activity";
+import { buildActivityChartData } from "@/lib/shared/commit-activity";
 
 interface Props {
   activity: GitHubCommitActivityWeek[];

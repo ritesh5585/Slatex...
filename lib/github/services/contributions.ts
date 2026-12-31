@@ -4,8 +4,8 @@ import {
   GET_USER_COMMIT_CONTRIBUTIONS_QUERY,
 } from "../queries/contributions.query";
 import { NotFoundError } from "../with-github-errors";
-import { cached } from "@/lib/cache";
-import { enforceLimit } from "@/lib/rate-limiter";
+import { cached } from "@/lib/infra/cache";
+import { enforceLimit } from "@/lib/infra/rate-limiter";
 import type { ContributionCalendar, RepoCommitContribution, UserCommitActivity } from "../types";
 
 interface ContributionsResponse {

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { compareGitHubUsers, withGithubErrors } from "@/lib/github";
-import { ownerSchema } from "@/lib/validation";
+import { ownerSchema } from "@/lib/shared/validation";
 
 export const GET = withGithubErrors(async (req: Request) => {
   const { searchParams } = new URL(req.url);

@@ -1,5 +1,5 @@
 import { count, countDistinct } from "drizzle-orm";
-import { cached } from "@/lib/cache";
+import { cached } from "@/lib/infra/cache";
 import { db } from "../index";
 import { lookups } from "../schema";
 

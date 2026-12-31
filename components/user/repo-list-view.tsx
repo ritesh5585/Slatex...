@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import { Search, Filter, ArrowUpDown, X, BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
 import { RepoCard, type GitHubRepo } from "@/components/user/repo-card";
-import { getLanguageColor } from "@/lib/language-colors";
+import { getLanguageColor } from "@/lib/shared/language-colors";
 
 interface RepoListViewProps {
   repos: GitHubRepo[];

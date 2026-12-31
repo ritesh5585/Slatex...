@@ -21,7 +21,7 @@ import {
   ClientRateLimitError,
 } from "@/lib/github";
 import { RateLimited } from "@/components/shared/rate-limited";
-import { ownerSchema, repoSchema } from "@/lib/validation";
+import { ownerSchema, repoSchema } from "@/lib/shared/validation";
 
 interface Props {
   searchParams: Promise<{ owner?: string; repo?: string; url?: string }>;

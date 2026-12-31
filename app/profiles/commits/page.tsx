@@ -26,7 +26,7 @@ import {
   ClientRateLimitError,
 } from "@/lib/github";
 import { RateLimited } from "@/components/shared/rate-limited";
-import { daysAgoLabel } from "@/lib/time";
+import { daysAgoLabel } from "@/lib/shared/time";
 
 interface Props {
   searchParams: Promise<{ username?: string }>;

@@ -1,7 +1,7 @@
 import { githubGraphQL } from "../client";
 import { GET_COMMIT_HISTORY_QUERY } from "../queries/commits.query";
-import { cached } from "@/lib/cache";
-import { enforceLimit } from "@/lib/rate-limiter";
+import { cached } from "@/lib/infra/cache";
+import { enforceLimit } from "@/lib/infra/rate-limiter";
 import type { CommitNode } from "../types";
 
 interface CommitHistoryResponse {

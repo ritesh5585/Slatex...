@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AlertCircle, UserX, RefreshCw, GitFork } from "lucide-react";
-import { findProjectsForUser } from "@/lib/api/opensource/recommend";
+import { findProjectsForUser } from "@/lib/features/opensource/recommend";
 import { FindSearchForm } from "@/components/find/FindSearchForm";
 import { FindProjectsResults } from "@/components/find/FindProjectsResults";
 import ErrorPage from "@/components/shared/Error";

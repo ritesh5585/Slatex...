@@ -3,7 +3,7 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "@/lib/db";
 import * as authSchema from "@/lib/db/schema/auth";
-import { getEnv } from "@/lib/env";
+import { getEnv } from "@/lib/shared/env";
 
 const env = getEnv();
 

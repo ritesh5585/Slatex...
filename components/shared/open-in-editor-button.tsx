@@ -1,5 +1,5 @@
 import { Code2 } from "lucide-react";
-import { githubDevUrl } from "@/lib/editor/links";
+import { githubDevUrl } from "@/lib/shared/links";
 
 interface Props {
   owner: string;

@@ -1,8 +1,8 @@
 import { githubGraphQL } from "../client";
 import { GET_PROFILE_BUNDLE_QUERY } from "../queries/bundles.query";
 import { NotFoundError } from "../with-github-errors";
-import { cached } from "@/lib/cache";
-import { enforceLimit } from "@/lib/rate-limiter";
+import { cached } from "@/lib/infra/cache";
+import { enforceLimit } from "@/lib/infra/rate-limiter";
 import type { GitHubUserGQL, GitHubUserRepoGQL, ContributionDay } from "../types";
 
 // ── Raw GQL response shape ────────────────────────────────────────────────────

@@ -2,7 +2,11 @@
 
 import React, { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { FindProjectsResult, ScoredProject, UserSignals } from "@/lib/api/opensource/types";
+import type {
+  FindProjectsResult,
+  ScoredProject,
+  UserSignals,
+} from "@/lib/features/opensource/types";
 import { ProfileSummary } from "./ProfileSummary";
 import { SignalChips } from "./SignalChips";
 import { FilterBar, type DifficultyFilter, type SortOption } from "./FilterBar";

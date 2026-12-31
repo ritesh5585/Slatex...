@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { githubDevUrl } from "@/lib/editor/links";
+import { githubDevUrl } from "@/lib/shared/links";
 
 describe("githubDevUrl", () => {
   it("builds the base url", () => {

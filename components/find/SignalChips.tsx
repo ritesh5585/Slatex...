@@ -1,5 +1,5 @@
 "use client";
-import type { Signal } from "@/lib/api/opensource/types";
+import type { Signal } from "@/lib/features/opensource/types";
 
 interface SignalChipsProps {
   signals: Signal[];
