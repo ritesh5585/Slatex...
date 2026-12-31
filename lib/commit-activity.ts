@@ -1,6 +1,6 @@
-import type { GitHubCommitActivityWeek } from "@/lib/api/github/types";
+import type { GitHubCommitActivityWeek } from "@/lib/github/types";
 
-export interface ActivityChartPoint {
+interface ActivityChartPoint {
   label: string;
   Commits: number;
   "Pull Requests": number;
@@ -12,7 +12,7 @@ export interface ActivityChartSummary {
   hasData: boolean;
 }
 
-export function formatWeekLabel(timestamp: number): string {
+function formatWeekLabel(timestamp: number): string {
   const d = new Date(timestamp * 1000);
   if (Number.isNaN(d.getTime())) return "";
   return d.toLocaleDateString("en-US", {

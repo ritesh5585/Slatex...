@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { X, ArrowRight, GitCompare, Sparkles, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import type { ComparisonResult } from "@/lib/api/github";
+import type { ComparisonResult } from "@/lib/github/types";
 
 interface CompareModalProps {
   isOpen: boolean;

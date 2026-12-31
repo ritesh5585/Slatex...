@@ -1,4 +1,4 @@
-export type SignalKind = "language" | "topic" | "keyword";
+type SignalKind = "language" | "topic" | "keyword";
 
 export interface Signal {
   id: string;

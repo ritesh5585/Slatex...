@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { compareGitHubUsers } from "@/lib/api/github/services/compare";
-import { withGithubErrors } from "@/lib/api/with-github-errors";
+import { compareGitHubUsers, withGithubErrors } from "@/lib/github";
 import { ownerSchema } from "@/lib/validation";
 
 export const GET = withGithubErrors(async (req: Request) => {

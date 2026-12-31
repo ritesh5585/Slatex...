@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { getLanguageColor } from "@/lib/language-colors";
 import Link from "next/link";
 
-import type { GitHubRepo } from "@/lib/api/github/types";
+import type { GitHubRepo } from "@/lib/github/types";
 export type { GitHubRepo };
 
 interface RepoCardProps {

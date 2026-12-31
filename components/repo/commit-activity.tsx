@@ -12,7 +12,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import type { GitHubCommitActivityWeek } from "@/lib/api/github/types";
+import type { GitHubCommitActivityWeek } from "@/lib/github/types";
 import { buildActivityChartData } from "@/lib/commit-activity";
 
 interface Props {

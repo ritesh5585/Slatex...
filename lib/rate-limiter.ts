@@ -1,7 +1,7 @@
 import { Ratelimit } from "@upstash/ratelimit";
 import { headers } from "next/headers";
 import { redis } from "./redis";
-import { ClientRateLimitError } from "./api/with-github-errors";
+import { ClientRateLimitError } from "./github/with-github-errors";
 
 // Standard limiter for GitHub data lookups (60 req/hr per IP)
 const limiter = redis
@@ -55,5 +55,3 @@ export async function enforceFindRepoLimit(reason = "find/repo") {
   console.log(`[rl:find] result reason=${reason} success=${success} remaining=${remaining}`);
   if (!success) throw new ClientRateLimitError(Math.max(1, Math.ceil((reset - Date.now()) / 1000)));
 }
-
-export const enforceFindLimit = enforceFindRepoLimit;

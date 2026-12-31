@@ -18,7 +18,7 @@ import {
   NotFoundError,
   RateLimitError,
   ClientRateLimitError,
-} from "@/lib/api/github";
+} from "@/lib/github";
 import { RateLimited } from "@/components/shared/rate-limited";
 import { hoursAgoLabel } from "@/lib/time";
 

@@ -1,4 +1,4 @@
-export const LANGUAGE_COLORS: Record<string, string> = {
+const LANGUAGE_COLORS: Record<string, string> = {
   TypeScript: "#3178c6",
   JavaScript: "#f7df1e",
   Python: "#3572a5",
@@ -48,7 +48,7 @@ export const LANGUAGE_COLORS: Record<string, string> = {
   TeX: "#3D6117",
 };
 
-export const FALLBACK_LANGUAGE_COLORS = [
+const FALLBACK_LANGUAGE_COLORS = [
   "#3b82f6", // Blue
   "#8b5cf6", // Violet
   "#ec4899", // Pink

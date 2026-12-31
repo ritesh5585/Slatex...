@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Star, GitFork, Triangle } from "lucide-react";
-import type { GitHubRepoGQL } from "@/lib/api/github";
+import type { GitHubRepoGQL } from "@/lib/github/types";
 
 interface Props {
   repo: GitHubRepoGQL;

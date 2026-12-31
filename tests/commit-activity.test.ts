@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildActivityChartData, normalizeCommitActivity } from "@/lib/commit-activity";
-import type { GitHubCommitActivityWeek } from "@/lib/api/github/types";
+import type { GitHubCommitActivityWeek } from "@/lib/github/types";
 
 describe("normalizeCommitActivity", () => {
   it("filters invalid weeks, deduplicates, and sorts ascending by week", () => {

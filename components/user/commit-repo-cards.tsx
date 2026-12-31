@@ -7,7 +7,7 @@ import { GitCommit, Star, ExternalLink, Search, Calendar, Layers } from "lucide-
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { getLanguageColor } from "@/lib/language-colors";
-import type { RepoCommitContribution } from "@/lib/api/github/types";
+import type { RepoCommitContribution } from "@/lib/github/types";
 
 interface CommitRepoCardsProps {
   repoContributions: RepoCommitContribution[];
