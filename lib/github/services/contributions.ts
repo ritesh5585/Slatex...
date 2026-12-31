@@ -3,7 +3,7 @@ import {
   GET_CONTRIBUTIONS_QUERY,
   GET_USER_COMMIT_CONTRIBUTIONS_QUERY,
 } from "../queries/contributions.query";
-import { NotFoundError } from "@/lib/api/with-github-errors";
+import { NotFoundError } from "../with-github-errors";
 import { cached } from "@/lib/cache";
 import { enforceLimit } from "@/lib/rate-limiter";
 import type { ContributionCalendar, RepoCommitContribution, UserCommitActivity } from "../types";

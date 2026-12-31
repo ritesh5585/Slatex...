@@ -1,5 +1,5 @@
 import { Star, GitFork, AlertCircle, GitPullRequest, Users2 } from "lucide-react";
-import type { GitHubRepoGQL } from "@/lib/api/github";
+import type { GitHubRepoGQL } from "@/lib/github/types";
 
 interface Props {
   repo: GitHubRepoGQL;

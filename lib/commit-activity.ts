@@ -1,4 +1,4 @@
-import type { GitHubCommitActivityWeek } from "@/lib/api/github/types";
+import type { GitHubCommitActivityWeek } from "@/lib/github/types";
 
 interface ActivityChartPoint {
   label: string;

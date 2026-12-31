@@ -2,7 +2,7 @@
 
 import React from "react";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
-import { MonthlyPoint } from "@/lib/api/github/services/compare";
+import type { MonthlyPoint } from "@/lib/github/types";
 
 interface MonthlyChartProps {
   data: MonthlyPoint[];

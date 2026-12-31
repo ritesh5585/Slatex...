@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { getUserContributions } from "@/lib/api/github";
-import { withGithubErrors } from "@/lib/api/with-github-errors";
+import { getUserContributions, withGithubErrors } from "@/lib/github";
 import { ownerSchema } from "@/lib/validation";
 
 export const GET = withGithubErrors(
