@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Zap, Layers, GitCompare, Activity, FileCode2, ShieldCheck } from "lucide-react";
+import { ScrollReveal } from "@/components/shared/scroll-reveal";
 
 export function Capabilities() {
   const capabilities = [
@@ -56,10 +57,11 @@ export function Capabilities() {
       </div>
 
       {/* 2 Cards per row on Mobile, 3 on Desktop, reduced height */}
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-3">
+      <ScrollReveal className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-3">
         {capabilities.map((cap) => (
           <div
             key={cap.title}
+            data-reveal
             className="group relative flex flex-col justify-between rounded-xl border border-zinc-800/90 bg-[#0e111c]/90 p-3 shadow-sm transition-all duration-150 hover:border-zinc-700 hover:bg-[#121524] sm:p-4"
           >
             <div>
@@ -81,7 +83,7 @@ export function Capabilities() {
             </div>
           </div>
         ))}
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

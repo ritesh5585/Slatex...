@@ -2,18 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/shared/gsap";
-
-function findScrollContainer(el: HTMLElement | null): HTMLElement | undefined {
-  let parent = el?.parentElement ?? null;
-  while (parent && parent !== document.body) {
-    const style = window.getComputedStyle(parent);
-    if (style.overflowY === "auto" || style.overflowY === "scroll") {
-      return parent;
-    }
-    parent = parent.parentElement;
-  }
-  return undefined;
-}
+import { findScrollContainer } from "@/lib/shared/motion";
 
 function formatNumber(val: number, format: string | undefined, decimals: number): string {
   if (format === "compact") {

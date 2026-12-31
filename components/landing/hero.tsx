@@ -4,6 +4,7 @@ import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Search } from "lucide-react";
 import { gsap, useGSAP } from "@/lib/shared/gsap";
+import { BOUNCE_APPEAR } from "@/lib/shared/motion";
 
 const HEADLINE_LEAD = "Understand any developer in ";
 const HEADLINE_ACCENT = "one search.";
@@ -63,36 +64,39 @@ export function Hero({ searchInputRef }: HeroProps) {
         });
 
         const tl = gsap.timeline();
-        tl.from("[data-hero-search]", {
-          y: 18,
-          opacity: 0,
-          scale: 0.96,
-          duration: 0.45,
-          ease: "back.out(1.7)",
-          clearProps: "transform",
-        })
+        tl.from(
+          "[data-hero-search]",
+          {
+            y: BOUNCE_APPEAR.y,
+            scale: BOUNCE_APPEAR.scale,
+            duration: BOUNCE_APPEAR.duration,
+            ease: BOUNCE_APPEAR.ease,
+            clearProps: "transform",
+          },
+          0,
+        )
           .from(
             "[data-hero-terminal]",
             {
-              y: 12,
-              opacity: 0,
-              duration: 0.4,
-              ease: "power2.out",
+              y: BOUNCE_APPEAR.y,
+              scale: BOUNCE_APPEAR.scale,
+              duration: BOUNCE_APPEAR.duration,
+              ease: BOUNCE_APPEAR.ease,
               clearProps: "transform",
             },
-            "-=0.25",
+            0,
           )
           .from(
             "[data-matrix-cell]",
             {
               scale: 0.4,
               opacity: 0,
-              duration: 0.3,
+              duration: 0.35,
               stagger: { amount: 0.65, from: "start" },
               ease: "power2.out",
-              clearProps: "transform",
+              clearProps: "transform,opacity",
             },
-            "-=0.2",
+            0,
           )
           .fromTo(
             "[data-hero-char]",
@@ -106,6 +110,7 @@ export function Hero({ searchInputRef }: HeroProps) {
               ease: "back.out(1.8)",
               clearProps: "transform",
             },
+            0,
           )
           .add(() => {
             caretBlink.kill();

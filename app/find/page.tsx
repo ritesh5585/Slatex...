@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { FindSearchForm } from "@/components/find/FindSearchForm";
+import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { GitFork } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -11,9 +12,9 @@ export const metadata: Metadata = {
 
 export default function FindPage() {
   return (
-    <div className="flex flex-col gap-6">
+    <ScrollReveal className="flex flex-col gap-6">
       {/* Page header */}
-      <div>
+      <div data-reveal>
         <h1
           className="text-[20px] leading-tight font-semibold"
           style={{ color: "var(--text-primary)" }}
@@ -27,10 +28,13 @@ export default function FindPage() {
       </div>
 
       {/* Search form */}
-      <FindSearchForm />
+      <div data-reveal>
+        <FindSearchForm />
+      </div>
 
       {/* Empty state prompt */}
       <div
+        data-reveal
         className="mt-4 flex flex-col items-center gap-4 rounded-[12px] border py-12 text-center"
         style={{ borderColor: "var(--border)", background: "var(--surface)" }}
       >
@@ -66,6 +70,6 @@ export default function FindPage() {
           </code>
         </p>
       </div>
-    </div>
+    </ScrollReveal>
   );
 }

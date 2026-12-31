@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { Search, Filter, ArrowUpDown, X, BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
 import { RepoCard, type GitHubRepo } from "@/components/user/repo-card";
 import { getLanguageColor } from "@/lib/shared/language-colors";
+import { ScrollReveal } from "@/components/shared/scroll-reveal";
 
 interface RepoListViewProps {
   repos: GitHubRepo[];
@@ -242,7 +243,9 @@ export function RepoListView({ repos }: RepoListViewProps) {
       {paginatedRepos.length > 0 ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {paginatedRepos.map((repo, index) => (
-            <RepoCard key={repo.id} repo={repo} index={index} />
+            <ScrollReveal key={repo.id}>
+              <RepoCard repo={repo} index={index} />
+            </ScrollReveal>
           ))}
         </div>
       ) : (

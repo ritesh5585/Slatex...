@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/shared/gsap";
+import { BOUNCE_APPEAR, findScrollContainer } from "@/lib/shared/motion";
 
 export function ScrollReveal({
   children,
@@ -19,43 +20,47 @@ export function ScrollReveal({
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) return;
 
-    const items = Array.from(root.querySelectorAll<HTMLElement>("[data-reveal]"));
-    if (items.length === 0) return;
+    const targets = Array.from(root.querySelectorAll<HTMLElement>("[data-reveal]"));
+    const items = targets.length > 0 ? targets : [root];
 
-    let animated = false;
+    let isVisible = false;
     const play = () => {
-      if (animated) return;
-      animated = true;
+      if (isVisible) return;
+      isVisible = true;
+      gsap.killTweensOf(items);
       gsap.fromTo(
         items,
-        { y: 18, opacity: 0 },
+        { y: BOUNCE_APPEAR.y, scale: BOUNCE_APPEAR.scale },
         {
           y: 0,
-          opacity: 1,
-          duration: 0.5,
-          stagger: 0.07,
-          ease: "power2.out",
-          clearProps: "transform,opacity",
+          scale: 1,
+          duration: BOUNCE_APPEAR.duration,
+          stagger: BOUNCE_APPEAR.stagger,
+          ease: BOUNCE_APPEAR.ease,
+          clearProps: "transform",
         },
       );
     };
 
+    const scroller = findScrollContainer(root);
     const rect = root.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.95) {
+    const viewBottom = scroller ? scroller.getBoundingClientRect().bottom : window.innerHeight;
+    if (rect.top < viewBottom * 0.98 && rect.bottom > 0) {
       play();
-      return;
     }
-
-    gsap.set(items, { y: 18, opacity: 0 });
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          play();
-          observer.disconnect();
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            play();
+          } else {
+            isVisible = false;
+            gsap.killTweensOf(items);
+          }
         }
       },
-      { threshold: 0.05, rootMargin: "0px 0px -30px 0px" },
+      { root: scroller ?? null, threshold: 0.02 },
     );
 
     observer.observe(root);
@@ -63,7 +68,7 @@ export function ScrollReveal({
     return () => {
       observer.disconnect();
       gsap.killTweensOf(items);
-      gsap.set(items, { clearProps: "transform,opacity" });
+      gsap.set(items, { clearProps: "transform" });
     };
   }, []);
 

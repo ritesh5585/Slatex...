@@ -28,6 +28,7 @@ import {
 import { MonthlyContributionChart } from "@/components/compare/monthly-chart";
 import { CompareSearchBar } from "@/components/compare/compare-search-bar";
 import { RateLimited } from "@/components/shared/rate-limited";
+import { ScrollReveal } from "@/components/shared/scroll-reveal";
 
 interface Props {
   searchParams: Promise<{ user1?: string; user2?: string }>;
@@ -332,10 +333,14 @@ export default async function ComparePage({ searchParams }: Props) {
           <CompareSearchBar initialU1={a.login} initialU2={b.login} />
 
           {/* Profile Identity Cards */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <ProfileCard user={a} accent="blue" />
-            <ProfileCard user={b} accent="amber" />
-          </div>
+          <ScrollReveal className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div data-reveal>
+              <ProfileCard user={a} accent="blue" />
+            </div>
+            <div data-reveal>
+              <ProfileCard user={b} accent="amber" />
+            </div>
+          </ScrollReveal>
 
           {/* Dynamic Verdict Callout */}
           <p className="px-1 text-sm leading-relaxed font-medium text-zinc-300">
@@ -357,9 +362,12 @@ export default async function ComparePage({ searchParams }: Props) {
             </div>
 
             {/* 4 Core Domain Winner Cards */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <ScrollReveal className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {/* More Projects */}
-              <div className="space-y-1 rounded-xl border border-zinc-800 bg-[#0e111c]/70 p-4 backdrop-blur-md">
+              <div
+                data-reveal
+                className="space-y-1 rounded-xl border border-zinc-800 bg-[#0e111c]/70 p-4 backdrop-blur-md"
+              >
                 <div className="flex items-center gap-2 text-xs font-semibold text-zinc-400">
                   <FolderGit2 className="h-4 w-4 text-indigo-400" />
                   <span>More Projects</span>
@@ -371,7 +379,10 @@ export default async function ComparePage({ searchParams }: Props) {
               </div>
 
               {/* Best Content & Stars */}
-              <div className="space-y-1 rounded-xl border border-zinc-800 bg-[#0e111c]/70 p-4 backdrop-blur-md">
+              <div
+                data-reveal
+                className="space-y-1 rounded-xl border border-zinc-800 bg-[#0e111c]/70 p-4 backdrop-blur-md"
+              >
                 <div className="flex items-center gap-2 text-xs font-semibold text-zinc-400">
                   <Star className="h-4 w-4 text-amber-400" />
                   <span>Best Content &amp; Impact</span>
@@ -384,7 +395,10 @@ export default async function ComparePage({ searchParams }: Props) {
               </div>
 
               {/* Higher Activity */}
-              <div className="space-y-1 rounded-xl border border-zinc-800 bg-[#0e111c]/70 p-4 backdrop-blur-md">
+              <div
+                data-reveal
+                className="space-y-1 rounded-xl border border-zinc-800 bg-[#0e111c]/70 p-4 backdrop-blur-md"
+              >
                 <div className="flex items-center gap-2 text-xs font-semibold text-zinc-400">
                   <Flame className="h-4 w-4 text-rose-400" />
                   <span>Highest Activity</span>
@@ -394,7 +408,7 @@ export default async function ComparePage({ searchParams }: Props) {
                   {insight.mostActive.contributions.toLocaleString()} contributions (1y)
                 </p>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Language Breakdown & Specialization */}
             <div className="space-y-2 rounded-xl border border-zinc-800 bg-[#0e111c]/70 p-4 text-xs backdrop-blur-md">
@@ -442,7 +456,7 @@ export default async function ComparePage({ searchParams }: Props) {
           </div>
 
           {/* ── Numbers Section ───────────────────────────────────────────── */}
-          <div className="space-y-3 pt-2">
+          <ScrollReveal className="space-y-3 pt-2">
             <h2 className="text-base font-bold tracking-tight text-white">Numbers</h2>
             <div className="space-y-1 rounded-2xl border border-zinc-800/80 bg-[#0e111c]/60 p-4 backdrop-blur-md sm:p-5">
               <AnimateMetrics>
@@ -458,10 +472,10 @@ export default async function ComparePage({ searchParams }: Props) {
                 <StatRow label="Commits" v1={a.totalCommits} v2={b.totalCommits} />
               </AnimateMetrics>
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* ── Contributions per Month Chart ─────────────────────────────── */}
-          <div className="space-y-3 pt-2">
+          <ScrollReveal className="space-y-3 pt-2">
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
               <h2 className="text-base font-bold tracking-tight text-white">
                 Contributions per month
@@ -480,25 +494,33 @@ export default async function ComparePage({ searchParams }: Props) {
             <div className="overflow-hidden rounded-2xl border border-zinc-800/80 bg-[#0e111c]/60 p-3 backdrop-blur-md sm:p-5">
               <MonthlyContributionChart data={monthlyData} u1Name={a.login} u2Name={b.login} />
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* ── Languages Section ─────────────────────────────────────────── */}
           <div className="space-y-3 pt-2">
             <h2 className="text-base font-bold tracking-tight text-white">Languages</h2>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <LanguagesCard user={a} accentColor="#3b82f6" />
-              <LanguagesCard user={b} accentColor="#f59e0b" />
-            </div>
+            <ScrollReveal className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div data-reveal>
+                <LanguagesCard user={a} accentColor="#3b82f6" />
+              </div>
+              <div data-reveal>
+                <LanguagesCard user={b} accentColor="#f59e0b" />
+              </div>
+            </ScrollReveal>
           </div>
 
           <div className="space-y-3 pt-2 pb-6">
             <h2 className="text-base font-bold tracking-tight text-white">
               Most starred repositories
             </h2>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <TopReposCard user={a} fallbackColor="#3b82f6" />
-              <TopReposCard user={b} fallbackColor="#f59e0b" />
-            </div>
+            <ScrollReveal className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div data-reveal>
+                <TopReposCard user={a} fallbackColor="#3b82f6" />
+              </div>
+              <div data-reveal>
+                <TopReposCard user={b} fallbackColor="#f59e0b" />
+              </div>
+            </ScrollReveal>
           </div>
         </div>
       </div>

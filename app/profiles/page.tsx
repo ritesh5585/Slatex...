@@ -24,6 +24,7 @@ import {
 } from "@/lib/github";
 import { RateLimited } from "@/components/shared/rate-limited";
 import { ReconnectBanner } from "@/components/shared/reconnect-banner";
+import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { hoursAgoLabel } from "@/lib/shared/time";
 
 interface Props {
@@ -168,98 +169,105 @@ export default async function ResultPage({ searchParams }: Props) {
           <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
             {getNeedsReconnect() && <ReconnectBanner />}
             {/* ── Profile Hero Card ──────────────────────────────────────── */}
-            <Card className="overflow-hidden border-zinc-800/60 bg-zinc-900/40 p-4 backdrop-blur-md sm:p-5">
-              <div className="flex items-center gap-3.5 sm:items-start sm:gap-4">
-                {/* Avatar */}
-                <div className="relative shrink-0">
-                  <Image
-                    src={user.avatarUrl}
-                    alt={user.name || user.login}
-                    width={64}
-                    height={64}
-                    className="h-14 w-14 rounded-full shadow-xl ring-2 ring-zinc-700 sm:h-16 sm:w-16"
-                  />
-                  <span className="absolute right-0.5 bottom-0.5 flex h-3.5 w-3.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-50" />
-                    <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-zinc-900 bg-emerald-500" />
-                  </span>
-                </div>
-
-                {/* Info */}
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                    <h1 className="text-lg font-bold tracking-tight break-words text-white sm:text-xl">
-                      {user.name || user.login}
-                    </h1>
-                    <span className="font-mono text-xs break-all text-zinc-500 sm:text-sm">
-                      @{user.login}
+            <ScrollReveal>
+              <Card className="overflow-hidden border-zinc-800/60 bg-zinc-900/40 p-4 backdrop-blur-md sm:p-5">
+                <div className="flex items-center gap-3.5 sm:items-start sm:gap-4">
+                  {/* Avatar */}
+                  <div className="relative shrink-0">
+                    <Image
+                      src={user.avatarUrl}
+                      alt={user.name || user.login}
+                      width={64}
+                      height={64}
+                      className="h-14 w-14 rounded-full shadow-xl ring-2 ring-zinc-700 sm:h-16 sm:w-16"
+                    />
+                    <span className="absolute right-0.5 bottom-0.5 flex h-3.5 w-3.5">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-50" />
+                      <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-zinc-900 bg-emerald-500" />
                     </span>
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-zinc-500">
-                    {user.location && (
-                      <span className="flex min-w-0 items-center gap-1 break-words">
-                        <MapPin className="h-3 w-3 shrink-0" />
-                        <span className="truncate">{user.location}</span>
-                      </span>
-                    )}
-                    {formattedJoinDate && (
-                      <span className="flex items-center gap-1 whitespace-nowrap">
-                        <Calendar className="h-3 w-3 shrink-0" />
-                        Joined {formattedJoinDate}
-                      </span>
-                    )}
-                    <a
-                      href={user.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="break-all transition-colors hover:text-zinc-300"
-                    >
-                      github.com/{user.login}
-                    </a>
-                  </div>
-                  {user.bio && (
-                    <p className="mt-2 hidden text-sm leading-relaxed break-words text-zinc-300 sm:block">
-                      {user.bio}
-                    </p>
-                  )}
-                </div>
-              </div>
 
-              {user.bio && (
-                <p className="mt-3 text-xs leading-relaxed break-words text-zinc-300 sm:hidden">
-                  {user.bio}
-                </p>
-              )}
-
-              {/* Stats Row */}
-              <AnimateMetrics className="mt-5 grid grid-cols-2 gap-4 border-t border-zinc-800/60 pt-4 sm:grid-cols-4">
-                {[
-                  {
-                    label: "Public repos",
-                    value: user.repositories.totalCount,
-                  },
-                  { label: "Followers", value: user.followers.totalCount },
-                  { label: "Following", value: user.following.totalCount },
-                  { label: "Contributions", value: totalContributions },
-                ].map(({ label, value }) => (
-                  <div key={label} className="text-center">
-                    <div data-count={value} className="text-2xl font-bold text-white tabular-nums">
-                      {value.toLocaleString()}
+                  {/* Info */}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <h1 className="text-lg font-bold tracking-tight break-words text-white sm:text-xl">
+                        {user.name || user.login}
+                      </h1>
+                      <span className="font-mono text-xs break-all text-zinc-500 sm:text-sm">
+                        @{user.login}
+                      </span>
                     </div>
-                    <div className="mt-0.5 text-xs text-zinc-500">{label}</div>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-zinc-500">
+                      {user.location && (
+                        <span className="flex min-w-0 items-center gap-1 break-words">
+                          <MapPin className="h-3 w-3 shrink-0" />
+                          <span className="truncate">{user.location}</span>
+                        </span>
+                      )}
+                      {formattedJoinDate && (
+                        <span className="flex items-center gap-1 whitespace-nowrap">
+                          <Calendar className="h-3 w-3 shrink-0" />
+                          Joined {formattedJoinDate}
+                        </span>
+                      )}
+                      <a
+                        href={user.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="break-all transition-colors hover:text-zinc-300"
+                      >
+                        github.com/{user.login}
+                      </a>
+                    </div>
+                    {user.bio && (
+                      <p className="mt-2 hidden text-sm leading-relaxed break-words text-zinc-300 sm:block">
+                        {user.bio}
+                      </p>
+                    )}
                   </div>
-                ))}
-              </AnimateMetrics>
-            </Card>
+                </div>
+
+                {user.bio && (
+                  <p className="mt-3 text-xs leading-relaxed break-words text-zinc-300 sm:hidden">
+                    {user.bio}
+                  </p>
+                )}
+
+                {/* Stats Row */}
+                <AnimateMetrics className="mt-5 grid grid-cols-2 gap-4 border-t border-zinc-800/60 pt-4 sm:grid-cols-4">
+                  {[
+                    {
+                      label: "Public repos",
+                      value: user.repositories.totalCount,
+                    },
+                    { label: "Followers", value: user.followers.totalCount },
+                    { label: "Following", value: user.following.totalCount },
+                    { label: "Contributions", value: totalContributions },
+                  ].map(({ label, value }) => (
+                    <div key={label} className="text-center">
+                      <div
+                        data-count={value}
+                        className="text-2xl font-bold text-white tabular-nums"
+                      >
+                        {value.toLocaleString()}
+                      </div>
+                      <div className="mt-0.5 text-xs text-zinc-500">{label}</div>
+                    </div>
+                  ))}
+                </AnimateMetrics>
+              </Card>
+            </ScrollReveal>
 
             {/* ── Streaks Row ───────────────────────────────────────────── */}
-            <ContributionStreaks
-              contributions={contributions}
-              totalContributions={totalContributions}
-            />
+            <ScrollReveal>
+              <ContributionStreaks
+                contributions={contributions}
+                totalContributions={totalContributions}
+              />
+            </ScrollReveal>
 
             {/* ── Middle Row: Contributions + Top Languages ─────────────── */}
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <ScrollReveal className="grid grid-cols-1 gap-5 lg:grid-cols-3">
               {/* Contributions Heatmap */}
               <Card className="border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md lg:col-span-2">
                 <div className="mb-4 flex items-center justify-between">
@@ -311,10 +319,10 @@ export default async function ResultPage({ searchParams }: Props) {
                   })}
                 </AnimateMetrics>
               </Card>
-            </div>
+            </ScrollReveal>
 
             {/* ── Bottom Row: Commit Activity + Repositories ────────────── */}
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <ScrollReveal className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               {/* Commit Activity */}
               <Card className="border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
                 <div className="mb-4 flex items-center justify-between">
@@ -370,57 +378,59 @@ export default async function ResultPage({ searchParams }: Props) {
                   })}
                 </div>
               </Card>
-            </div>
+            </ScrollReveal>
 
             {/* ── Recent Commits ─────────────────────────────────────────── */}
-            <Card className="background-blur-md border-zinc-800/60 bg-zinc-900/40 p-5">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-white">Recent commits</h2>
-                <a
-                  href={user.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs text-indigo-400 transition-colors hover:text-indigo-300"
-                >
-                  View all
-                </a>
-              </div>
-              {contributions.length === 0 ? (
-                <p className="py-4 text-center text-sm text-zinc-500">No recent commits found.</p>
-              ) : (
-                <div className="space-y-0 divide-y divide-zinc-800/50">
-                  {contributions
-                    .slice(-5)
-                    .reverse()
-                    .map((day) => {
-                      if (day.count === 0) return null;
-                      const date = new Date(day.date);
-                      const timeLabel = hoursAgoLabel(date);
-                      return (
-                        <div
-                          key={day.date}
-                          className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
-                        >
-                          <span className="h-2 w-2 shrink-0 rounded-full bg-indigo-500" />
-                          <div className="min-w-0 flex-1">
-                            <div className="text-sm font-semibold text-zinc-100">
-                              {day.count} contribution
-                              {day.count !== 1 ? "s" : ""}
-                            </div>
-                            <div className="text-xs text-zinc-500">
-                              {user.login} · {timeLabel}
-                            </div>
-                          </div>
-                          <span className="shrink-0 font-mono text-xs text-zinc-600">
-                            {day.date.slice(2).replace(/-/g, "").slice(0, 6)}
-                          </span>
-                        </div>
-                      );
-                    })
-                    .filter(Boolean)}
+            <ScrollReveal>
+              <Card className="background-blur-md border-zinc-800/60 bg-zinc-900/40 p-5">
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-white">Recent commits</h2>
+                  <a
+                    href={user.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs text-indigo-400 transition-colors hover:text-indigo-300"
+                  >
+                    View all
+                  </a>
                 </div>
-              )}
-            </Card>
+                {contributions.length === 0 ? (
+                  <p className="py-4 text-center text-sm text-zinc-500">No recent commits found.</p>
+                ) : (
+                  <div className="space-y-0 divide-y divide-zinc-800/50">
+                    {contributions
+                      .slice(-5)
+                      .reverse()
+                      .map((day) => {
+                        if (day.count === 0) return null;
+                        const date = new Date(day.date);
+                        const timeLabel = hoursAgoLabel(date);
+                        return (
+                          <div
+                            key={day.date}
+                            className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
+                          >
+                            <span className="h-2 w-2 shrink-0 rounded-full bg-indigo-500" />
+                            <div className="min-w-0 flex-1">
+                              <div className="text-sm font-semibold text-zinc-100">
+                                {day.count} contribution
+                                {day.count !== 1 ? "s" : ""}
+                              </div>
+                              <div className="text-xs text-zinc-500">
+                                {user.login} · {timeLabel}
+                              </div>
+                            </div>
+                            <span className="shrink-0 font-mono text-xs text-zinc-600">
+                              {day.date.slice(2).replace(/-/g, "").slice(0, 6)}
+                            </span>
+                          </div>
+                        );
+                      })
+                      .filter(Boolean)}
+                  </div>
+                )}
+              </Card>
+            </ScrollReveal>
 
             {/* Footer */}
             <footer className="pb-8 text-center text-xs text-zinc-700">

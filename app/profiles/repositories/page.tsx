@@ -16,6 +16,7 @@ import {
 } from "@/lib/github";
 import { RateLimited } from "@/components/shared/rate-limited";
 import { ReconnectBanner } from "@/components/shared/reconnect-banner";
+import { ScrollReveal } from "@/components/shared/scroll-reveal";
 
 interface Props {
   searchParams: Promise<{ username?: string }>;
@@ -136,60 +137,62 @@ export default async function UserReposPage({ searchParams }: Props) {
           <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
             {getNeedsReconnect() && <ReconnectBanner />}
             {/* Page Header Card - Mobile-First Responsive */}
-            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-800/60 bg-zinc-900/40 p-4 backdrop-blur-md sm:flex-row sm:items-center sm:p-5">
-              <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
-                <Link
-                  href={`/profiles?username=${encodeURIComponent(cleanUsername)}`}
-                  className="group relative mt-0.5 shrink-0 sm:mt-0"
-                >
-                  <Image
-                    src={user.avatarUrl}
-                    alt={user.name || user.login}
-                    width={48}
-                    height={48}
-                    className="h-11 w-11 rounded-full shadow-md ring-2 ring-zinc-700 transition-all group-hover:ring-indigo-500 sm:h-12 sm:w-12"
-                  />
-                  <span className="absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 border-zinc-900 bg-emerald-500" />
-                </Link>
+            <ScrollReveal>
+              <div className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-800/60 bg-zinc-900/40 p-4 backdrop-blur-md sm:flex-row sm:items-center sm:p-5">
+                <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
+                  <Link
+                    href={`/profiles?username=${encodeURIComponent(cleanUsername)}`}
+                    className="group relative mt-0.5 shrink-0 sm:mt-0"
+                  >
+                    <Image
+                      src={user.avatarUrl}
+                      alt={user.name || user.login}
+                      width={48}
+                      height={48}
+                      className="h-11 w-11 rounded-full shadow-md ring-2 ring-zinc-700 transition-all group-hover:ring-indigo-500 sm:h-12 sm:w-12"
+                    />
+                    <span className="absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 border-zinc-900 bg-emerald-500" />
+                  </Link>
 
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-lg font-bold tracking-tight text-white sm:text-2xl">
-                      All Repositories
-                    </h1>
-                    <span className="shrink-0 rounded-full border border-indigo-500/30 bg-indigo-500/20 px-2 py-0.5 text-xs font-semibold text-indigo-400">
-                      {user.repositories.totalCount}
-                    </span>
-                  </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-400">
-                    <span>
-                      Created by <strong className="text-zinc-200">@{user.login}</strong>
-                    </span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1">
-                      <Star className="h-3 w-3 text-amber-400" /> {totalStars.toLocaleString()}{" "}
-                      stars
-                    </span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1">
-                      <GitFork className="h-3 w-3 text-zinc-400" /> {totalForks.toLocaleString()}{" "}
-                      forks
-                    </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h1 className="text-lg font-bold tracking-tight text-white sm:text-2xl">
+                        All Repositories
+                      </h1>
+                      <span className="shrink-0 rounded-full border border-indigo-500/30 bg-indigo-500/20 px-2 py-0.5 text-xs font-semibold text-indigo-400">
+                        {user.repositories.totalCount}
+                      </span>
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-400">
+                      <span>
+                        Created by <strong className="text-zinc-200">@{user.login}</strong>
+                      </span>
+                      <span>•</span>
+                      <span className="flex items-center gap-1">
+                        <Star className="h-3 w-3 text-amber-400" /> {totalStars.toLocaleString()}{" "}
+                        stars
+                      </span>
+                      <span>•</span>
+                      <span className="flex items-center gap-1">
+                        <GitFork className="h-3 w-3 text-zinc-400" /> {totalForks.toLocaleString()}{" "}
+                        forks
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Navigation Back Button */}
-              <div className="flex shrink-0 items-center gap-2 self-start sm:self-auto">
-                <Link
-                  href={`/profiles?username=${encodeURIComponent(cleanUsername)}`}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0e111c] px-3 py-1.5 text-xs font-medium text-zinc-300 shadow-sm transition-all hover:border-zinc-700 hover:bg-[#141829] hover:text-white active:scale-95"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  <span>Back to Overview</span>
-                </Link>
+                {/* Navigation Back Button */}
+                <div className="flex shrink-0 items-center gap-2 self-start sm:self-auto">
+                  <Link
+                    href={`/profiles?username=${encodeURIComponent(cleanUsername)}`}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0e111c] px-3 py-1.5 text-xs font-medium text-zinc-300 shadow-sm transition-all hover:border-zinc-700 hover:bg-[#141829] hover:text-white active:scale-95"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <span>Back to Overview</span>
+                  </Link>
+                </div>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Repositories Interactive Grid View */}
             <RepoListView repos={repos} />

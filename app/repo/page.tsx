@@ -24,6 +24,7 @@ import {
 } from "@/lib/github";
 import { RateLimited } from "@/components/shared/rate-limited";
 import { ReconnectBanner } from "@/components/shared/reconnect-banner";
+import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { ownerSchema, repoSchema } from "@/lib/shared/validation";
 
 interface Props {
@@ -128,79 +129,89 @@ export default async function RepoPage({ searchParams }: Props) {
         <div className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6">
           {/* ── Overview ─────────────────────────────────────────────────── */}
           <section id="repo-section-overview" className="scroll-mt-20 space-y-5">
-            <RepoHeader repo={repo} />
-            <RepoStats
-              repo={repo}
-              contributorCount={contributors.length}
-              pullRequestCount={repo.pullRequests?.totalCount}
-            />
+            <ScrollReveal className="space-y-5">
+              <RepoHeader repo={repo} />
+              <RepoStats
+                repo={repo}
+                contributorCount={contributors.length}
+                pullRequestCount={repo.pullRequests?.totalCount}
+              />
+            </ScrollReveal>
           </section>
 
           {/* ── Activity ─────────────────────────────────────────────────── */}
           <section id="repo-section-activity" className="scroll-mt-20">
-            <CommitActivity activity={activity} />
+            <ScrollReveal>
+              <CommitActivity activity={activity} />
+            </ScrollReveal>
           </section>
 
           {/* ── Commits ──────────────────────────────────────────────────── */}
           <section id="repo-section-commits" className="scroll-mt-20">
-            <CommitTimeline commits={commits} owner={owner} repoName={name} />
+            <ScrollReveal>
+              <CommitTimeline commits={commits} owner={owner} repoName={name} />
+            </ScrollReveal>
           </section>
 
           {/* ── People ───────────────────────────────────────────────────── */}
           <section id="repo-section-people" className="scroll-mt-20">
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
-              <div className="lg:col-span-3">
+            <ScrollReveal className="grid grid-cols-1 gap-5 lg:grid-cols-5">
+              <div data-reveal className="lg:col-span-3">
                 <ContributorsList contributors={contributors} />
               </div>
-              <div className="lg:col-span-2">
+              <div data-reveal className="lg:col-span-2">
                 <LanguagePie languages={languages} />
               </div>
-            </div>
+            </ScrollReveal>
           </section>
 
           {/* ── Releases placeholder ─────────────────────────────────────── */}
           <section id="repo-section-releases" className="scroll-mt-20">
-            <Card className="repo-card-anim border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-base font-semibold text-white">Releases</h2>
+            <ScrollReveal>
+              <Card className="repo-card-anim border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="text-base font-semibold text-white">Releases</h2>
+                  <a
+                    href={`${repo.url}/releases`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs text-indigo-400 transition-colors hover:text-indigo-300"
+                  >
+                    View all
+                  </a>
+                </div>
                 <a
                   href={`${repo.url}/releases`}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs text-indigo-400 transition-colors hover:text-indigo-300"
+                  className="group flex items-center gap-3 rounded-xl border border-zinc-800/60 p-3 transition-colors hover:bg-zinc-800/30"
                 >
-                  View all
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 ring-1 ring-indigo-500/20">
+                    <span className="text-lg text-indigo-400">🏷</span>
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-zinc-200 transition-colors group-hover:text-white">
+                      View all releases on GitHub
+                    </p>
+                    <p className="text-xs text-zinc-500">
+                      {owner}/{name}
+                    </p>
+                  </div>
                 </a>
-              </div>
-              <a
-                href={`${repo.url}/releases`}
-                target="_blank"
-                rel="noreferrer"
-                className="group flex items-center gap-3 rounded-xl border border-zinc-800/60 p-3 transition-colors hover:bg-zinc-800/30"
-              >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 ring-1 ring-indigo-500/20">
-                  <span className="text-lg text-indigo-400">🏷</span>
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-zinc-200 transition-colors group-hover:text-white">
-                    View all releases on GitHub
-                  </p>
-                  <p className="text-xs text-zinc-500">
-                    {owner}/{name}
-                  </p>
-                </div>
-              </a>
-            </Card>
+              </Card>
+            </ScrollReveal>
           </section>
 
           {/* ── README ───────────────────────────────────────────────────── */}
           <section id="repo-section-readme" className="scroll-mt-20 pb-8">
-            <ReadmeViewer
-              content={readme ?? ""}
-              owner={owner}
-              repoName={name}
-              branch={repo.defaultBranchRef?.name}
-            />
+            <ScrollReveal>
+              <ReadmeViewer
+                content={readme ?? ""}
+                owner={owner}
+                repoName={name}
+                branch={repo.defaultBranchRef?.name}
+              />
+            </ScrollReveal>
           </section>
 
           {/* Footer */}
