@@ -9,3 +9,4 @@ export * from "./services/profile-bundle";
 export * from "./services/repo-bundle";
 export * from "./services/repo-insights";
 export * from "./services/showcase";
+export * from "./services/opensource";

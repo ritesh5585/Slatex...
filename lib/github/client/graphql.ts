@@ -4,7 +4,7 @@ import {
   NetworkError,
   NotFoundError,
   RateLimitError,
-} from "./with-github-errors";
+} from "../with-github-errors";
 
 const GITHUB_GRAPHQL_ENDPOINT = "https://api.github.com/graphql";
 
@@ -13,11 +13,16 @@ interface GraphQLResponse<T> {
   errors?: { message: string; type?: string }[];
 }
 
+export interface GitHubRequestOptions {
+  token?: string;
+}
+
 export async function githubGraphQL<T>(
   query: string,
   variables: Record<string, unknown> = {},
+  options: GitHubRequestOptions = {},
 ): Promise<T> {
-  const token = process.env.GITHUB_TOKEN;
+  const token = options.token ?? process.env.GITHUB_TOKEN;
 
   if (!token) {
     throw new AuthError("GITHUB_TOKEN missing — please set it in your environment variables");
@@ -30,6 +35,7 @@ export async function githubGraphQL<T>(
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
+        "User-Agent": "Slatex",
       },
       body: JSON.stringify({ query, variables }),
     });

@@ -19,7 +19,7 @@ import { Card } from "@/components/ui/card";
 import ErrorPage from "@/components/shared/Error";
 
 import {
-  getProfileBundle,
+  getUserByUsername,
   getUserCommitActivity,
   NotFoundError,
   RateLimitError,
@@ -49,15 +49,15 @@ export default async function UserCommitsPage({ searchParams }: Props) {
   }
 
   const cleanUsername = username.trim().replace(/^@/, "");
-  let user: Awaited<ReturnType<typeof getProfileBundle>>["user"];
+  let user: Awaited<ReturnType<typeof getUserByUsername>>;
   let commitActivity: Awaited<ReturnType<typeof getUserCommitActivity>>;
 
   try {
-    const [bundle, activity] = await Promise.all([
-      getProfileBundle(cleanUsername),
+    const [userProfile, activity] = await Promise.all([
+      getUserByUsername(cleanUsername),
       getUserCommitActivity(cleanUsername),
     ]);
-    user = bundle.user;
+    user = userProfile;
     commitActivity = activity;
   } catch (err) {
     if (err instanceof NotFoundError) {

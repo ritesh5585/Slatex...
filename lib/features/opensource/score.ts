@@ -109,13 +109,18 @@ async function scoreProject(item: SearchItem, userSignals: UserSignals): Promise
   };
 }
 
+const MAX_ISSUE_LOOKUPS = 15;
+const ISSUE_CONCURRENCY = 5;
+
 export async function scoreAllProjects(
   items: SearchItem[],
   userSignals: UserSignals,
 ): Promise<ScoredProject[]> {
+  // Cap issue lookups to top candidates by star/recency order to avoid N+1 bursts
+  const candidates = items.slice(0, MAX_ISSUE_LOOKUPS);
   const results: ScoredProject[] = [];
-  for (let i = 0; i < items.length; i += 5) {
-    const batch = items.slice(i, i + 5);
+  for (let i = 0; i < candidates.length; i += ISSUE_CONCURRENCY) {
+    const batch = candidates.slice(i, i + ISSUE_CONCURRENCY);
     results.push(...(await Promise.all(batch.map((item) => scoreProject(item, userSignals)))));
   }
   return results.sort((a, b) => b.score - a.score);

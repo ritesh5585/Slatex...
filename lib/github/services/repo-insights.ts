@@ -1,18 +1,9 @@
+import { githubRest } from "../client";
 import type { GitHubCommitActivityWeek, GitHubContributor } from "../types";
 
 async function getList<T>(path: string, revalidate: number): Promise<T[]> {
-  const token = process.env.GITHUB_TOKEN;
   try {
-    const res = await fetch(`https://api.github.com/repos/${path}`, {
-      headers: {
-        Accept: "application/vnd.github+json",
-        "User-Agent": "Slatex",
-        ...(token && { Authorization: `Bearer ${token}` }),
-      },
-      next: { revalidate },
-    });
-    if (!res.ok) return [];
-    const data = await res.json();
+    const data = await githubRest<T[]>(`/repos/${path}`, { revalidate });
     return Array.isArray(data) ? data : [];
   } catch {
     return [];
