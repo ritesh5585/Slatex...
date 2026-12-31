@@ -8,13 +8,13 @@ const mockHeaders = vi.fn(async () => new Headers());
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ headers: () => mockHeaders() }));
 vi.mock("@/lib/auth/server", () => ({
-  auth: {
+  getAuth: () => ({
     api: {
       getSession: (...args: unknown[]) => mockGetSession(...args),
       listUserAccounts: (...args: unknown[]) => mockListUserAccounts(...args),
       getAccessToken: (...args: unknown[]) => mockGetAccessToken(...args),
     },
-  },
+  }),
 }));
 
 import { resolveGitHubAuth, executeWithGitHubToken } from "@/lib/github/auth";

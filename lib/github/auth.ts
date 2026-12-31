@@ -1,7 +1,7 @@
 import "server-only";
 
 import { headers } from "next/headers";
-import { auth } from "@/lib/auth/server";
+import { getAuth } from "@/lib/auth/server";
 import { AuthError, RateLimitError } from "./with-github-errors";
 
 export interface GitHubAuthContext {
@@ -25,6 +25,7 @@ export async function resolveGitHubAuth(): Promise<GitHubAuthContext> {
 
   try {
     const reqHeaders = await headers();
+    const auth = getAuth();
     const session = await auth.api.getSession({ headers: reqHeaders });
     const userId = session?.user?.id ?? null;
 
