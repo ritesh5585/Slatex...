@@ -247,29 +247,35 @@ export default async function UserCommitsPage({ searchParams }: Props) {
             />
 
             {/* ── Commit Activity & Heatmap ──────────────────────────────── */}
-            <ScrollReveal className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               {/* Heatmap Card */}
-              <Card data-reveal className="border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-white">Annual Contribution Heatmap</h2>
-                  <span className="rounded-full border border-zinc-700/40 bg-zinc-800/60 px-2.5 py-0.5 text-[11px] text-zinc-500">
-                    Past 365 Days
-                  </span>
-                </div>
-                <ContributionHeatmap contributions={formattedContrDays} />
-              </Card>
+              <ScrollReveal>
+                <Card className="h-full border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
+                  <div className="mb-4 flex items-center justify-between">
+                    <h2 className="text-sm font-semibold text-white">
+                      Annual Contribution Heatmap
+                    </h2>
+                    <span className="rounded-full border border-zinc-700/40 bg-zinc-800/60 px-2.5 py-0.5 text-[11px] text-zinc-500">
+                      Past 365 Days
+                    </span>
+                  </div>
+                  <ContributionHeatmap contributions={formattedContrDays} />
+                </Card>
+              </ScrollReveal>
 
               {/* Weekly Commit Activity */}
-              <Card data-reveal className="border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-white">Weekly Commit Pace</h2>
-                  <span className="rounded-full border border-zinc-700/40 bg-zinc-800/60 px-2.5 py-0.5 text-[11px] text-zinc-500">
-                    Last 12 weeks
-                  </span>
-                </div>
-                <CommitActivity contributions={formattedContrDays} />
-              </Card>
-            </ScrollReveal>
+              <ScrollReveal>
+                <Card className="h-full border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
+                  <div className="mb-4 flex items-center justify-between">
+                    <h2 className="text-sm font-semibold text-white">Weekly Commit Pace</h2>
+                    <span className="rounded-full border border-zinc-700/40 bg-zinc-800/60 px-2.5 py-0.5 text-[11px] text-zinc-500">
+                      Last 12 weeks
+                    </span>
+                  </div>
+                  <CommitActivity contributions={formattedContrDays} />
+                </Card>
+              </ScrollReveal>
+            </div>
 
             {/* ── Recent Activity Feed ───────────────────────────────────── */}
             <ScrollReveal>

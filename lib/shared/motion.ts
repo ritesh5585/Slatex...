@@ -1,9 +1,9 @@
 export const BOUNCE_APPEAR = {
-  y: 16,
-  scale: 0.97,
-  duration: 0.45,
-  ease: "back.out(1.15)",
-  stagger: 0.05,
+  y: 22,
+  scale: 0.95,
+  duration: 0.52,
+  ease: "back.out(1.45)",
+  stagger: 0.06,
 } as const;
 
 export function findScrollContainer(el: HTMLElement | null): HTMLElement | undefined {

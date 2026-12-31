@@ -267,118 +267,127 @@ export default async function ResultPage({ searchParams }: Props) {
             </ScrollReveal>
 
             {/* ── Middle Row: Contributions + Top Languages ─────────────── */}
-            <ScrollReveal className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
               {/* Contributions Heatmap */}
-              <Card className="border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md lg:col-span-2">
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-white">Contributions</h2>
-                  <span className="rounded-full border border-zinc-700/40 bg-zinc-800/60 px-2.5 py-1 text-[11px] text-zinc-500">
-                    Last 12 months
-                  </span>
-                </div>
-                <ContributionHeatmap contributions={contributions} />
-              </Card>
-
-              {/* Top Languages */}
-              <Card className="border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
-                <h2 className="mb-4 text-sm font-semibold text-white">Top languages</h2>
-                <AnimateMetrics className="space-y-3">
-                  {topLanguages.map(([name, count]) => {
-                    const pct = totalLangCount > 0 ? Math.round((count / totalLangCount) * 100) : 0;
-                    const color = getLanguageColor(name);
-                    return (
-                      <div key={name} className="flex items-center gap-3">
-                        <div className="flex min-w-0 flex-1 items-center gap-2">
-                          <span
-                            className="h-2 w-2 shrink-0 rounded-full"
-                            style={{ backgroundColor: color }}
-                          />
-                          <span className="truncate text-sm text-zinc-200">{name}</span>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-2">
-                          <div className="h-1.5 w-20 overflow-hidden rounded-full bg-zinc-800">
-                            <div
-                              data-bar
-                              className="h-full rounded-full"
-                              style={{
-                                width: `${pct}%`,
-                                backgroundColor: color,
-                              }}
-                            />
-                          </div>
-                          <span
-                            data-count={pct}
-                            data-suffix="%"
-                            className="w-8 text-right text-xs text-zinc-500 tabular-nums"
-                          >
-                            {pct}%
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </AnimateMetrics>
-              </Card>
-            </ScrollReveal>
-
-            {/* ── Bottom Row: Commit Activity + Repositories ────────────── */}
-            <ScrollReveal className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-              {/* Commit Activity */}
-              <Card className="border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-white">Commit activity</h2>
-                  <span className="rounded-full border border-zinc-700/40 bg-zinc-800/60 px-2.5 py-1 text-[11px] text-zinc-500">
-                    Last 12 weeks
-                  </span>
-                </div>
-                <CommitActivity contributions={contributions} />
-              </Card>
-
-              {/* Repositories */}
-              <Card className="border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-white">Repositories</h2>
-                  <div className="flex gap-1 text-xs">
-                    <span className="rounded-full bg-zinc-700/50 px-2.5 py-1 font-medium text-zinc-300">
-                      Top
-                    </span>
-                    <span className="cursor-pointer rounded-full px-2.5 py-1 text-zinc-500 transition-colors hover:bg-zinc-800/60">
-                      Recent
+              <ScrollReveal className="lg:col-span-2">
+                <Card className="h-full border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
+                  <div className="mb-4 flex items-center justify-between">
+                    <h2 className="text-sm font-semibold text-white">Contributions</h2>
+                    <span className="rounded-full border border-zinc-700/40 bg-zinc-800/60 px-2.5 py-1 text-[11px] text-zinc-500">
+                      Last 12 months
                     </span>
                   </div>
-                </div>
-                <div className="space-y-0 divide-y divide-zinc-800/50">
-                  {topRepos.map((repo) => {
-                    const color = getLanguageColor(repo.language);
-                    return (
-                      <Link
-                        key={repo.id}
-                        href={`/repo?owner=${repo.owner.login}&repo=${repo.name}`}
-                        className="group -mx-1 flex items-start gap-3 rounded-lg px-1 py-3 transition-colors first:pt-0 last:pb-0 hover:bg-zinc-800/20"
-                      >
-                        <span
-                          className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
-                          style={{ backgroundColor: color }}
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-sm font-semibold text-zinc-100 group-hover:text-white">
-                            {repo.name}
+                  <ContributionHeatmap contributions={contributions} />
+                </Card>
+              </ScrollReveal>
+
+              {/* Top Languages */}
+              <ScrollReveal>
+                <Card className="h-full border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
+                  <h2 className="mb-4 text-sm font-semibold text-white">Top languages</h2>
+                  <AnimateMetrics className="space-y-3">
+                    {topLanguages.map(([name, count]) => {
+                      const pct =
+                        totalLangCount > 0 ? Math.round((count / totalLangCount) * 100) : 0;
+                      const color = getLanguageColor(name);
+                      return (
+                        <div key={name} className="flex items-center gap-3">
+                          <div className="flex min-w-0 flex-1 items-center gap-2">
+                            <span
+                              className="h-2 w-2 shrink-0 rounded-full"
+                              style={{ backgroundColor: color }}
+                            />
+                            <span className="truncate text-sm text-zinc-200">{name}</span>
                           </div>
-                          {repo.description && (
-                            <div className="mt-0.5 line-clamp-1 text-xs text-zinc-500">
-                              {repo.description}
+                          <div className="flex shrink-0 items-center gap-2">
+                            <div className="h-1.5 w-20 overflow-hidden rounded-full bg-zinc-800">
+                              <div
+                                data-bar
+                                className="h-full rounded-full"
+                                style={{
+                                  width: `${pct}%`,
+                                  backgroundColor: color,
+                                }}
+                              />
                             </div>
-                          )}
+                            <span
+                              data-count={pct}
+                              data-suffix="%"
+                              className="w-8 text-right text-xs text-zinc-500 tabular-nums"
+                            >
+                              {pct}%
+                            </span>
+                          </div>
                         </div>
-                        <span className="shrink-0 font-mono text-xs text-zinc-500">
-                          {repo.language || "—"}
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </Card>
-            </ScrollReveal>
+                      );
+                    })}
+                  </AnimateMetrics>
+                </Card>
+              </ScrollReveal>
+            </div>
+
+            {/* ── Bottom Row: Commit Activity + Repositories ────────────── */}
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+              {/* Commit Activity */}
+              <ScrollReveal>
+                <Card className="h-full border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
+                  <div className="mb-4 flex items-center justify-between">
+                    <h2 className="text-sm font-semibold text-white">Commit activity</h2>
+                    <span className="rounded-full border border-zinc-700/40 bg-zinc-800/60 px-2.5 py-1 text-[11px] text-zinc-500">
+                      Last 12 weeks
+                    </span>
+                  </div>
+                  <CommitActivity contributions={contributions} />
+                </Card>
+              </ScrollReveal>
+
+              {/* Repositories */}
+              <ScrollReveal>
+                <Card className="h-full border-zinc-800/60 bg-zinc-900/40 p-5 backdrop-blur-md">
+                  <div className="mb-4 flex items-center justify-between">
+                    <h2 className="text-sm font-semibold text-white">Repositories</h2>
+                    <div className="flex gap-1 text-xs">
+                      <span className="rounded-full bg-zinc-700/50 px-2.5 py-1 font-medium text-zinc-300">
+                        Top
+                      </span>
+                      <span className="cursor-pointer rounded-full px-2.5 py-1 text-zinc-500 transition-colors hover:bg-zinc-800/60">
+                        Recent
+                      </span>
+                    </div>
+                  </div>
+                  <div className="space-y-0 divide-y divide-zinc-800/50">
+                    {topRepos.map((repo) => {
+                      const color = getLanguageColor(repo.language);
+                      return (
+                        <Link
+                          key={repo.id}
+                          href={`/repo?owner=${repo.owner.login}&repo=${repo.name}`}
+                          className="group -mx-1 flex items-start gap-3 rounded-lg px-1 py-3 transition-colors first:pt-0 last:pb-0 hover:bg-zinc-800/20"
+                        >
+                          <span
+                            className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: color }}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-sm font-semibold text-zinc-100 group-hover:text-white">
+                              {repo.name}
+                            </div>
+                            {repo.description && (
+                              <div className="mt-0.5 line-clamp-1 text-xs text-zinc-500">
+                                {repo.description}
+                              </div>
+                            )}
+                          </div>
+                          <span className="shrink-0 font-mono text-xs text-zinc-500">
+                            {repo.language || "—"}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </Card>
+              </ScrollReveal>
+            </div>
 
             {/* ── Recent Commits ─────────────────────────────────────────── */}
             <ScrollReveal>

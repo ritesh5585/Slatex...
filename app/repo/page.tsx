@@ -155,14 +155,14 @@ export default async function RepoPage({ searchParams }: Props) {
 
           {/* ── People ───────────────────────────────────────────────────── */}
           <section id="repo-section-people" className="scroll-mt-20">
-            <ScrollReveal className="grid grid-cols-1 gap-5 lg:grid-cols-5">
-              <div data-reveal className="lg:col-span-3">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
+              <ScrollReveal className="lg:col-span-3">
                 <ContributorsList contributors={contributors} />
-              </div>
-              <div data-reveal className="lg:col-span-2">
+              </ScrollReveal>
+              <ScrollReveal className="lg:col-span-2">
                 <LanguagePie languages={languages} />
-              </div>
-            </ScrollReveal>
+              </ScrollReveal>
+            </div>
           </section>
 
           {/* ── Releases placeholder ─────────────────────────────────────── */}
