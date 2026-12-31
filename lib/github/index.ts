@@ -1,3 +1,4 @@
+export { resolveGitHubAuth } from "./auth";
 export * from "./with-github-errors";
 export * from "./types";
 export * from "./services/users";
@@ -9,3 +10,4 @@ export * from "./services/profile-bundle";
 export * from "./services/repo-bundle";
 export * from "./services/repo-insights";
 export * from "./services/showcase";
+export * from "./services/opensource";

@@ -15,8 +15,8 @@ import {
   Award,
   RefreshCw,
 } from "lucide-react";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import type { ShowcaseData } from "@/lib/github/services/showcase";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/shared/gsap";
+import type { ShowcaseData } from "@/lib/github/mappers/showcase";
 
 interface ShowcaseProps {
   onSelectUser?: (username: string) => void;

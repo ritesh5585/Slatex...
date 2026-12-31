@@ -25,9 +25,11 @@ export class NotFoundError extends GitHubAPIError {
 }
 
 export class RateLimitError extends GitHubAPIError {
-  constructor(message = "GitHub API rate limit exceeded") {
+  resetAt?: number;
+  constructor(message = "GitHub API rate limit exceeded", resetAt?: number) {
     super(message, 429);
     this.name = "RateLimitError";
+    this.resetAt = resetAt;
   }
 }
 
@@ -83,8 +85,18 @@ export function withGithubErrors<T extends (...args: any[]) => Promise<Response>
 }
 
 export class ClientRateLimitError extends GitHubGraphQLError {
-  constructor(public readonly retryAfter: number) {
-    super(`Too many lookups. Try again in ${retryAfter}s`, 429);
+  public readonly isAnonymous: boolean;
+  constructor(
+    public readonly retryAfter: number,
+    isAnonymous = true,
+  ) {
+    super(
+      isAnonymous
+        ? `Rate limit exceeded. Try again later, or sign in with GitHub for a higher limit (resets in ${retryAfter}s)`
+        : `Rate limit exceeded. Try again in ${retryAfter}s`,
+      429,
+    );
     this.name = "ClientRateLimitError";
+    this.isAnonymous = isAnonymous;
   }
 }

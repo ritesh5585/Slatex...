@@ -6,7 +6,7 @@ import Image from "next/image";
 import { GitCommit, Star, ExternalLink, Search, Calendar, Layers } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { getLanguageColor } from "@/lib/language-colors";
+import { getLanguageColor } from "@/lib/shared/language-colors";
 import type { RepoCommitContribution } from "@/lib/github/types";
 
 interface CommitRepoCardsProps {

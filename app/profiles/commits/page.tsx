@@ -19,14 +19,14 @@ import { Card } from "@/components/ui/card";
 import ErrorPage from "@/components/shared/Error";
 
 import {
-  getProfileBundle,
+  getUserByUsername,
   getUserCommitActivity,
   NotFoundError,
   RateLimitError,
   ClientRateLimitError,
 } from "@/lib/github";
 import { RateLimited } from "@/components/shared/rate-limited";
-import { daysAgoLabel } from "@/lib/time";
+import { daysAgoLabel } from "@/lib/shared/time";
 
 interface Props {
   searchParams: Promise<{ username?: string }>;
@@ -49,15 +49,21 @@ export default async function UserCommitsPage({ searchParams }: Props) {
   }
 
   const cleanUsername = username.trim().replace(/^@/, "");
-  let user: Awaited<ReturnType<typeof getProfileBundle>>["user"];
+  let user: Awaited<ReturnType<typeof getUserByUsername>>;
   let commitActivity: Awaited<ReturnType<typeof getUserCommitActivity>>;
 
   try {
-    const [bundle, activity] = await Promise.all([
-      getProfileBundle(cleanUsername),
-      getUserCommitActivity(cleanUsername),
+    const [userProfile, activity] = await Promise.all([
+      getUserByUsername(cleanUsername),
+      getUserCommitActivity(cleanUsername).catch(() => ({
+        totalCommitContributions: 0,
+        totalRepositoriesWithContributedCommits: 0,
+        totalContributions: 0,
+        contributions: [],
+        repoCommitContributions: [],
+      })),
     ]);
-    user = bundle.user;
+    user = userProfile;
     commitActivity = activity;
   } catch (err) {
     if (err instanceof NotFoundError) {

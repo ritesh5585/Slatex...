@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCommitHistory, withGithubErrors } from "@/lib/github";
-import { ownerSchema, repoSchema } from "@/lib/validation";
+import { ownerSchema, repoSchema } from "@/lib/shared/validation";
 
 export const GET = withGithubErrors(
   async (req: Request, { params }: { params: Promise<{ owner: string; name: string }> }) => {

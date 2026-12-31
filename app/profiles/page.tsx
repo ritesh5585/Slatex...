@@ -8,7 +8,7 @@ import { DashboardSidebar } from "@/components/user/dashboard-sidebar";
 import { DashboardHeader } from "@/components/user/dashboard-header";
 import { ContributionHeatmap } from "@/components/user/contribution-heatmap";
 import { CommitActivity } from "@/components/user/commit-activity";
-import { getLanguageColor } from "@/lib/language-colors";
+import { getLanguageColor } from "@/lib/shared/language-colors";
 import Link from "next/link";
 import Image from "next/image";
 import ErrorPage from "@/components/shared/Error";
@@ -20,7 +20,7 @@ import {
   ClientRateLimitError,
 } from "@/lib/github";
 import { RateLimited } from "@/components/shared/rate-limited";
-import { hoursAgoLabel } from "@/lib/time";
+import { hoursAgoLabel } from "@/lib/shared/time";
 
 interface Props {
   searchParams: Promise<{ username?: string }>;

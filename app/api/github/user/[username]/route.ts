@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getUserByUsername, withGithubErrors } from "@/lib/github";
-import { ownerSchema } from "@/lib/validation";
+import { ownerSchema } from "@/lib/shared/validation";
 
 export const GET = withGithubErrors(
   async (_req: Request, { params }: { params: Promise<{ username: string }> }) => {

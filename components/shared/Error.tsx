@@ -1,16 +1,19 @@
 import { Card } from "@/components/ui/card";
 import { BackButton } from "@/components/shared/back-button";
+import { RetryButton } from "@/components/shared/retry-button";
 
 function ErrorPage({
   icon: Icon,
   iconClass,
   title,
   description,
+  showRetry = true,
 }: {
   icon: React.ElementType;
   iconClass: string;
   title: string;
   description: React.ReactNode;
+  showRetry?: boolean;
 }) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#08090f] p-4 text-zinc-100">
@@ -24,7 +27,8 @@ function ErrorPage({
           <h1 className="text-xl font-bold tracking-tight text-white">{title}</h1>
           <p className="text-sm text-zinc-400">{description}</p>
         </div>
-        <div className="flex justify-center pt-2">
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+          {showRetry && <RetryButton />}
           <BackButton />
         </div>
       </Card>

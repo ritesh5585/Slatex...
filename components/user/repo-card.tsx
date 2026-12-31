@@ -3,7 +3,7 @@
 import { Star, GitFork, ExternalLink } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { getLanguageColor } from "@/lib/language-colors";
+import { getLanguageColor } from "@/lib/shared/language-colors";
 import Link from "next/link";
 
 import type { GitHubRepo } from "@/lib/github/types";

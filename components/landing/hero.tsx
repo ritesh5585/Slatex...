@@ -3,7 +3,7 @@
 import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, ArrowRight, Search } from "lucide-react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP } from "@/lib/shared/gsap";
 
 const HEADLINE_LEAD = "Understand any developer in ";
 const HEADLINE_ACCENT = "one search.";

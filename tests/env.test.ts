@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { envSchema } from "@/lib/env";
+import { envSchema } from "@/lib/shared/env";
 
 const baseEnv = {
   GITHUB_TOKEN: "ghp_test",

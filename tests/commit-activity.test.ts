@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildActivityChartData, normalizeCommitActivity } from "@/lib/commit-activity";
+import { buildActivityChartData, normalizeCommitActivity } from "@/lib/shared/commit-activity";
 import type { GitHubCommitActivityWeek } from "@/lib/github/types";
 
 describe("normalizeCommitActivity", () => {

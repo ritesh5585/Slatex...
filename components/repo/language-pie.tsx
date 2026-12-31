@@ -2,7 +2,7 @@
 
 import { Card } from "@/components/ui/card";
 import { Code2 } from "lucide-react";
-import { getLanguageColor as getLangColor } from "@/lib/language-colors";
+import { getLanguageColor as getLangColor } from "@/lib/shared/language-colors";
 
 interface Props {
   languages: Record<string, number>;

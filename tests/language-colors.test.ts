@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getLanguageColor } from "@/lib/language-colors";
+import { getLanguageColor } from "@/lib/shared/language-colors";
 
 describe("getLanguageColor", () => {
   it("known language ka hex color deta hai", () => {

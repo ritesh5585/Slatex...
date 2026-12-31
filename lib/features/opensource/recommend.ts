@@ -1,15 +1,16 @@
-import { getProfileBundle } from "@/lib/github";
+import { getProfileBundle, resolveGitHubAuth } from "@/lib/github";
 import { getUserSignals } from "./skills";
 import { searchProjects } from "./queries";
 import { scoreAllProjects } from "./score";
-import { cached } from "@/lib/cache";
-import { enforceFindRepoLimit } from "@/lib/rate-limiter";
+import { cached } from "@/lib/infra/cache";
+import { enforceFindRepoLimit } from "@/lib/infra/rate-limiter";
 import type { FindProjectsResult } from "./types";
 
 export async function findProjectsForUser(username: string): Promise<FindProjectsResult> {
   // Enforce dedicated rate limit for finding projects (20 req/hr per IP)
+  const authCtx = await resolveGitHubAuth();
   try {
-    await enforceFindRepoLimit("find/repo");
+    await enforceFindRepoLimit("find/repo", authCtx.userId);
   } catch (err: unknown) {
     const errName = (err as Error)?.name ?? "";
     if (errName === "RateLimitError" || errName === "ClientRateLimitError") {
