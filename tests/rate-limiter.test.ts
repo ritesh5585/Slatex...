@@ -14,7 +14,7 @@ import { extractClientIp } from "@/lib/infra/rate-limiter";
 import { cached } from "@/lib/infra/cache";
 import { ClientRateLimitError } from "@/lib/github/with-github-errors";
 
-describe("Rate limiter IP extraction and anonymous error message", () => {
+describe("Rate limiter IP extraction and error messages", () => {
   it("prefers Vercel platform header x-vercel-forwarded-for", () => {
     const headers = new Headers({
       "x-vercel-forwarded-for": "203.0.113.10, 10.0.0.1",
@@ -27,8 +27,18 @@ describe("Rate limiter IP extraction and anonymous error message", () => {
     const err = new ClientRateLimitError(120, true);
     expect(err.status).toBe(429);
     expect(err.retryAfter).toBe(120);
+    expect(err.isAnonymous).toBe(true);
     expect(err.message).toContain("Try again later, or sign in with GitHub for a higher limit");
     expect(err.message).not.toMatch(/unlimited/i);
+  });
+
+  it("includes reset time for signed-in user 429 without sign-in prompt", () => {
+    const err = new ClientRateLimitError(90, false);
+    expect(err.status).toBe(429);
+    expect(err.retryAfter).toBe(90);
+    expect(err.isAnonymous).toBe(false);
+    expect(err.message).toContain("90s");
+    expect(err.message).not.toContain("sign in with GitHub");
   });
 });
 

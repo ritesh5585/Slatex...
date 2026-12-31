@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { ScrollReveal } from "@/components/shared/scroll-reveal";
 
 export function Faq() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
@@ -43,12 +44,13 @@ export function Faq() {
         </p>
       </div>
 
-      <div className="space-y-2.5">
+      <ScrollReveal className="space-y-2.5">
         {faqs.map((faq, idx) => {
           const isOpen = openIdx === idx;
           return (
             <div
               key={faq.q}
+              data-reveal
               className={`rounded-xl border transition-all ${
                 isOpen
                   ? "border-zinc-700 bg-[#0e111c]"
@@ -76,7 +78,7 @@ export function Faq() {
             </div>
           );
         })}
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

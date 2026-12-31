@@ -29,10 +29,10 @@ export async function githubGraphQL<T>(
   variables: Record<string, unknown> = {},
   options: GitHubRequestOptions = {},
 ): Promise<T> {
-  const token = options.token ?? process.env.GITHUB_TOKEN;
+  const token = options.token;
 
   if (!token) {
-    throw new AuthError("GITHUB_TOKEN missing — please set it in your environment variables");
+    throw new AuthError("GitHub token missing — please set GITHUB_TOKEN");
   }
 
   const res = await fetchWithRetry(

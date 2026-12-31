@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Search, Cpu, BarChart3, ArrowRight } from "lucide-react";
+import { ScrollReveal } from "@/components/shared/scroll-reveal";
 
 export function HowItWorks() {
   const steps = [
@@ -42,10 +43,11 @@ export function HowItWorks() {
         {/* Desktop Connecting Line */}
         <div className="absolute top-7 right-16 left-16 -z-0 hidden h-0.5 bg-gradient-to-r from-indigo-500/40 via-purple-500/40 to-emerald-500/40 md:block" />
 
-        <div className="relative z-10 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
+        <ScrollReveal className="relative z-10 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
           {steps.map((step, idx) => (
             <div
               key={step.num}
+              data-reveal
               className="group flex items-start gap-4 text-left md:flex-col md:items-center md:gap-3 md:text-center"
             >
               {/* Stepper Node */}
@@ -77,7 +79,7 @@ export function HowItWorks() {
               </div>
             </div>
           ))}
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );

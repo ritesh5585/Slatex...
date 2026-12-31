@@ -106,7 +106,7 @@ export function CompareModal({ isOpen, onClose }: CompareModalProps) {
                 if (e.key === "Enter" && clean1 && clean2) handleCompareNow();
               }}
               placeholder="e.g. ritesh5585"
-              className="w-full rounded-xl border border-zinc-800 bg-[#121522] px-3 py-2 text-xs text-white placeholder-zinc-500 transition-colors outline-none focus:border-indigo-500/60 sm:text-sm"
+              className="w-full rounded-xl border border-zinc-800 bg-[#121522] px-3 py-2 text-xs text-white placeholder-zinc-500 transition-colors outline-none sm:text-sm"
             />
           </div>
           <div>
@@ -121,7 +121,7 @@ export function CompareModal({ isOpen, onClose }: CompareModalProps) {
                 if (e.key === "Enter" && clean1 && clean2) handleCompareNow();
               }}
               placeholder="e.g. ateekshsoni"
-              className="w-full rounded-xl border border-zinc-800 bg-[#121522] px-3 py-2 text-xs text-white placeholder-zinc-500 transition-colors outline-none focus:border-indigo-500/60 sm:text-sm"
+              className="w-full rounded-xl border border-zinc-800 bg-[#121522] px-3 py-2 text-xs text-white placeholder-zinc-500 transition-colors outline-none sm:text-sm"
             />
           </div>
         </div>

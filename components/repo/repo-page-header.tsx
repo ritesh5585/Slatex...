@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   Search,
   ExternalLink,
-  Menu,
   X,
   LayoutDashboard,
   Activity,
@@ -56,6 +56,16 @@ export function RepoPageHeader({
   const router = useRouter();
   const [searchValue, setSearchValue] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,16 +83,27 @@ export function RepoPageHeader({
 
   return (
     <>
-      <header className="z-20 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-zinc-800/60 bg-[#0d0e17] px-3 sm:px-6">
+      <header className="relative z-20 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-zinc-800/60 bg-[#0d0e17] px-3 sm:gap-3 sm:px-6">
         {/* Mobile hamburger */}
         <div className="flex items-center gap-2 md:hidden">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
             aria-label="Toggle Navigation Menu"
+            aria-expanded={mobileMenuOpen}
           >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileMenuOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Image
+                src="/icons/slatex-menu.svg"
+                alt=""
+                width={20}
+                height={20}
+                className="h-5 w-5"
+              />
+            )}
           </button>
         </div>
 
@@ -101,21 +122,41 @@ export function RepoPageHeader({
         </div>
 
         {/* Search */}
-        <form onSubmit={handleSearch} className="max-w-sm flex-1">
-          <div className="relative">
+        <form
+          onSubmit={handleSearch}
+          className="min-w-0 flex-1 transition-all duration-200 ease-out sm:max-w-sm"
+        >
+          <div className="relative w-full">
             <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
             <input
               type="text"
-              placeholder="Search a username or repository..."
+              placeholder="Search user or repo..."
               value={searchValue}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setSearchFocused(false)}
               onChange={(e) => setSearchValue(e.target.value)}
-              className="w-full rounded-lg border border-zinc-800/80 bg-zinc-900/80 py-1.5 pr-8 pl-8 text-xs text-zinc-200 transition-all placeholder:text-zinc-600 focus:border-indigo-500/70 focus:ring-1 focus:ring-indigo-500/30 focus:outline-none"
+              className="w-full rounded-lg border border-zinc-800/80 bg-zinc-900/80 py-1.5 pr-8 pl-8 text-xs text-zinc-200 transition-all outline-none placeholder:text-zinc-600 focus:outline-none"
             />
+            {searchValue && (
+              <button
+                type="submit"
+                onMouseDown={(e) => e.preventDefault()}
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[10px] font-medium text-indigo-400 hover:text-indigo-300"
+              >
+                ↵
+              </button>
+            )}
           </div>
         </form>
 
         {/* Right side */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div
+          className={`flex shrink-0 items-center gap-2 transition-all duration-200 ease-out ${
+            searchFocused
+              ? "max-sm:pointer-events-none max-sm:max-w-0 max-sm:overflow-hidden max-sm:opacity-0"
+              : "max-sm:max-w-[220px] max-sm:opacity-100"
+          }`}
+        >
           {defaultBranch && <OpenInEditorButton owner={owner} repo={repoName} />}
           <a
             href={repoUrl}
@@ -153,32 +194,42 @@ export function RepoPageHeader({
       </div>
 
       {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 flex md:hidden">
-          <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
-            onClick={() => setMobileMenuOpen(false)}
+      <div
+        aria-hidden={!mobileMenuOpen}
+        className={`fixed inset-0 z-50 flex transition-opacity duration-300 md:hidden ${
+          mobileMenuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      >
+        <div
+          className={`fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity duration-300 ${
+            mobileMenuOpen ? "opacity-100" : "opacity-0"
+          }`}
+          onClick={() => setMobileMenuOpen(false)}
+        />
+        <div
+          className={`relative z-10 flex h-full w-64 max-w-[80vw] flex-col bg-[#0d0e17] shadow-2xl transition-transform duration-300 ease-out ${
+            mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
+          <RepoSidebar
+            owner={owner}
+            repoName={repoName}
+            repoUrl={repoUrl}
+            homepage={homepage}
+            description={description}
+            license={license}
+            createdAt={createdAt}
+            pushedAt={pushedAt}
+            defaultBranch={defaultBranch}
+            activeSection={activeSection}
+            isOpen={mobileMenuOpen}
+            onSectionChange={(s) => {
+              onSectionChange?.(s);
+              setMobileMenuOpen(false);
+            }}
           />
-          <div className="relative z-10 flex h-full w-64 max-w-[80vw] flex-col bg-[#0d0e17] shadow-2xl">
-            <RepoSidebar
-              owner={owner}
-              repoName={repoName}
-              repoUrl={repoUrl}
-              homepage={homepage}
-              description={description}
-              license={license}
-              createdAt={createdAt}
-              pushedAt={pushedAt}
-              defaultBranch={defaultBranch}
-              activeSection={activeSection}
-              onSectionChange={(s) => {
-                onSectionChange?.(s);
-                setMobileMenuOpen(false);
-              }}
-            />
-          </div>
         </div>
-      )}
+      </div>
     </>
   );
 }

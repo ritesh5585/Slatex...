@@ -13,6 +13,7 @@ import {
   Scale,
   GitBranch,
   Share2,
+  Home,
 } from "lucide-react";
 
 interface RepoSidebarProps {
@@ -27,6 +28,7 @@ interface RepoSidebarProps {
   defaultBranch?: string | null;
   activeSection?: string;
   onSectionChange?: (section: string) => void;
+  isOpen?: boolean;
 }
 
 const navItems = [
@@ -59,6 +61,7 @@ export function RepoSidebar({
   defaultBranch,
   activeSection = "overview",
   onSectionChange,
+  isOpen = true,
 }: RepoSidebarProps) {
   return (
     <aside className="flex h-full w-full flex-col overflow-y-auto border-r border-zinc-800/60 bg-[#0d0e17] px-2 py-5 select-none">
@@ -67,8 +70,12 @@ export function RepoSidebar({
         href="/"
         className="group mb-7 flex cursor-pointer items-center gap-2.5 px-3 transition-opacity hover:opacity-90"
       >
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-blue-600 text-sm font-bold text-white shadow-lg shadow-indigo-500/30 transition-transform group-hover:scale-105">
-          S
+        <div
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-blue-600 text-white shadow-lg shadow-indigo-500/30 transition-all delay-75 duration-300 group-hover:scale-105 ${
+            isOpen ? "scale-100 rotate-0 opacity-100" : "scale-75 -rotate-12 opacity-0"
+          }`}
+        >
+          <Home className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
         </div>
         <div className="flex flex-col">
           <span className="text-[15px] leading-none font-bold tracking-tight text-white">
@@ -172,6 +179,12 @@ export function RepoSidebar({
 
       {/* Bottom share */}
       <div className="mt-auto flex flex-col gap-2 px-1 pt-6">
+        <Link
+          href="/"
+          className="flex min-h-[44px] items-center justify-center rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-indigo-500"
+        >
+          Get started
+        </Link>
         <a
           href={repoUrl}
           target="_blank"

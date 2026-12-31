@@ -71,7 +71,7 @@ export function OpenSourceModal({ isOpen, onClose }: OpenSourceModalProps) {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="e.g. ritesh5585"
-              className="flex-1 rounded-xl border border-zinc-800 bg-[#121522] px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-indigo-500/60 sm:text-sm"
+              className="flex-1 rounded-xl border border-zinc-800 bg-[#121522] px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none sm:text-sm"
               aria-label="GitHub username"
             />
             <button

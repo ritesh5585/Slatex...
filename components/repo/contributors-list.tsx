@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import { Users } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { AnimateMetrics } from "@/components/shared/animate-metrics";
 import type { GitHubContributor } from "@/lib/github/types";
 
 interface Props {
@@ -39,7 +42,7 @@ export function ContributorsList({ contributors }: Props) {
         </a>
       </div>
 
-      <div className="space-y-3">
+      <AnimateMetrics className="space-y-3">
         {top.map((c, idx) => {
           const pct = Math.round((c.contributions / maxCommits) * 100);
           const initials = c.login.slice(0, 1).toUpperCase();
@@ -79,12 +82,14 @@ export function ContributorsList({ contributors }: Props) {
                     {c.login}
                   </span>
                   <span className="shrink-0 text-[10px] text-zinc-500 tabular-nums">
-                    {c.contributions.toLocaleString()} commits
+                    <span data-count={c.contributions}>{c.contributions.toLocaleString()}</span>{" "}
+                    commits
                   </span>
                 </div>
                 <div className="h-1 w-full overflow-hidden rounded-full bg-zinc-800">
                   <div
-                    className="h-full rounded-full bg-indigo-500 transition-all duration-700"
+                    data-bar
+                    className="h-full rounded-full bg-indigo-500"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -92,7 +97,7 @@ export function ContributorsList({ contributors }: Props) {
             </a>
           );
         })}
-      </div>
+      </AnimateMetrics>
     </Card>
   );
 }

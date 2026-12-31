@@ -7,6 +7,7 @@ import { GitCommit, Star, ExternalLink, Search, Calendar, Layers } from "lucide-
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { getLanguageColor } from "@/lib/shared/language-colors";
+import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import type { RepoCommitContribution } from "@/lib/github/types";
 
 interface CommitRepoCardsProps {
@@ -70,7 +71,7 @@ export function CommitRepoCards({ repoContributions, username }: CommitRepoCards
             placeholder="Filter active repos..."
             value={filterQuery}
             onChange={(e) => setFilterQuery(e.target.value)}
-            className="w-full rounded-xl border border-zinc-800/80 bg-zinc-950/70 py-1.5 pr-3 pl-8 text-xs text-zinc-200 transition-all placeholder:text-zinc-600 focus:border-indigo-500/70 focus:outline-none"
+            className="w-full rounded-xl border border-zinc-800/80 bg-zinc-950/70 py-1.5 pr-3 pl-8 text-xs text-zinc-200 transition-all outline-none placeholder:text-zinc-600 focus:outline-none"
           />
         </div>
       </div>
@@ -95,91 +96,90 @@ export function CommitRepoCards({ repoContributions, username }: CommitRepoCards
           }
 
           return (
-            <Card
-              key={repo.id || `${repo.owner.login}/${repo.name}-${idx}`}
-              className="group flex flex-col justify-between border-zinc-800/80 bg-zinc-900/50 p-4 backdrop-blur-md transition-all duration-200 hover:border-zinc-700/80 sm:p-5"
-            >
-              <div>
-                {/* Header: Repo info & commit count badge */}
-                <div className="flex items-start justify-between gap-2.5">
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-1 flex items-center gap-1.5 truncate font-mono text-xs text-zinc-500">
-                      {repo.owner.avatarUrl && (
-                        <Image
-                          src={repo.owner.avatarUrl}
-                          alt={repo.owner.login}
-                          width={14}
-                          height={14}
-                          className="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-zinc-700"
-                        />
-                      )}
-                      <span className="truncate">{repo.owner.login}</span>
+            <ScrollReveal key={repo.id || `${repo.owner.login}/${repo.name}-${idx}`}>
+              <Card className="group flex h-full flex-col justify-between border-zinc-800/80 bg-zinc-900/50 p-4 backdrop-blur-md transition-all duration-200 hover:border-zinc-700/80 sm:p-5">
+                <div>
+                  {/* Header: Repo info & commit count badge */}
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-1 flex items-center gap-1.5 truncate font-mono text-xs text-zinc-500">
+                        {repo.owner.avatarUrl && (
+                          <Image
+                            src={repo.owner.avatarUrl}
+                            alt={repo.owner.login}
+                            width={14}
+                            height={14}
+                            className="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-zinc-700"
+                          />
+                        )}
+                        <span className="truncate">{repo.owner.login}</span>
+                      </div>
+
+                      <Link
+                        href={`/repo?owner=${repo.owner.login}&repo=${repo.name}`}
+                        className="block truncate text-sm font-semibold text-white transition-colors group-hover:text-indigo-400 sm:text-base"
+                      >
+                        {repo.name}
+                      </Link>
                     </div>
+
+                    {/* Commits count badge */}
+                    <div className="flex shrink-0 flex-col items-end">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/15 px-2 py-0.5 text-[11px] font-bold text-indigo-400 shadow-sm sm:px-2.5 sm:py-1 sm:text-xs">
+                        <GitCommit className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                        <span>
+                          {totalCommitsInRepo} commit{totalCommitsInRepo !== 1 ? "s" : ""}
+                        </span>
+                      </span>
+                      <span className="mt-1 flex items-center gap-1 text-[10px] text-zinc-500">
+                        <Calendar className="h-2.5 w-2.5" /> {latestDateLabel}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Description */}
+                  <p className="mt-3 line-clamp-2 min-h-8 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+                    {repo.description || "No repository description provided."}
+                  </p>
+                </div>
+
+                {/* Bottom Footer */}
+                <div className="mt-4 flex items-center justify-between border-t border-zinc-800/70 pt-3 text-xs text-zinc-400">
+                  {/* Language */}
+                  <div className="flex min-w-0 items-center gap-2">
+                    {repo.primaryLanguage ? (
+                      <>
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full"
+                          style={{ backgroundColor: langColor }}
+                        />
+                        <span className="truncate font-medium text-zinc-300">
+                          {repo.primaryLanguage.name}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-zinc-500">Plain text</span>
+                    )}
+                  </div>
+
+                  {/* Actions & Metrics */}
+                  <div className="flex items-center gap-3">
+                    <span className="flex items-center gap-1 text-zinc-400 tabular-nums">
+                      <Star className="h-3 w-3 fill-amber-400/20 text-amber-400/80" />
+                      <span>{repo.stargazerCount.toLocaleString()}</span>
+                    </span>
 
                     <Link
                       href={`/repo?owner=${repo.owner.login}&repo=${repo.name}`}
-                      className="block truncate text-sm font-semibold text-white transition-colors group-hover:text-indigo-400 sm:text-base"
+                      className="flex items-center gap-1 font-medium text-indigo-400 transition-colors hover:text-indigo-300"
                     >
-                      {repo.name}
+                      <span>Inspect</span>
+                      <ExternalLink className="h-3 w-3" />
                     </Link>
                   </div>
-
-                  {/* Commits count badge */}
-                  <div className="flex shrink-0 flex-col items-end">
-                    <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/15 px-2 py-0.5 text-[11px] font-bold text-indigo-400 shadow-sm sm:px-2.5 sm:py-1 sm:text-xs">
-                      <GitCommit className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                      <span>
-                        {totalCommitsInRepo} commit{totalCommitsInRepo !== 1 ? "s" : ""}
-                      </span>
-                    </span>
-                    <span className="mt-1 flex items-center gap-1 text-[10px] text-zinc-500">
-                      <Calendar className="h-2.5 w-2.5" /> {latestDateLabel}
-                    </span>
-                  </div>
                 </div>
-
-                {/* Description */}
-                <p className="mt-3 line-clamp-2 min-h-8 text-xs leading-relaxed text-zinc-400 sm:text-sm">
-                  {repo.description || "No repository description provided."}
-                </p>
-              </div>
-
-              {/* Bottom Footer */}
-              <div className="mt-4 flex items-center justify-between border-t border-zinc-800/70 pt-3 text-xs text-zinc-400">
-                {/* Language */}
-                <div className="flex min-w-0 items-center gap-2">
-                  {repo.primaryLanguage ? (
-                    <>
-                      <span
-                        className="h-2 w-2 shrink-0 rounded-full"
-                        style={{ backgroundColor: langColor }}
-                      />
-                      <span className="truncate font-medium text-zinc-300">
-                        {repo.primaryLanguage.name}
-                      </span>
-                    </>
-                  ) : (
-                    <span className="text-zinc-500">Plain text</span>
-                  )}
-                </div>
-
-                {/* Actions & Metrics */}
-                <div className="flex items-center gap-3">
-                  <span className="flex items-center gap-1 text-zinc-400 tabular-nums">
-                    <Star className="h-3 w-3 fill-amber-400/20 text-amber-400/80" />
-                    <span>{repo.stargazerCount.toLocaleString()}</span>
-                  </span>
-
-                  <Link
-                    href={`/repo?owner=${repo.owner.login}&repo=${repo.name}`}
-                    className="flex items-center gap-1 font-medium text-indigo-400 transition-colors hover:text-indigo-300"
-                  >
-                    <span>Inspect</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </Link>
-                </div>
-              </div>
-            </Card>
+              </Card>
+            </ScrollReveal>
           );
         })}
       </div>

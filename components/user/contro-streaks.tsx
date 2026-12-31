@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { Flame } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { AnimateMetrics } from "@/components/shared/animate-metrics";
 
 type ContributionDay = {
   date: string;
@@ -165,31 +166,40 @@ export function ContributionStreaks({ contributions, totalContributions }: Props
   const totalRange = `${fmtMonthYear(stats.firstDate)} – Present`;
 
   return (
-    <div className="w-full">
+    <AnimateMetrics className="w-full" triggerKey={`${total}-${stats.current}-${stats.longest}`}>
       <Card className="overflow-hidden border-zinc-800/80 bg-zinc-900/50 backdrop-blur-md">
-        <div className="grid grid-cols-1 divide-y divide-zinc-800/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="grid grid-cols-2 divide-y divide-zinc-800/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {/* ── Total Contributions ── */}
-          <Stat value={total} label="Total Contributions" sub={totalRange} />
+          <div className="col-span-2 sm:col-span-1">
+            <Stat value={total} label="Total Contributions" sub={totalRange} />
+          </div>
 
           {/* ── Current Streak (featured) ── */}
-          <CurrentStreakStat value={stats.current} range={currentRange} />
+          <div className="border-r border-zinc-800/60 sm:border-r-0">
+            <CurrentStreakStat value={stats.current} range={currentRange} />
+          </div>
 
           {/* ── Longest Streak ── */}
-          <Stat value={stats.longest} label="Longest Streak" sub={longestRange} />
+          <div>
+            <Stat value={stats.longest} label="Longest Streak" sub={longestRange} />
+          </div>
         </div>
       </Card>
-    </div>
+    </AnimateMetrics>
   );
 }
 
 // ─── Simple stat cell ───
 function Stat({ value, label, sub }: { value: number; label: string; sub: string }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-1.5 px-6 py-6 sm:py-8">
-      <div className="text-3xl leading-none font-bold text-white tabular-nums sm:text-4xl">
+    <div className="flex h-full min-w-0 flex-col items-center justify-center gap-1.5 px-3 py-5 text-center sm:px-6 sm:py-8">
+      <div
+        data-count={value}
+        className="text-2xl leading-none font-bold text-white tabular-nums sm:text-4xl"
+      >
         {value.toLocaleString()}
       </div>
-      <div className="text-[13px] font-medium text-zinc-400 sm:text-sm">{label}</div>
+      <div className="text-xs font-medium text-zinc-400 sm:text-sm">{label}</div>
       <div className="text-[11px] text-zinc-600 tabular-nums sm:text-xs">{sub}</div>
     </div>
   );
@@ -205,7 +215,7 @@ function CurrentStreakStat({ value, range }: { value: number; range: string }) {
   const dashOffset = CIRCUMFERENCE * (1 - progress);
 
   return (
-    <div className="relative flex flex-col items-center justify-center gap-2 px-6 py-6 sm:py-8">
+    <div className="relative flex h-full min-w-0 flex-col items-center justify-center gap-2 px-3 py-5 text-center sm:px-6 sm:py-8">
       {/* Ring + flame + number */}
       <div
         className="relative flex items-center justify-center"
@@ -234,6 +244,9 @@ function CurrentStreakStat({ value, range }: { value: number; range: string }) {
           />
           {/* Progress */}
           <circle
+            data-ring
+            data-circumference={CIRCUMFERENCE}
+            data-offset={dashOffset}
             cx={RING_SIZE / 2}
             cy={RING_SIZE / 2}
             r={RADIUS}
@@ -251,7 +264,12 @@ function CurrentStreakStat({ value, range }: { value: number; range: string }) {
 
         {/* Number inside ring */}
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-2xl font-bold text-white tabular-nums sm:text-3xl">{value}</span>
+          <span
+            data-count={value}
+            className="text-2xl font-bold text-white tabular-nums sm:text-3xl"
+          >
+            {value}
+          </span>
         </div>
       </div>
 

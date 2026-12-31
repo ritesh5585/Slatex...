@@ -54,14 +54,7 @@ export const getRepoBundle = (
     `gh:v1:repo-bundle:${owner}/${name}`.toLowerCase(),
     600,
     async () => {
-      const authCtx = useServerTokenOnly
-        ? {
-            token: process.env.GITHUB_TOKEN,
-            serverToken: process.env.GITHUB_TOKEN,
-            source: "server" as const,
-            userId: null,
-          }
-        : await resolveGitHubAuth();
+      const authCtx = await resolveGitHubAuth({ forceServerToken: useServerTokenOnly });
 
       if (!skipRateLimit) {
         await enforceLimit("gh/repo-bundle", authCtx.userId);

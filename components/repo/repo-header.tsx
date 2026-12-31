@@ -34,7 +34,7 @@ export function RepoHeader({ repo }: Props) {
             >
               {repo.owner.login} /
             </Link>
-            <h1 className="text-lg font-bold tracking-tight break-words text-white sm:text-2xl">
+            <h1 className="text-lg font-bold tracking-tight break-all text-white sm:text-2xl sm:break-words">
               {repo.name}
             </h1>
             <span className="inline-flex items-center rounded-full border border-zinc-700 bg-zinc-800/60 px-2 py-0.5 text-[10px] font-medium text-zinc-400">
@@ -49,7 +49,7 @@ export function RepoHeader({ repo }: Props) {
 
           {/* Description */}
           {repo.description && (
-            <p className="mb-3 max-w-2xl text-xs leading-relaxed text-zinc-400 sm:text-sm">
+            <p className="mb-3 max-w-2xl text-xs leading-relaxed break-words text-zinc-400 sm:text-sm">
               {repo.description}
             </p>
           )}

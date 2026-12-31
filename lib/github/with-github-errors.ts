@@ -33,6 +33,18 @@ export class RateLimitError extends GitHubAPIError {
   }
 }
 
+export function formatRateLimitMessage(err: RateLimitError): string {
+  if (!err.resetAt) {
+    return "GitHub API rate limit exceeded. Please wait a minute and try again.";
+  }
+  const mins = Math.max(1, Math.ceil((err.resetAt - Date.now()) / 60_000));
+  const timeStr = new Date(err.resetAt).toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  return `GitHub API rate limit exceeded. Resets at ${timeStr} (in ~${mins} min${mins !== 1 ? "s" : ""}).`;
+}
+
 export class AuthError extends GitHubAPIError {
   constructor(message = "Invalid or missing GitHub token") {
     super(message, 401);

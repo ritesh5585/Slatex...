@@ -5,6 +5,7 @@ import { FindSearchForm } from "@/components/find/FindSearchForm";
 import { FindProjectsResults } from "@/components/find/FindProjectsResults";
 import ErrorPage from "@/components/shared/Error";
 import { RateLimited } from "@/components/shared/rate-limited";
+import { ScrollReveal } from "@/components/shared/scroll-reveal";
 
 interface Props {
   params: Promise<{ username: string }>;
@@ -112,9 +113,9 @@ export default async function FindUsernamePage({ params }: Props) {
   // ── Success ───────────────────────────────────────────────────────────────
 
   return (
-    <div className="flex flex-col gap-6">
+    <ScrollReveal className="flex flex-col gap-6">
       {/* Page header */}
-      <div>
+      <div data-reveal>
         <h1
           className="text-[20px] leading-tight font-semibold"
           style={{ color: "var(--text-primary)" }}
@@ -128,7 +129,9 @@ export default async function FindUsernamePage({ params }: Props) {
       </div>
 
       {/* Search form */}
-      <FindSearchForm defaultValue={clean} />
+      <div data-reveal>
+        <FindSearchForm defaultValue={clean} />
+      </div>
 
       {/* Results */}
       {result.projects.length === 0 ? (
@@ -158,6 +161,6 @@ export default async function FindUsernamePage({ params }: Props) {
       ) : (
         <FindProjectsResults result={result} />
       )}
-    </div>
+    </ScrollReveal>
   );
 }

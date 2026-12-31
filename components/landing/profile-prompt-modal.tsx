@@ -67,7 +67,7 @@ export function ProfilePromptModal({ isOpen, onClose }: ProfilePromptModalProps)
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="e.g. ritesh5585"
                 autoFocus
-                className="w-full rounded-xl border border-zinc-800 bg-[#121522] py-2 pr-3 pl-9 text-xs text-white placeholder-zinc-500 outline-none focus:border-indigo-500/60 sm:text-sm"
+                className="w-full rounded-xl border border-zinc-800 bg-[#121522] py-2 pr-3 pl-9 text-xs text-white placeholder-zinc-500 outline-none sm:text-sm"
               />
             </div>
           </div>

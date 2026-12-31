@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { Search, Filter, ArrowUpDown, X, BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
 import { RepoCard, type GitHubRepo } from "@/components/user/repo-card";
 import { getLanguageColor } from "@/lib/shared/language-colors";
+import { ScrollReveal } from "@/components/shared/scroll-reveal";
 
 interface RepoListViewProps {
   repos: GitHubRepo[];
@@ -132,7 +133,7 @@ export function RepoListView({ repos }: RepoListViewProps) {
               placeholder="Find a repository by name, topic, or description..."
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950/70 py-2 pr-9 pl-10 text-sm text-zinc-200 transition-all placeholder:text-zinc-500 focus:border-indigo-500/70 focus:ring-1 focus:ring-indigo-500/30 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950/70 py-2 pr-9 pl-10 text-sm text-zinc-200 transition-all outline-none placeholder:text-zinc-500 focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -152,7 +153,7 @@ export function RepoListView({ repos }: RepoListViewProps) {
             <select
               value={sortBy}
               onChange={(e) => handleSortChange(e.target.value as SortOption)}
-              className="cursor-pointer rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-xs font-medium text-zinc-300 transition-all focus:border-indigo-500/70 focus:outline-none"
+              className="cursor-pointer rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-xs font-medium text-zinc-300 transition-all outline-none focus:outline-none"
             >
               <option value="updated">Recently Updated</option>
               <option value="stars">Most Stars</option>
@@ -242,7 +243,9 @@ export function RepoListView({ repos }: RepoListViewProps) {
       {paginatedRepos.length > 0 ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {paginatedRepos.map((repo, index) => (
-            <RepoCard key={repo.id} repo={repo} index={index} />
+            <ScrollReveal key={repo.id}>
+              <RepoCard repo={repo} index={index} />
+            </ScrollReveal>
           ))}
         </div>
       ) : (

@@ -71,14 +71,7 @@ export const getProfileBundle = (
     `gh:v1:profile-bundle:${username.toLowerCase()}:${reposFirst}`,
     600,
     async () => {
-      const authCtx = useServerTokenOnly
-        ? {
-            token: process.env.GITHUB_TOKEN,
-            serverToken: process.env.GITHUB_TOKEN,
-            source: "server" as const,
-            userId: null,
-          }
-        : await resolveGitHubAuth();
+      const authCtx = await resolveGitHubAuth({ forceServerToken: useServerTokenOnly });
 
       if (!skipRateLimit) {
         await enforceLimit("gh/profile-bundle", authCtx.userId);

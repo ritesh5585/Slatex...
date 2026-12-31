@@ -8,12 +8,7 @@ async function getList<T>(
   useServerTokenOnly: boolean = false,
 ): Promise<T[]> {
   try {
-    if (useServerTokenOnly) {
-      const data = await githubRest<T[]>(`/repos/${path}`, { revalidate });
-      return Array.isArray(data) ? data : [];
-    }
-
-    const authCtx = await resolveGitHubAuth();
+    const authCtx = await resolveGitHubAuth({ forceServerToken: useServerTokenOnly });
     const { data } = await executeWithGitHubToken(authCtx, (token) =>
       githubRest<T[]>(`/repos/${path}`, { revalidate, token }),
     );
