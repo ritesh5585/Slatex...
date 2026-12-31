@@ -1,6 +1,6 @@
 import { githubGraphQL } from "../client";
 import { GET_USER_QUERY } from "../queries/user.query";
-import { NotFoundError } from "@/lib/api/with-github-errors";
+import { NotFoundError } from "../with-github-errors";
 import { cached } from "@/lib/cache";
 import { enforceLimit } from "@/lib/rate-limiter";
 import type { GitHubUserGQL } from "../types";

@@ -15,10 +15,14 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { BackButton } from "@/components/shared/back-button";
 import { DashboardSidebar } from "@/components/user/dashboard-sidebar";
-import { compareGitHubUsers, ComparedUser } from "@/lib/api/github/services/compare";
+import {
+  compareGitHubUsers,
+  ComparedUser,
+  GitHubGraphQLError,
+  ClientRateLimitError,
+} from "@/lib/github";
 import { MonthlyContributionChart } from "@/components/compare/monthly-chart";
 import { CompareSearchBar } from "@/components/compare/compare-search-bar";
-import { GitHubGraphQLError, ClientRateLimitError } from "@/lib/api/github";
 import { RateLimited } from "@/components/shared/rate-limited";
 
 interface Props {

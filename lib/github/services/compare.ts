@@ -1,6 +1,6 @@
 import { githubGraphQL } from "../client";
 import { COMPARE_QUERY } from "../queries/compare.query";
-import { GitHubAPIError, NotFoundError } from "@/lib/api/with-github-errors";
+import { GitHubAPIError, NotFoundError } from "../with-github-errors";
 import { getLanguageColor } from "@/lib/language-colors";
 import { cached } from "@/lib/cache";
 import { enforceLimit } from "@/lib/rate-limiter";

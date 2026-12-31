@@ -1,4 +1,4 @@
-import { getProfileBundle } from "../github/services/profile-bundle";
+import { getProfileBundle } from "@/lib/github";
 import { getUserSignals } from "./skills";
 import { searchProjects } from "./queries";
 import { scoreAllProjects } from "./score";

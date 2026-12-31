@@ -1,6 +1,6 @@
 import { GitCommit, ArrowRight, ExternalLink } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import type { CommitNode } from "@/lib/api/github";
+import type { CommitNode } from "@/lib/github/types";
 
 interface Props {
   commits: CommitNode[];

@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { getShowcaseData } from "@/lib/api/github";
-import { withGithubErrors } from "@/lib/api/with-github-errors";
+import { getShowcaseData, withGithubErrors } from "@/lib/github";
 
 export const GET = withGithubErrors(async (req: Request) => {
   const { searchParams } = new URL(req.url);

@@ -1,4 +1,4 @@
-import type { GitHubUserRepoGQL } from "../github/types";
+import type { GitHubUserRepoGQL } from "@/lib/github/types";
 import type { Signal, SkillLevel, UserSignals } from "./types";
 
 export function getUserSignals(

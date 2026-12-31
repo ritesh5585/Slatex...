@@ -1,4 +1,4 @@
-export * from "../with-github-errors";
+export * from "./with-github-errors";
 export * from "./types";
 export * from "./services/users";
 export * from "./services/repos";
