@@ -1,2 +1,2 @@
-export { githubGraphQL, type GitHubRequestOptions } from "./graphql";
-export { githubRest, type GitHubRestOptions } from "./rest";
+export { githubGraphQL } from "./graphql";
+export { githubRest } from "./rest";

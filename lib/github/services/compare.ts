@@ -11,9 +11,9 @@ import {
   type RawUserNode,
 } from "../mappers/compare";
 import { isTransientFallbackError } from "../mappers/rest-fallback";
-import type { ComparedUser, MonthlyPoint, ComparisonResult } from "../types";
+import type { ComparedUser, ComparisonResult } from "../types";
 
-export type { ComparedUser, MonthlyPoint, ComparisonResult };
+export type { ComparedUser, ComparisonResult };
 
 export const compareGitHubUsers = (
   username1: string,
