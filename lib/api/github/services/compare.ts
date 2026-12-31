@@ -6,7 +6,7 @@ import { cached } from "@/lib/cache";
 import { enforceLimit } from "@/lib/rate-limiter";
 import type { ComparedUser, MonthlyPoint, ComparisonInsight, ComparisonResult } from "../types";
 
-export type { ComparedUser, MonthlyPoint, ComparisonInsight, ComparisonResult };
+export type { ComparedUser, MonthlyPoint, ComparisonResult };
 
 interface RawUserNode {
   login: string;
