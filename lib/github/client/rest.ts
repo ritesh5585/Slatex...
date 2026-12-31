@@ -1,16 +1,18 @@
-import {
-  AuthError,
-  GitHubAPIError,
-  NetworkError,
-  NotFoundError,
-  RateLimitError,
-} from "../with-github-errors";
+import { AuthError, GitHubAPIError, NotFoundError, RateLimitError } from "../with-github-errors";
+import { fetchWithRetry } from "./fetch-with-retry";
 
 const GITHUB_REST_ENDPOINT = "https://api.github.com";
 
 export interface GitHubRestOptions {
   token?: string;
   revalidate?: number;
+  timeoutMs?: number;
+}
+
+function parseResetAt(header: string | null): number | undefined {
+  if (!header) return undefined;
+  const sec = Number(header);
+  return Number.isFinite(sec) && sec > 0 ? sec * 1000 : undefined;
 }
 
 export async function githubRest<T>(path: string, options: GitHubRestOptions = {}): Promise<T> {
@@ -18,9 +20,9 @@ export async function githubRest<T>(path: string, options: GitHubRestOptions = {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const url = `${GITHUB_REST_ENDPOINT}${normalizedPath}`;
 
-  let res: Response;
-  try {
-    res = await fetch(url, {
+  const res = await fetchWithRetry(
+    url,
+    {
       headers: {
         Accept: "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
@@ -28,10 +30,9 @@ export async function githubRest<T>(path: string, options: GitHubRestOptions = {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       ...(options.revalidate !== undefined ? { next: { revalidate: options.revalidate } } : {}),
-    });
-  } catch (err) {
-    throw new NetworkError(err);
-  }
+    },
+    { timeoutMs: options.timeoutMs },
+  );
 
   if (res.status === 401) throw new AuthError();
   if (res.status === 404) throw new NotFoundError("Requested resource");
@@ -39,7 +40,10 @@ export async function githubRest<T>(path: string, options: GitHubRestOptions = {
     res.status === 429 ||
     (res.status === 403 && res.headers.get("x-ratelimit-remaining") === "0")
   ) {
-    throw new RateLimitError();
+    throw new RateLimitError(
+      "GitHub API rate limit exceeded",
+      parseResetAt(res.headers.get("x-ratelimit-reset")),
+    );
   }
   if (!res.ok) {
     throw new GitHubAPIError(`GitHub REST HTTP ${res.status}`, res.status);

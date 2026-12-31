@@ -1,11 +1,17 @@
-import { githubGraphQL } from "../client";
+import { githubGraphQL, githubRest } from "../client";
 import { GET_PROFILE_BUNDLE_QUERY } from "../queries/bundles.query";
 import { NotFoundError } from "../with-github-errors";
 import { cached } from "@/lib/infra/cache";
 import { enforceLimit } from "@/lib/infra/rate-limiter";
+import {
+  isTransientFallbackError,
+  mapRestReposToGql,
+  mapRestUserToGql,
+  type RestRepo,
+  type RestUser,
+} from "../mappers/rest-fallback";
 import type { GitHubUserGQL, GitHubUserRepoGQL, ContributionDay } from "../types";
 
-// ── Raw GQL response shape ────────────────────────────────────────────────────
 interface ProfileBundleResponse {
   rateLimit: { cost: number; remaining: number; resetAt: string };
   user:
@@ -21,7 +27,6 @@ interface ProfileBundleResponse {
     | null;
 }
 
-// ── Public return type ────────────────────────────────────────────────────────
 export interface ProfileBundle {
   user: GitHubUserGQL;
   repos: GitHubUserRepoGQL[];
@@ -31,34 +36,63 @@ export interface ProfileBundle {
   };
 }
 
-// ── Loader ───────────────────────────────────────────────────────────────────
+async function fetchProfileViaRest(username: string, reposFirst: number): Promise<ProfileBundle> {
+  const safePerPage = Math.min(Math.max(reposFirst, 1), 100);
+  const [user, repos] = await Promise.all([
+    githubRest<RestUser>(`/users/${encodeURIComponent(username)}`),
+    githubRest<RestRepo[]>(
+      `/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=${safePerPage}`,
+    ).catch(() => [] as RestRepo[]),
+  ]);
+
+  return {
+    user: mapRestUserToGql(user),
+    repos: mapRestReposToGql(Array.isArray(repos) ? repos : []),
+    contributions: {
+      totalContributions: 0,
+      contributions: [],
+    },
+  };
+}
+
 export const getProfileBundle = (
   username: string,
   reposFirst: number = 100,
   skipRateLimit: boolean = false,
 ): Promise<ProfileBundle> =>
-  cached(`gh:v1:profile-bundle:${username.toLowerCase()}:${reposFirst}`, 600, async () => {
-    if (!skipRateLimit) {
-      await enforceLimit("gh/profile-bundle");
-    }
-    const data = await githubGraphQL<ProfileBundleResponse>(GET_PROFILE_BUNDLE_QUERY, {
-      username,
-      reposFirst,
-    });
+  cached(
+    `gh:v1:profile-bundle:${username.toLowerCase()}:${reposFirst}`,
+    600,
+    async () => {
+      if (!skipRateLimit) {
+        await enforceLimit("gh/profile-bundle");
+      }
 
-    const rl = data.rateLimit;
-    console.log(`[rl] bundle=profile-bundle cost=${rl.cost} remaining=${rl.remaining}`);
+      try {
+        const data = await githubGraphQL<ProfileBundleResponse>(GET_PROFILE_BUNDLE_QUERY, {
+          username,
+          reposFirst,
+        });
 
-    if (!data.user) throw new NotFoundError(`User "${username}"`);
+        const rl = data.rateLimit;
+        console.log(`[rl] bundle=profile-bundle cost=${rl.cost} remaining=${rl.remaining}`);
 
-    const calendar = data.user.contributionsCollection.contributionCalendar;
+        if (!data.user) throw new NotFoundError(`User "${username}"`);
 
-    return {
-      user: data.user,
-      repos: data.user.repoList.nodes,
-      contributions: {
-        totalContributions: calendar.totalContributions,
-        contributions: calendar.weeks.flatMap((w) => w.contributionDays),
-      },
-    };
-  });
+        const calendar = data.user.contributionsCollection.contributionCalendar;
+
+        return {
+          user: data.user,
+          repos: data.user.repoList.nodes,
+          contributions: {
+            totalContributions: calendar.totalContributions,
+            contributions: calendar.weeks.flatMap((w) => w.contributionDays),
+          },
+        };
+      } catch (err) {
+        if (!isTransientFallbackError(err)) throw err;
+        return fetchProfileViaRest(username, reposFirst);
+      }
+    },
+    { staleTtl: 3600, canServeStaleOnError: isTransientFallbackError },
+  );

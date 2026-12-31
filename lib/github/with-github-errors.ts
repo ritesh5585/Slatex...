@@ -25,9 +25,11 @@ export class NotFoundError extends GitHubAPIError {
 }
 
 export class RateLimitError extends GitHubAPIError {
-  constructor(message = "GitHub API rate limit exceeded") {
+  resetAt?: number;
+  constructor(message = "GitHub API rate limit exceeded", resetAt?: number) {
     super(message, 429);
     this.name = "RateLimitError";
+    this.resetAt = resetAt;
   }
 }
 

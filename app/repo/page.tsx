@@ -60,7 +60,7 @@ export default async function RepoPage({ searchParams }: Props) {
   try {
     data = await Promise.all([
       getRepoBundle(owner, name),
-      getCommitHistory(owner, name, 30),
+      getCommitHistory(owner, name, 30).catch(() => []),
       getRepoContributors(owner, name),
       getRepoCommitActivity(owner, name),
     ]);

@@ -1,10 +1,10 @@
 import {
   AuthError,
   GitHubGraphQLError,
-  NetworkError,
   NotFoundError,
   RateLimitError,
 } from "../with-github-errors";
+import { fetchWithRetry } from "./fetch-with-retry";
 
 const GITHUB_GRAPHQL_ENDPOINT = "https://api.github.com/graphql";
 
@@ -15,6 +15,13 @@ interface GraphQLResponse<T> {
 
 export interface GitHubRequestOptions {
   token?: string;
+  timeoutMs?: number;
+}
+
+function parseResetAt(header: string | null): number | undefined {
+  if (!header) return undefined;
+  const sec = Number(header);
+  return Number.isFinite(sec) && sec > 0 ? sec * 1000 : undefined;
 }
 
 export async function githubGraphQL<T>(
@@ -28,9 +35,9 @@ export async function githubGraphQL<T>(
     throw new AuthError("GITHUB_TOKEN missing — please set it in your environment variables");
   }
 
-  let res: Response;
-  try {
-    res = await fetch(GITHUB_GRAPHQL_ENDPOINT, {
+  const res = await fetchWithRetry(
+    GITHUB_GRAPHQL_ENDPOINT,
+    {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -38,15 +45,19 @@ export async function githubGraphQL<T>(
         "User-Agent": "Slatex",
       },
       body: JSON.stringify({ query, variables }),
-    });
-  } catch (err) {
-    throw new NetworkError(err);
-  }
+    },
+    { timeoutMs: options.timeoutMs },
+  );
 
   if (res.status === 401) throw new AuthError();
-  if (res.status === 403) {
+  if (res.status === 403 || res.status === 429) {
     const remaining = res.headers.get("x-ratelimit-remaining");
-    if (remaining === "0") throw new RateLimitError();
+    if (res.status === 429 || remaining === "0") {
+      throw new RateLimitError(
+        "GitHub API rate limit exceeded",
+        parseResetAt(res.headers.get("x-ratelimit-reset")),
+      );
+    }
     throw new GitHubGraphQLError("Access forbidden", 403);
   }
   if (!res.ok) throw new GitHubGraphQLError(`GraphQL HTTP ${res.status}`, res.status);
@@ -56,6 +67,13 @@ export async function githubGraphQL<T>(
   if (json.errors?.length) {
     const notFound = json.errors.some((e) => e.type === "NOT_FOUND");
     if (notFound) throw new NotFoundError("Requested resource");
+    const rateLimited = json.errors.some((e) => e.type === "RATE_LIMITED");
+    if (rateLimited) {
+      throw new RateLimitError(
+        "GitHub API rate limit exceeded",
+        parseResetAt(res.headers.get("x-ratelimit-reset")),
+      );
+    }
     throw new GitHubGraphQLError(json.errors.map((e) => e.message).join(", "), 400);
   }
 

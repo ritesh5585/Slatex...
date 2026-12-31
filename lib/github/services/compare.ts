@@ -3,6 +3,7 @@ import { COMPARE_QUERY } from "../queries/compare.query";
 import { GitHubAPIError, NotFoundError } from "../with-github-errors";
 import { cached } from "@/lib/infra/cache";
 import { enforceLimit } from "@/lib/infra/rate-limiter";
+import { isTransientFallbackError } from "../mappers/rest-fallback";
 import {
   computeMonthlyContributions,
   generateComparisonAnalysis,
@@ -26,28 +27,33 @@ export const compareGitHubUsers = (
 
   const cacheKey = `gh:v1:compare:v2:${u1.toLowerCase()}:${u2.toLowerCase()}`;
 
-  return cached(cacheKey, 900, async () => {
-    await enforceLimit("gh/compare");
-    const raw = await githubGraphQL<{
-      user1: RawUserNode | null;
-      user2: RawUserNode | null;
-    }>(COMPARE_QUERY, { u1, u2 });
+  return cached(
+    cacheKey,
+    900,
+    async () => {
+      await enforceLimit("gh/compare");
+      const raw = await githubGraphQL<{
+        user1: RawUserNode | null;
+        user2: RawUserNode | null;
+      }>(COMPARE_QUERY, { u1, u2 });
 
-    if (!raw.user1 && !raw.user2) {
-      throw new NotFoundError(`Neither "${u1}" nor "${u2}"`);
-    }
-    if (!raw.user1) {
-      throw new NotFoundError(`User "${u1}"`);
-    }
-    if (!raw.user2) {
-      throw new NotFoundError(`User "${u2}"`);
-    }
+      if (!raw.user1 && !raw.user2) {
+        throw new NotFoundError(`Neither "${u1}" nor "${u2}"`);
+      }
+      if (!raw.user1) {
+        throw new NotFoundError(`User "${u1}"`);
+      }
+      if (!raw.user2) {
+        throw new NotFoundError(`User "${u2}"`);
+      }
 
-    const user1 = normalizeComparedUser(raw.user1);
-    const user2 = normalizeComparedUser(raw.user2);
-    const monthlyData = computeMonthlyContributions(raw.user1, raw.user2);
-    const insight = generateComparisonAnalysis(user1, user2);
+      const user1 = normalizeComparedUser(raw.user1);
+      const user2 = normalizeComparedUser(raw.user2);
+      const monthlyData = computeMonthlyContributions(raw.user1, raw.user2);
+      const insight = generateComparisonAnalysis(user1, user2);
 
-    return { user1, user2, monthlyData, insight };
-  });
+      return { user1, user2, monthlyData, insight };
+    },
+    { staleTtl: 3600, canServeStaleOnError: isTransientFallbackError },
+  );
 };

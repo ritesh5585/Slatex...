@@ -2,6 +2,7 @@ import { githubGraphQL } from "../client";
 import { GET_COMMIT_HISTORY_QUERY } from "../queries/commits.query";
 import { cached } from "@/lib/infra/cache";
 import { enforceLimit } from "@/lib/infra/rate-limiter";
+import { isTransientFallbackError } from "../mappers/rest-fallback";
 import type { CommitNode } from "../types";
 
 interface CommitHistoryResponse {
@@ -34,4 +35,5 @@ export const getCommitHistory = (
       const edges = data.repository?.defaultBranchRef?.target?.history.edges ?? [];
       return edges.map((e) => e.node);
     },
+    { staleTtl: 3600, canServeStaleOnError: isTransientFallbackError },
   );

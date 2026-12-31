@@ -55,7 +55,13 @@ export default async function UserCommitsPage({ searchParams }: Props) {
   try {
     const [userProfile, activity] = await Promise.all([
       getUserByUsername(cleanUsername),
-      getUserCommitActivity(cleanUsername),
+      getUserCommitActivity(cleanUsername).catch(() => ({
+        totalCommitContributions: 0,
+        totalRepositoriesWithContributedCommits: 0,
+        totalContributions: 0,
+        contributions: [],
+        repoCommitContributions: [],
+      })),
     ]);
     user = userProfile;
     commitActivity = activity;
