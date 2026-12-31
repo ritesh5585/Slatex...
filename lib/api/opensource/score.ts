@@ -19,10 +19,7 @@ function daysSince(iso: string): number {
   return (Date.now() - new Date(iso).getTime()) / (1000 * 60 * 60 * 24);
 }
 
-export async function scoreProject(
-  item: SearchItem,
-  userSignals: UserSignals,
-): Promise<ScoredProject> {
+async function scoreProject(item: SearchItem, userSignals: UserSignals): Promise<ScoredProject> {
   const signals: Signal[] = userSignals.signals;
   let score = 0;
   const reasons: string[] = [];

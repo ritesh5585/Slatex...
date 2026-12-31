@@ -32,7 +32,7 @@ function getContributionCount(day: ContributionDay): number {
   return Number(day.count ?? day.contributionCount ?? 0);
 }
 
-export function computeStreaks(days: ContributionDay[]): StreakStats {
+function computeStreaks(days: ContributionDay[]): StreakStats {
   const empty: StreakStats = {
     total: 0,
     current: 0,

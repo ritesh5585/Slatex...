@@ -5,7 +5,7 @@ import { getRepoBundle } from "./repo-bundle";
 import { getRepoCommitActivity } from "./repo-insights";
 
 /** Curated pool of consistently active open-source engineers on GitHub. */
-export const ACTIVE_SHOWCASE_USERS = [
+const ACTIVE_SHOWCASE_USERS = [
   "sindresorhus",
   "gaearon",
   "yyx990803",
@@ -18,14 +18,14 @@ export const ACTIVE_SHOWCASE_USERS = [
   "torvalds",
 ] as const;
 
-export interface ShowcaseLanguage {
+interface ShowcaseLanguage {
   name: string;
   color: string;
   percent: number;
   count: number;
 }
 
-export interface ShowcaseDeveloperSummary {
+interface ShowcaseDeveloperSummary {
   login: string;
   name: string;
   avatarUrl: string;
@@ -45,7 +45,7 @@ export interface ShowcaseDeveloperSummary {
   } | null;
 }
 
-export interface ShowcaseRepoSummary {
+interface ShowcaseRepoSummary {
   owner: string;
   name: string;
   description: string | null;
